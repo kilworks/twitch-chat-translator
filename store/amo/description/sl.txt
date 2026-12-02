@@ -1,6 +1,6 @@
 Twitch Chat Translator je brezplačni prevajalnik chata v živo za Twitch. Berite chat katerega koli prenosa v svojem jeziku in odgovarjajte v jeziku kanala, kar v chatu.
 
-Gledate turški, španski, ruski ali arabski prenos in ne sledite chatu? Namestite, odprite prenos in vsako sporočilo takoj pod seboj pokaže svoj prevod, ko prispe. Brez računa, brez ključa API, brez nastavljanja.
+Namestite razširitev, odprite prenos in prevod vsakega sporočila se pokaže tik pod njim, ko sporočilo prispe. Računa ni treba ustvarjati, ključa API pa ne vstavljati.
 
 KAKO DELUJE
 
@@ -10,25 +10,22 @@ KAKO DELUJE
 
 Jezik kanala je tisti, ki ga je streamer nastavil na Twitchu, oba jezika pa lahko spremenite v nastavitvah. Deluje v chatu v živo, pojavnem oknu (popout), vdelanem chatu, pogledu moderatorja in upravljalniku prenosa ter na posnetkih VOD in klipih, s 7TV, BTTV in FFZ ali brez njih. V zavihkih v ozadju se samodejno ustavi (nastavitev, privzeto vklopljena).
 
-KAJ DOBITE
+Oglejte si ga na pravem chatu: https://www.youtube.com/watch?v=PMdRXfrnEh8
 
-• 43 jezikov, tudi tiste, ki se pišejo od desne proti levi (arabščina, hebrejščina, perzijščina), z ločeno obravnavanimi regionalnimi različicami (brazilska portugalščina, tradicionalna kitajščina).
-• Brezplačno takoj po namestitvi z Google Translate, brez ključa in brez računa.
-• Boljši evropski jeziki z lastnim ključem API za DeepL. DeepL dobi zadnje vrstice chata kot kontekst, zato se izrazi prilegajo pogovoru.
-• Samodejna rezerva: ko en pogon odpove, prevzame MyMemory ali Lingva. Vrstni red določite vi.
-• Štirje slogi prikaza: pod sporočilom, v isti vrstici, namesto njega ali samo ob prehodu miške. Način prehoda miške ne prevaja ničesar, dokler ne pokažete na sporočilo, kar pri hitrem chatu varčuje z vašo kvoto.
-• Filtri: preskakovanje botov, utišanje uporabnikov ali kanalov, skrivanje vrstic z besedo, ki jo izberete (uporabno proti spamu ukazov, kot je !command), ali prevajanje samo jezikov, ki jih želite.
-• Imena čustvenčkov iz kanalovih naborov 7TV, BTTV in FFZ se nikoli ne prevajajo, tudi če teh razširitev ne uporabljate. Omembe (@) in povezave se odstranijo, preden se karkoli pošlje, vrstice samo z emojiji ali smehom pa se preskočijo, zato se nič ne porabi za prevajanje „kkkkkk“.
-• Sporočilo, ki ga izbriše moderator ali ki ga odstrani časovna omejitev (timeout) ali prepoved (ban), izgubi tudi prevod.
-• Prilagodite si ga: velikost besedila, razmik med vrsticami, pisava, barva poudarka, temen ali svetel chat (privzeto sledi Twitchevemu), jezik branja, zapomnjen za vsak kanal, bližnjice na tipkovnici.
-• Vmesnik v istih 43 jezikih, vključno z jeziki, ki se pišejo od desne proti levi, izbran v meniju, ki prikazuje zastavo vsakega jezika.
+POGONI IN NASTAVITVE
+
+43 jezikov, med njimi arabščina, hebrejščina in perzijščina, ki se prikazujejo od desne proti levi, regionalne različice, na primer brazilska portugalščina in tradicionalna kitajščina, pa so obravnavane ločeno. Google Translate deluje brez ključa. Če imate ključ API za DeepL, DeepL bolje prevaja evropske jezike in kot kontekst dobi zadnjih nekaj vrstic chata, da se izrazi prilegajo pogovoru. Ko en pogon odpove, prevzame MyMemory ali Lingva, v vrstnem redu, ki ga določite.
+
+Prevod je mogoče prikazati na štiri načine: pod sporočilom, v isti vrstici, namesto njega ali samo ob prehodu miške. V načinu prehoda miške se nič ne prevaja, dokler ne pokažete na sporočilo, kar pri hitrem chatu varčuje vašo kvoto.
+
+Filtri preskočijo bote, utišajo uporabnike ali kanale, skrijejo vsako vrstico z besedo, ki jo izberete (uporabno proti spamu ukazov, kot je !command), ali prevajanje omejijo na jezike, ki jih želite. Imena čustvenčkov iz kanalskih naborov 7TV, BTTV in FFZ se nikoli ne prevajajo, tudi če teh razširitev ne uporabljate. Omembe z @ in povezave se pred pošiljanjem odložijo, vrstice samo iz emojijev ali smeha pa se preskočijo, zato se nič ne porabi za prevajanje „kkkkkk“. Ko moderator sporočilo izbriše ali ga odstrani časovna omejitev ali ban, izgine tudi njegov prevod.
+
+V nastavitvah so še velikost besedila, razmik med vrsticami, pisava, barva poudarka, temen ali svetel chat (privzeto sledi chatu samega Twitcha), jezik branja, zapomnjen za vsak kanal, in bližnjice na tipkovnici. Vmesnik je v istih 43 jezikih, izbere pa se ga v meniju, ki prikazuje zastavo vsakega jezika.
 
 KAJ ZAPUSTI VAŠ BRSKALNIK
 
-Besedilo chata gre samo v prevajalski pogon, ki ste ga izbrali, enako velja za vaš osnutek, dokler je predogled pri pisanju vklopljen. Pri Googlu, MyMemory ali Lingva je to besedilo vsakega sporočila in nič drugega: ne kanal, ne avtor. Pri DeepL gre kot kontekst zraven tudi nekaj zadnjih vrstic chata z imeni tistih, ki so jih napisali, da se prevod prilega pogovoru. Na to se nanaša vrstica „vsebina spletnih mest“ med zgornjimi dovoljenji. Ni računa ali mojega strežnika. Poleg pogona, ki ste ga izbrali, razširitev komunicira s Twitchem, da vpraša za jezik in id kanala; s 7TV, BetterTTV in FrankerFaceZ, da vpraša za imena čustvenčkov kanala, kar jim pove id kanala in nič drugega; ter v ročno nameščeni kopiji s stranjo z izdajami na GitHubu, da vam sporoči, če obstaja novejša različica, pri tej zahtevi pa ne pošlje ničesar. Če označite neobvezno izbiro "tehnični podatki in podatki o interakciji", razširitev v Google Analytics pošlje tudi dnevno anonimno štetje uporabljenih pogonov, napak in hitrosti, nikoli vaših sporočil, imen ali kanalov.
+Besedilo chata gre samo v prevajalski pogon, ki ste ga izbrali, in prav tako vaš osnutek, dokler je predogled odgovora vklopljen. Pri Googlu, MyMemory ali Lingva je to besedilo vsakega sporočila, brez kanala in brez imena avtorja. Pri DeepL gre kot kontekst zraven tudi nekaj zadnjih vrstic chata z imeni tistih, ki so jih napisali, da se prevod prilega pogovoru. Na to se nanaša vrstica „vsebina spletnih mest“ med dovoljenji zgoraj. Računa ni in mojega strežnika tudi ne. Poleg pogona, ki ste ga izbrali, razširitev komunicira s Twitchem, da vpraša po jeziku in id kanala; s 7TV, BetterTTV in FrankerFaceZ, da vpraša po imenih čustvenčkov kanala, s čimer jim sporoči id kanala in nič več; in v ročno nameščeni kopiji s stranjo z izdajami na GitHubu, da vam sporoči, če obstaja novejša različica, pri tej zahtevi pa ne pošlje ničesar. Če označite izbirno možnost "tehnični podatki in podatki o interakciji", Google Analytics pošlje tudi dnevno anonimno štetje uporabljenih pogonov, napak in hitrosti, nikoli vaših sporočil, imen ali kanalov.
 
 BREZPLAČNO IN ODPRTOKODNO
 
-Licenca MIT, vsaka vrstica kode je javna: github.com/kilworks/twitch-chat-translator
-Prijave napak in želje po novih jezikih so tam dobrodošle.
-Twitch Chat Translator je neodvisen projekt, ki ni povezan s Twitchem.
+Koda je javna pod licenco MIT na github.com/kilworks/twitch-chat-translator. Napake in želje po novih jezikih prijavite tam. Twitch Chat Translator je neodvisen projekt, ki s Twitchem ni povezan.
