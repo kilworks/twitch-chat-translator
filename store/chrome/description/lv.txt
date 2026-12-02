@@ -1,6 +1,6 @@
 Twitch Chat Translator ir bezmaksas čata tulkotājs reāllaikā platformai Twitch. Lasi jebkuras straumes čatu savā valodā un atbildi kanāla valodā, tieši čatā.
 
-Skaties turku, spāņu, krievu vai arābu straumi un neizproti čatu? Instalē, atver straumi, un katra ziņa uzreiz zem sevis parāda savu tulkojumu, tiklīdz tā ienāk. Bez konta, bez API atslēgas, bez iestatīšanas.
+Instalē paplašinājumu, atver straumi, un katras ziņas tulkojums parādīsies tieši zem tās, tiklīdz ziņa ienāk. Konts nav jāveido, un API atslēga nav jāievada.
 
 KĀ TAS DARBOJAS
 
@@ -10,28 +10,22 @@ KĀ TAS DARBOJAS
 
 Kanāla valoda ir tā, ko straumētājs iestatījis Twitch, un abas valodas var mainīt iestatījumos. Darbojas tiešraides čatā, uznirstošajā logā, iegulšanā, moderatora skatā un straumes pārvaldniekā, kā arī VOD un klipu atkārtojumos, ar 7TV, BTTV un FFZ vai bez tiem. Fona cilnēs tas pats apstājas (iestatījums, pēc noklusējuma ieslēgts).
 
-KO TU SAŅEMI
+DZINĒJI UN IESTATĪJUMI
 
-• 43 valodas, arī rakstāmas no labās uz kreiso pusi (arābu, ivrits, persiešu), ar atsevišķi turētiem reģionālajiem variantiem (Brazīlijas portugāļu, tradicionālā ķīniešu).
-• Bez maksas uzreiz pēc instalēšanas ar Google Translate, bez atslēgas un bez konta.
-• Labākas Eiropas valodas ar savu DeepL API atslēgu. DeepL kā kontekstu saņem pēdējās čata rindas, tāpēc formulējumi iet kopā ar sarunu.
-• Tulkošana ierīcē pārlūkos Chrome un Edge 138+, ja tavs dators to atbalsta: bezsaistē, bez ierobežojuma, un čats nekad neatstāj tavu datoru.
-• Automātiska rezerve: kad viens dzinējs atsakās, pārņem MyMemory vai Lingva. Secību nosaki tu.
-• Četri attēlošanas stili: zem ziņas, tajā pašā rindā, ziņas vietā vai tikai tad, kad virzi virsū peli. Peles režīms netulko neko, kamēr nenorādi uz ziņu, kas ātrā čatā taupa tavu kvotu.
-• Filtri: izlaist botus, apklusināt lietotājus vai kanālus, paslēpt rindas ar vārdu, ko izvēlies (noder pret !command surogātpastu), vai tulkot tikai tās valodas, kuras vēlies.
-• Kanāla 7TV, BTTV un FFZ kopu emocijzīmju nosaukumi netiek tulkoti nekad, arī ja šos paplašinājumus nelieto. @pieminējumi un saites tiek atlikti malā, pirms kaut kas tiek nosūtīts, un rindas, kurās ir tikai emoji vai smiekli, tiek izlaistas, tāpēc nekas netiek tērēts, tulkojot „kkkkkk“.
-• Ziņa, ko moderators izdzēš vai ko noņem taimauts vai bans, zaudē arī savu tulkojumu.
-• Pielāgo pēc sevis: teksta izmērs, rindstarpas, burtveidols, akcenta krāsa, tumšs vai gaišs čats (pēc noklusējuma tas seko pašam Twitch), lasīšanas valoda, kas atcerēta katram kanālam, īsinājumtaustiņi.
-• Saskarne tajās pašās 43 valodās, arī rakstāmajās no labās uz kreiso pusi, izvēlama no izvēlnes, kurā redzams katras valodas karogs.
+43 valodas, tostarp arābu, ivrits un persiešu, kas tiek rādītas no labās uz kreiso pusi; reģionālie varianti, piemēram, Brazīlijas portugāļu un tradicionālā ķīniešu valoda, tiek turēti atsevišķi. Google Translate darbojas bez atslēgas. Ja tev ir DeepL API atslēga, DeepL labāk tulko Eiropas valodas un kā kontekstu saņem pēdējās čata rindas, lai formulējumi atbilstu sarunai. Chrome un Edge no 138. versijas var tulkot tavā datorā, ja tas to atbalsta: tad tulkošana darbojas bezsaistē, bez ierobežojuma, un čats datoru neatstāj. Kad viens dzinējs atsakās, pārņem MyMemory vai Lingva tādā secībā, kādu iestatīsi.
+
+Ir četri attēlošanas stili: zem ziņas, tajā pašā rindā, ziņas vietā vai tikai tad, kad virzi virsū peli. Peles režīmā netiek tulkots nekas, kamēr nenorādi uz ziņu, un ātrā čatā tas taupa tavu kvotu.
+
+Filtri izlaiž botus, apklusina lietotājus vai kanālus, paslēpj katru rindu ar tavu izvēlēto vārdu (noder pret !command surogātpastu) vai ierobežo tulkošanu ar valodām, kuras vēlies. Kanāla 7TV, BTTV un FFZ komplektu emocijzīmju nosaukumi netiek tulkoti nekad, pat ja šos paplašinājumus nelieto. @pieminējumi un saites pirms sūtīšanas tiek atlikti malā, bet rindas, kas sastāv tikai no emoji vai smiekliem, tiek izlaistas, tāpēc nekas netiek tērēts, tulkojot „kkkkkk“. Kad moderators izdzēš ziņu vai to noņem timeout vai ban, pazūd arī tās tulkojums.
+
+Iestatījumos vēl var mainīt teksta izmēru, rindstarpas, burtveidolu, akcenta krāsu, tumšu vai gaišu čatu (pēc noklusējuma tas seko pašas Twitch čata izskatam), lasīšanas valodu, kas tiek atcerēta katram kanālam, un īsinājumtaustiņus. Saskarne ir tajās pašās 43 valodās, un valodu izvēlas izvēlnē, kurā redzams katras valodas karogs.
 
 PRIVĀTUMS
 
-Bez konta, bez mana servera un bez analītikas, ja vien nepiekrīti ikdienas anonīmai izmantoto dzinēju, kļūdu un ātruma uzskaitei, nekad tavas ziņas, vārdi vai kanāli. Čata teksts nonāk tikai tajā tulkošanas dzinējā, ko izvēlies, un tavs melnraksts arī, kamēr ir ieslēgts rakstāmās ziņas priekšskatījums. Izmantojot Google, MyMemory vai Lingva, tas ir teksts un nekas cits. Izmantojot DeepL, līdzi kā konteksts tiek nosūtītas arī dažas pēdējās čata rindas kopā ar to autoru vārdiem, lai tulkojums atbilstu sarunai. Kanāls, ko skaties, dzinējam netiek sūtīts nekad, un, tulkojot ierīcē, neviens čata teksts neatstāj tavu datoru. Kanāls tiek nosaukts tikai vienā vietā: paplašinājums vaicā Twitch pēc tā valodas un vaicā 7TV, BetterTTV un FrankerFaceZ pēc tā emocijzīmju nosaukumiem, kas tiem pasaka kanāla id un neko citu.
+Nav ne konta, ne mana servera. Analītika ir izslēgta, kamēr pats to neieslēdz: tad reizi dienā tiek nosūtīta anonīma izmantoto dzinēju, kļūdu un ātruma uzskaite, nekad tavas ziņas, vārdi vai kanāli. Čata teksts nonāk tikai tajā tulkošanas dzinējā, ko izvēlies, un tāpat tavs melnraksts, kamēr ir ieslēgts atbildes priekšskatījums. Izmantojot Google, MyMemory vai Lingva, tas ir tikai teksts un nekas cits. Izmantojot DeepL, līdzi kā konteksts tiek nosūtītas arī dažas pēdējās čata rindas kopā ar to autoru vārdiem, lai tulkojums atbilstu sarunai. Kanāls, ko skaties, dzinējam netiek sūtīts nekad, un, tulkojot ierīcē, neviens čata teksts neatstāj tavu datoru. Kanāls tiek minēts tikai vienā vietā: paplašinājums vaicā Twitch tā valodu, bet 7TV, BetterTTV un FrankerFaceZ tā emocijzīmju nosaukumus, tādējādi paziņojot tiem kanāla id un neko citu.
 
-Atļaujas vienkāršos vārdos: krātuve taviem iestatījumiem un tulkojumu kešatmiņai; piekļuve twitch.tv un straumes pārvaldniekam vietnē dashboard.twitch.tv, lai čatā parādītu tulkojumus; piekļuve Twitch valodas vaicājumam un 7TV, BetterTTV un FrankerFaceZ emocijzīmju sarakstiem, lai emocijzīmju nosaukumi netiktu tulkoti; piekļuve dzinējiem, ko tas var izsaukt (Google, DeepL, MyMemory un Lingva); modinātājs, lai tulkotājs paliktu gatavs, kamēr skaties; un tiesības instalēšanas vai atjaunināšanas laikā atkārtoti ielādēt savu skriptu jau atvērtajās Twitch cilnēs, lai tās turpinātu tulkot bez atsvaidzināšanas, kā arī palaist vienu savu funkciju Twitch lapā, lai ievietotu tulkojumu ziņu lodziņā. Ar roku uzstādītā kopijā tas arī nolasa GitHub laidienu lapu, lai paziņotu, ka pieejama jaunāka versija, un ar šo pieprasījumu nesūta neko.
+Kam domāta katra atļauja: krātuve taviem iestatījumiem un tulkojumu kešatmiņai; twitch.tv un straumes pārvaldnieks vietnē dashboard.twitch.tv, lai čatā parādītu tulkojumus; Twitch valodas vaicājums un 7TV, BetterTTV un FrankerFaceZ emocijzīmju saraksti, lai emocijzīmju nosaukumi netiktu tulkoti; dzinēji, ko paplašinājums var izsaukt (Google, DeepL, MyMemory un Lingva); modinātājs, lai tulkotājs paliktu gatavs, kamēr skaties; sava skripta atkārtota ielāde Twitch cilnēs, kas instalēšanas vai atjaunināšanas brīdī jau ir atvērtas, lai tās turpinātu tulkot bez atsvaidzināšanas; un vienas savas funkcijas palaišana Twitch lapā, lai tulkojumu ierakstītu ziņas laukā, kad to ievieto. Ar roku instalēta kopija arī nolasa GitHub laidienu lapu, lai paziņotu, ka pieejama jaunāka versija, un ar šo pieprasījumu nesūta neko.
 
 BEZMAKSAS UN AR ATVĒRTO KODU
 
-MIT licence, katra koda rindiņa ir publiska: github.com/kilworks/twitch-chat-translator
-Kļūdu ziņojumi un jaunu valodu pieprasījumi tur ir gaidīti, un to, kas mainījies katrā versijā, vari redzēt laidienu lapā.
-Twitch Chat Translator ir neatkarīgs projekts, kas nav saistīts ar Twitch.
+Kods ir publisks ar MIT licenci vietnē github.com/kilworks/twitch-chat-translator. Par kļūdām un jaunām valodām raksti tur; laidienu lapā var redzēt, kas mainījies katrā versijā. Twitch Chat Translator ir neatkarīgs projekts, kas nav saistīts ar Twitch.
