@@ -1,6 +1,6 @@
 Twitch Chat Translator is een gratis chat vertaler voor Twitch. Lees de chat van elke stream in je eigen taal en reageer in de taal van het kanaal, direct in de chat.
 
-Kijk je naar een Turkse, Spaanse, Russische of Arabische stream en kun je de chat niet volgen? Installeer, open de stream, en elk bericht krijgt direct eronder zijn vertaling zodra het binnenkomt. Geen account, geen API-sleutel, niets om in te stellen.
+Installeer de extensie, open een stream, en de vertaling van elk bericht verschijnt direct eronder zodra het binnenkomt. Je hebt geen account nodig en geen API-sleutel.
 
 ZO WERKT HET
 
@@ -8,30 +8,24 @@ ZO WERKT HET
 2. Elk nieuw bericht krijgt zijn vertaling eronder, in de taal van je browser.
 3. Typ een antwoord in je eigen taal. Een voorbeeld toont het in de taal van het kanaal: druk op Tab of klik erop en verstuur het.
 
-De taal van het kanaal is de taal die de streamer op Twitch heeft ingesteld, en beide talen kun je wijzigen in de instellingen. Werkt in de livechat, de popout, de embed, de moderatorweergave en de streammanager, en bij VOD- en clipherhalingen, met of zonder 7TV, BTTV en FFZ. In achtergrondtabbladen pauzeert hij zichzelf (een instelling, standaard aan).
+De taal van het kanaal is de taal die de streamer op Twitch heeft ingesteld, en je kunt beide talen in de instellingen wijzigen. De extensie werkt in de livechat, in popout- en embedchats, in de moderatorweergave en in de streammanager, en bij VOD- en clipherhalingen, met of zonder 7TV, BTTV en FFZ. In achtergrondtabbladen pauzeert hij zichzelf (een instelling, standaard aan).
 
-WAT JE KRIJGT
+ENGINES EN INSTELLINGEN
 
-• 43 talen, ook van rechts naar links (Arabisch, Hebreeuws, Perzisch), met regionale varianten apart (Braziliaans Portugees, traditioneel Chinees).
-• Gratis uit de doos met Google Translate, zonder sleutel en zonder account.
-• Betere Europese talen met je eigen DeepL API-sleutel. DeepL krijgt de laatste chatregels als context, zodat de formulering bij het gesprek past.
-• Vertaling op je apparaat in Chrome en Edge 138+ als je computer dat ondersteunt: offline, onbeperkt, en de chat verlaat je machine nooit.
-• Automatische reserve: als een engine uitvalt, neemt MyMemory of Lingva het over. De volgorde kies je zelf.
-• Vier weergavestijlen: onder het bericht, op dezelfde regel, in plaats van het bericht, of alleen als je erover heen beweegt. De hovermodus vertaalt niets totdat je naar een bericht wijst, wat je limiet spaart in een snelle chat.
-• Filters: bots overslaan, gebruikers of kanalen dempen, regels met een woord naar keuze verbergen (handig tegen !command-spam), of alleen de talen vertalen die je wilt.
-• De emotenamen uit de 7TV-, BTTV- en FFZ-sets van het kanaal worden nooit vertaald, ook als je die extensies niet gebruikt. @vermeldingen en links worden apart gehouden voordat er iets wordt verstuurd, en regels die alleen uit emoji of gelach bestaan worden overgeslagen, zodat er niets wordt besteed aan het vertalen van "kkkkkk".
-• Een bericht dat een moderator verwijdert, of dat door een timeout of ban verdwijnt, verliest ook zijn vertaling.
-• Maak het eigen: tekstgrootte, regelafstand, lettertype, accentkleur, donkere of lichte chat (standaard die van Twitch zelf), een leestaal die per kanaal wordt onthouden, sneltoetsen.
-• Interface in dezelfde 43 talen, ook van rechts naar links, te kiezen uit een menu dat elke vlag toont.
+43 talen, waarbij Arabisch, Hebreeuws en Perzisch van rechts naar links worden getoond en regionale varianten zoals Braziliaans Portugees en Traditioneel Chinees apart blijven. Google Translate werkt zonder sleutel. Heb je een DeepL API-sleutel, dan is DeepL beter in Europese talen en krijgt het de laatste chatregels als context, zodat de formulering bij het gesprek past. Chrome en Edge 138 en nieuwer kunnen op je computer vertalen als die dat ondersteunt: de vertaling werkt dan offline en zonder limiet, en de chat verlaat je machine nooit. Valt een engine uit, dan neemt MyMemory of Lingva het over, in de volgorde die jij instelt.
+
+Er zijn vier weergavestijlen: onder het bericht, op dezelfde regel, in plaats van het bericht, of alleen als je erover heen beweegt. In de hovermodus wordt pas vertaald als je naar een bericht wijst, wat in een snelle chat je quotum spaart.
+
+Filters slaan bots over, dempen gebruikers of kanalen, verbergen elke regel met een woord naar keuze (handig tegen !command-spam) of beperken de vertaling tot de talen die je wilt. De emotenamen uit de 7TV-, BTTV- en FFZ-sets van het kanaal worden nooit vertaald, ook niet als je die extensies niet gebruikt. @vermeldingen en links worden apart gehouden voordat er iets wordt verstuurd, en regels die alleen uit emoji of gelach bestaan worden overgeslagen, zodat er niets wordt besteed aan het vertalen van "kkkkkk". Verwijdert een moderator een bericht, of haalt een timeout of ban het weg, dan verdwijnt ook de vertaling.
+
+In de instellingen vind je verder tekstgrootte, regelafstand, lettertype, accentkleur, donkere of lichte chat (standaard volgt hij die van Twitch zelf), een leestaal die per kanaal wordt onthouden en sneltoetsen. De interface is er in dezelfde 43 talen, te kiezen in een menu dat elke vlag toont.
 
 PRIVACY
 
-Geen account, geen server van mij en geen analytics, tenzij je instemt met een dagelijkse anonieme telling van gebruikte diensten, fouten en snelheid, nooit je berichten, namen of kanalen. De chattekst gaat alleen naar de vertaalengine die je hebt gekozen, en je concept ook zolang de voorvertoning bij het typen aanstaat. Bij Google, MyMemory of Lingva is dat de tekst en verder niets. Bij DeepL gaan de laatste chatregels mee als context, met de namen van wie ze schreef, zodat de vertaling bij het gesprek past. Het kanaal waar je naar kijkt wordt nooit naar een engine gestuurd, en bij vertaling op je apparaat verlaat geen chattekst je computer. Een kanaal wordt op één plek genoemd: de extensie vraagt Twitch om de taal en vraagt 7TV, BetterTTV en FrankerFaceZ om de emotenamen, wat hun alleen de id van het kanaal vertelt en verder niets.
+Er is geen account en geen server van mij. Analytics blijven uit, tenzij je instemt met een dagelijkse anonieme telling van gebruikte engines, fouten en snelheid, nooit met je berichten, namen of kanalen. De chattekst gaat alleen naar de vertaalengine die je hebt gekozen, en je concept ook, zolang het voorbeeld tijdens het typen aanstaat. Bij Google, MyMemory of Lingva is dat de tekst en verder niets. Bij DeepL gaan de laatste chatregels mee als context, met de namen van wie ze schreef, zodat de vertaling bij het gesprek past. Het kanaal waar je naar kijkt wordt nooit naar een engine verstuurd, en bij vertaling op je apparaat verlaat geen chattekst je computer. Het kanaal wordt maar op één plek genoemd: de extensie vraagt Twitch naar de taal ervan en vraagt 7TV, BetterTTV en FrankerFaceZ naar de emotenamen, waardoor die de id van het kanaal te zien krijgen en verder niets.
 
-De rechten in gewone woorden: opslag voor je instellingen en de vertaalcache; toegang tot twitch.tv, en tot de streammanager op dashboard.twitch.tv, om vertalingen in de chat te tonen; toegang tot de taalopzoeking van Twitch en tot de emotelijsten van 7TV, BetterTTV en FrankerFaceZ, zodat emotenamen nooit worden vertaald; toegang tot de engines die het kan aanroepen (Google, DeepL, MyMemory en Lingva); een wekker zodat de vertaler klaarstaat terwijl je kijkt; en het recht om zijn eigen script opnieuw te laden in al geopende Twitch-tabbladen bij installatie of update, zodat ze blijven vertalen zonder te verversen, en om een eigen functie op de Twitch-pagina uit te voeren die een vertaling in het berichtvak schrijft als je die invoegt. In een handmatig geïnstalleerde kopie leest het ook de GitHub-releasepagina om je te laten weten wanneer er een nieuwere versie is, en stuurt daarbij niets mee.
+Waar elk recht voor dient: opslag voor je instellingen en de vertaalcache; twitch.tv en de streammanager op dashboard.twitch.tv, om vertalingen in de chat te tonen; de taalopvraag van Twitch en de emotelijsten van 7TV, BetterTTV en FrankerFaceZ, zodat emotenamen nooit worden vertaald; de engines die hij kan aanroepen (Google, DeepL, MyMemory en Lingva); een wekker, zodat de vertaler klaarstaat terwijl je kijkt; het opnieuw laden van zijn eigen script in Twitch-tabbladen die al openstaan bij installatie of update, zodat ze blijven vertalen zonder te verversen; en een eigen functie op de Twitch-pagina, die een vertaling in het berichtvak schrijft als je die invoegt. In een met de hand geïnstalleerde kopie leest hij ook de GitHub-releasepagina om je te laten weten wanneer er een nieuwere versie is, en stuurt daarbij niets mee.
 
 GRATIS EN OPEN SOURCE
 
-MIT-licentie, elke regel code is openbaar: github.com/kilworks/twitch-chat-translator
-Bugmeldingen en taalverzoeken zijn daar welkom, en wat er in elke versie is veranderd staat op de releasepagina.
-Twitch Chat Translator is een onafhankelijk project, niet verbonden aan Twitch.
+De code is openbaar onder de MIT-licentie op github.com/kilworks/twitch-chat-translator. Meld daar bugs of vraag om een taal; op de releasepagina staat wat er in elke versie is veranderd. Twitch Chat Translator is een onafhankelijk project, niet verbonden aan Twitch.

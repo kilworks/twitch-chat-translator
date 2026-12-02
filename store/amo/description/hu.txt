@@ -1,6 +1,6 @@
 A Twitch Chat Translator egy ingyenes élő chat fordító a Twitch számára. Olvasd bármely stream chatjét a saját nyelveden, és válaszolj a csatorna nyelvén, közvetlenül a chatben.
 
-Török, spanyol, orosz vagy arab streamet nézel, és nem tudod követni a chatet? Telepítsd, nyisd meg a streamet, és minden üzenet alatt megjelenik a fordítása, ahogy megérkezik. Fiók nélkül, API-kulcs nélkül, semmit nem kell beállítani.
+Telepítsd a bővítményt, nyiss meg egy streamet, és minden üzenet alatt megjelenik a fordítása, amint az üzenet megérkezik. Nem kell fiókot létrehoznod, és API-kulcsot sem kell beillesztened.
 
 HOGYAN MŰKÖDIK
 
@@ -10,25 +10,22 @@ HOGYAN MŰKÖDIK
 
 A csatorna nyelve az, amelyet a streamer a Twitchen beállított, és mindkét nyelv módosítható a beállításokban. Működik élő chaten, popoutban, beágyazásban, moderátornézetben és a streamkezelőben, valamint VOD- és klip-visszajátszásokban, 7TV-vel, BTTV-vel és FFZ-vel vagy anélkül. A háttérben lévő lapokon magától szünetel (beállítás, alapból bekapcsolva).
 
-MIT KAPSZ
+Nézd meg működés közben egy valódi chaten: https://www.youtube.com/watch?v=PMdRXfrnEh8
 
-• 43 nyelv, a jobbról balra írtakat is beleértve (arab, héber, perzsa), a regionális változatok külön kezelve (brazil portugál, hagyományos kínai).
-• Ingyenes már telepítés után a Google Translate-tel, kulcs és fiók nélkül.
-• Jobb fordítás az európai nyelvekhez a saját DeepL API-kulcsoddal. A DeepL kontextusként megkapja a legutóbbi chatsorokat, így a megfogalmazás illik a beszélgetéshez.
-• Automatikus tartalék: ha egy motor kiesik, a MyMemory vagy a Lingva átveszi a helyét. A sorrendet te választod.
-• Négy megjelenítési stílus: az üzenet alatt, ugyanabban a sorban, helyette, vagy csak ha föléje viszed az egeret. Az egérrel működő mód addig nem fordít semmit, amíg egy üzenetre nem mutatsz, ami gyors chaten kíméli a keretedet.
-• Szűrők: botok kihagyása, felhasználók vagy csatornák némítása, az általad választott szót tartalmazó sorok elrejtése (hasznos a !command spam ellen), vagy csak a kívánt nyelvek fordítása.
-• A csatorna 7TV-, BTTV- és FFZ-készleteiben szereplő emotenevek soha nem fordítódnak, akkor sem, ha nem futtatod ezeket a bővítményeket. Az @említések és a linkek félre vannak téve, mielőtt bármi elmenne, a csak emojiból vagy nevetésből álló sorokat pedig kihagyja, így semmit nem költ arra, hogy a "kkkkkk"-t fordítsa.
-• A moderátor által törölt üzenet, vagy amelyet egy timeout vagy ban eltávolít, elveszti a fordítását is.
-• Tedd a magadévá: szövegméret, sorköz, betűtípus, kiemelőszín, sötét vagy világos chat (alapból a Twitch sajátját követi), csatornánként megjegyzett olvasási nyelv, billentyűparancsok.
-• A felület ugyanazon a 43 nyelven érhető el, a jobbról balra írottakon is, és egy olyan menüből választható, amely minden nyelv zászlaját mutatja.
+MOTOROK ÉS BEÁLLÍTÁSOK
+
+43 nyelv, köztük az arab, a héber és a perzsa, amelyek jobbról balra jelennek meg, a regionális változatok, például a brazil portugál és a hagyományos kínai pedig külön szerepelnek. A Google Translate kulcs nélkül működik. Ha van DeepL API-kulcsod, a DeepL jobban boldogul az európai nyelvekkel, és kontextusként megkapja az utolsó néhány chatsort, hogy a megfogalmazás illjen a beszélgetéshez. Ha az egyik motor kiesik, a MyMemory vagy a Lingva veszi át a helyét, az általad beállított sorrendben.
+
+Négy megjelenítési stílus van: az üzenet alatt, ugyanabban a sorban, az üzenet helyén, vagy csak ha föléje viszed az egeret. Egérrel működő módban addig nem fordít semmit, amíg egy üzenetre nem mutatsz, ami gyors chaten a kvótádat kíméli.
+
+A szűrők kihagyják a botokat, elnémítják a felhasználókat vagy csatornákat, elrejtik az általad választott szót tartalmazó sorokat (hasznos a !command spam ellen), vagy csak a kívánt nyelveket fordítják. A csatorna 7TV, BTTV és FFZ készleteiben szereplő emote-nevek soha nem kerülnek fordításra, még akkor sem, ha ezeket a bővítményeket nem használod. Az @említéseket és a linkeket a rendszer félretesz, mielőtt bármit elküldene, a csak emojiból vagy nevetésből álló sorokat pedig kihagyja, így semmi nem megy el a "kkkkkk" fordítására. Ha egy moderátor töröl egy üzenetet, vagy timeout vagy ban eltávolítja, a fordítása is eltűnik.
+
+A beállításokban a szövegméret, a sorköz, a betűtípus, a kiemelőszín, a sötét vagy világos chat (alapból a Twitch sajátját követi), a csatornánként megjegyzett olvasási nyelv és a billentyűparancsok is állíthatók. A felület ugyanazon a 43 nyelven érhető el, és egy olyan menüből választható, amely minden nyelv zászlaját mutatja.
 
 MI HAGYJA EL A BÖNGÉSZŐDET
 
-A chat szövege csak az általad választott fordítómotorhoz jut el, és ugyanez igaz a piszkozatodra, amíg az írás közbeni előnézet be van kapcsolva. Google, MyMemory vagy Lingva esetén ez minden üzenet szövege, és semmi más: sem a csatorna, sem az, hogy ki írta. DeepL esetén az utolsó néhány chatsor is megy kontextusként, az íróik nevével együtt, hogy a fordítás illjen a beszélgetéshez. Erre utal fent az engedélyeknél a "weboldal tartalma" sor. Nincs fiók, és nincs saját szerverem. A kiválasztott motoron kívül a bővítmény beszél a Twitchcsel, hogy megkérdezze a csatorna nyelvét és azonosítóját; a 7TV-vel, a BetterTTV-vel és a FrankerFaceZ-szel, hogy megkérdezze a csatorna emoteneveit, ami a csatorna azonosítóját közli velük, és mást nem; és kézzel telepített példányban a GitHub kiadási oldalával, hogy jelezze, ha új verzió érhető el, és ezzel a kéréssel semmit nem küld. Ha bejelölöd a választható "technikai és interakciós adatok" lehetőséget, a Google Analyticsnek is elküld naponta egy névtelen számlálást a használt motorokról, hibákról és sebességről, soha nem az üzeneteidet, neveidet vagy csatornáidat.
+A chat szövege csak az általad választott fordítómotorhoz jut el, és a piszkozatod is, amíg a válasz előnézete be van kapcsolva. Google, MyMemory vagy Lingva esetén ez minden üzenet szövege, a csatorna és az író neve nélkül. DeepL esetén az utolsó néhány chatsor is megy kontextusként, az íróik nevével együtt, hogy a fordítás illjen a beszélgetéshez. Erre utal fent az engedélyek között a "weboldal tartalma" sor. Nincs fiók és nincs saját szerverem. A választott motoron kívül a bővítmény a Twitchcsel kommunikál, hogy lekérje a csatorna nyelvét és azonosítóját; a 7TV-vel, a BetterTTV-vel és a FrankerFaceZ-vel, hogy lekérje a csatorna emote-neveit, ami a csatorna azonosítóját közli velük, és semmi mást; a kézzel telepített példány pedig a GitHub kiadási oldalával, hogy jelezze, ha új verzió érhető el, és ezzel a kéréssel semmit nem küld. Ha bejelölöd az opcionális "technikai és interakciós adatok" választást, naponta névtelen számlálót küld a Google Analyticsnek a használt motorokról, a hibákról és a sebességről, soha nem az üzeneteidet, neveidet vagy csatornáidat.
 
 INGYENES ÉS NYÍLT FORRÁSKÓDÚ
 
-MIT licenc, a kód minden sora nyilvános: github.com/kilworks/twitch-chat-translator
-Hibajelentéseket és nyelvi kéréseket szívesen fogadunk ott.
-A Twitch Chat Translator független projekt, a Twitchhez nem kapcsolódik.
+A kód nyilvános, MIT licenc alatt, a github.com/kilworks/twitch-chat-translator címen. Hibákat és nyelvi kéréseket ott jelezhetsz. A Twitch Chat Translator független projekt, nem áll kapcsolatban a Twitchcsel.

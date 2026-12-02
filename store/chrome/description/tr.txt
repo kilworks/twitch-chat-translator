@@ -1,37 +1,31 @@
 Twitch Chat Translator, Twitch için ücretsiz bir canlı sohbet çevirici. Herhangi bir yayının sohbetini kendi dilinde oku, kanalın dilinde yanıt ver, hepsi doğrudan sohbetin içinde.
 
-Türkçe, İspanyolca, Rusça ya da Arapça bir yayın izliyorsun ama sohbeti takip edemiyor musun? Eklentiyi kur, yayını aç: her mesaj geldiği anda hemen altında çevirisiyle görünür. Hesap yok, API anahtarı yok, ayarlanacak bir şey yok.
+Kur, bir yayın aç, her mesajın çevirisi mesaj geldiği anda hemen altında belirir. Hesap açmana ya da API anahtarı yapıştırmana gerek yok.
 
 NASIL ÇALIŞIR
 
-1. Herhangi bir Twitch yayınını aç. Sohbetin üstündeki mor çubuk çevirmenin açık olduğunu gösterir.
+1. Bir Twitch yayını aç. Sohbetin üstündeki mor çubuk çevirmenin açık olduğunu gösterir.
 2. Her yeni mesajın altında, tarayıcının dilinde çevirisi belirir.
 3. Yanıtını kendi dilinde yaz. Bir önizleme onu kanalın dilinde gösterir: Tab'a bas ya da önizlemeye tıkla, sonra gönder.
 
-Kanalın dili, yayıncının Twitch'te ayarladığı dildir, iki dil de ayarlardan değiştirilebilir. Canlı sohbette, popout'ta, embed'de, moderatör görünümünde ve yayın yöneticisinde, ayrıca VOD ve klip tekrarlarında çalışır, 7TV, BTTV ve FFZ ile de onlarsız da. Arka plandaki sekmelerde kendiliğinden duraklar (bir ayar, varsayılan olarak açık).
+Kanalın dili, yayıncının Twitch'te ayarladığı dildir, iki dili de ayarlardan değiştirebilirsin. Canlı sohbette, popout ve gömülü sohbetlerde, moderatör görünümünde ve yayın yöneticisinde, ayrıca VOD ve klip tekrarlarında çalışır, 7TV, BTTV ve FFZ varken de yokken de. Arka plandaki sekmelerde kendiliğinden duraklar (bir ayar, varsayılan olarak açık).
 
-NELER SUNUYOR
+MOTORLAR VE AYARLAR
 
-• 43 dil, sağdan sola yazılanlar dahil (Arapça, İbranice, Farsça), bölgesel varyantlar ayrı tutulur (Brezilya Portekizcesi, Geleneksel Çince).
-• Kurar kurmaz Google Translate ile ücretsiz, anahtar yok, hesap yok.
-• Kendi DeepL API anahtarınla Avrupa dillerinde daha iyi çeviri. DeepL sohbetin son satırlarını bağlam olarak alır, böylece ifade konuşmaya oturur.
-• Bilgisayarın destekliyorsa Chrome ve Edge 138+ üzerinde cihazda çeviri: çevrimdışı, sınırsız, ve sohbet makineni hiç terk etmez.
-• Otomatik yedek: bir motor başarısız olursa MyMemory ya da Lingva devralır. Sırayı sen belirlersin.
-• Dört görünüm: mesajın altında, aynı satırda, yerine ya da yalnızca üzerine gelince. Üzerine gelme modu sen bir mesajı işaret edene kadar hiçbir şey çevirmez, bu da hızlı bir sohbette kotanı korur.
-• Filtreler: botları atla, kullanıcıları veya kanalları sustur, seçtiğin bir kelimeyi içeren satırları gizle (!komut spamına karşı işe yarar) ya da yalnızca istediğin dilleri çevir.
-• Kanalın 7TV, BTTV ve FFZ setlerindeki emote adları, bu uzantıları kullanmasan bile asla çevrilmez. @bahsetmeler ve bağlantılar gönderilmeden önce ayrı tutulur, yalnızca emoji ya da kahkahadan oluşan satırlar atlanır, yani "kkkkkk" çevirmek için hiçbir şey harcanmaz.
-• Bir moderatörün sildiği ya da bir timeout veya banın kaldırdığı mesaj, çevirisini de kaybeder.
-• Sana göre ayarla: yazı boyutu, satır aralığı, yazı tipi, vurgu rengi, koyu ya da açık sohbet (varsayılan olarak Twitch'inkini izler), kanal başına hatırlanan bir okuma dili, klavye kısayolları.
-• Arayüz aynı 43 dilde, sağdan sola yazılanlar dahil, her dilin bayrağını gösteren bir menüden seçiliyor.
+43 dil var; Arapça, İbranice ve Farsça sağdan sola gösterilir, bölgesel varyantlar ayrı tutulur, örneğin Brezilya Portekizcesi ve Geleneksel Çince. Google Translate anahtar istemeden çalışır. Bir DeepL API anahtarın varsa DeepL Avrupa dillerini daha iyi çevirir ve sohbetin son birkaç satırını bağlam olarak alır, böylece ifade konuşmaya oturur. Chrome ve Edge 138 ve sonrası, bilgisayarın destekliyorsa çeviriyi cihazın üzerinde yapabilir: bu çeviri çevrimdışı ve sınırsız çalışır, sohbet de makinenden hiç çıkmaz. Bir motor başarısız olursa MyMemory ya da Lingva, belirlediğin sırayla devralır.
+
+Dört görünüm var: mesajın altında, aynı satırda, mesajın yerine ya da yalnızca üzerine gelince. Üzerine gelme modunda sen bir mesajı işaret edene kadar hiçbir şey çevrilmez, bu da hızlı bir sohbette kotanı korur.
+
+Filtrelerle botları atlayabilir, kullanıcıları veya kanalları susturabilir, seçtiğin bir kelimeyi içeren satırları gizleyebilir (!command spamına karşı işe yarar) ya da yalnızca istediğin dilleri çevirebilirsin. Kanalın 7TV, BTTV ve FFZ setlerindeki emote adları, bu uzantıları kullanmasan bile asla çevrilmez. @bahsetmeler ve bağlantılar bir şey gönderilmeden önce ayrı tutulur, yalnızca emoji ya da kahkahadan oluşan satırlar atlanır, yani "kkkkkk" çevirmek için hiçbir şey harcanmaz. Bir moderatör bir mesajı silince ya da timeout veya ban mesajı kaldırınca çevirisi de gider.
+
+Ayarlar ayrıca yazı boyutunu, satır aralığını, yazı tipini, vurgu rengini, koyu ya da açık sohbeti (varsayılan olarak Twitch'inkini izler), kanal başına hatırlanan bir okuma dilini ve klavye kısayollarını kapsar. Arayüz aynı 43 dilde gelir, dil her birinin bayrağını gösteren bir menüden seçilir.
 
 GİZLİLİK
 
-Hesap yok, bana ait sunucu yok ve sen kabul etmedikçe analitik de yok: kullanılan motorların, hataların ve hızın günlük anonim sayımı, asla mesajların, adların veya kanalların değil. Sohbet metni yalnızca seçtiğin çeviri motoruna gider, yazma önizlemesi açıkken taslağın da. Google, MyMemory ya da Lingva ile giden yalnızca metindir, başka hiçbir şey değil. DeepL ile son birkaç sohbet satırı, onları yazanların adlarıyla birlikte bağlam olarak gider, böylece çeviri konuşmaya oturur. İzlediğin kanal asla bir motora gönderilmez; cihazda çeviride ise hiçbir sohbet metni bilgisayarından çıkmaz. Bir kanal yalnızca tek bir yerde anılır: eklenti Twitch'ten kanalın dilini, 7TV'den, BetterTTV'den ve FrankerFaceZ'den emote adlarını ister, bu da onlara kanalın kimliğini söyler, başka hiçbir şeyi değil.
+Hesap yok, bana ait sunucu yok. Analiz, günlük anonim bir sayıma (kullanılan motorlar, hatalar, hız) kendin onay vermedikçe kapalı kalır; bu sayıma mesajlar, adlar ya da kanallar asla girmez. Sohbet metni yalnızca seçtiğin çeviri motoruna gider, yazma önizlemesi açıkken taslağın da. Google, MyMemory ya da Lingva ile giden yalnızca metindir, başka hiçbir şey değil. DeepL ile son birkaç sohbet satırı, onları yazanların adlarıyla birlikte bağlam olarak gider, böylece çeviri konuşmaya oturur. İzlediğin kanal motora hiçbir zaman gönderilmez, cihazda çeviride de sohbet metni bilgisayarından çıkmaz. Kanalın adı yalnızca tek yerde geçer: eklenti Twitch'ten kanalın dilini, 7TV, BetterTTV ve FrankerFaceZ'den emote adlarını sorar, bu da onlara yalnızca kanalın kimliğini söyler.
 
-İzinler, açık bir dille: ayarların ve çeviri önbelleği için depolama; çevirileri sohbette göstermek için twitch.tv ve dashboard.twitch.tv üzerindeki yayın yöneticisine erişim; Twitch'in dil sorgusuna ve 7TV, BetterTTV ve FrankerFaceZ emote listelerine erişim, böylece emote adları asla çevrilmez; çağırabileceği motorlara erişim (Google, DeepL, MyMemory ve Lingva); sen izlerken çevirmenin hazır kalması için bir uyandırma zamanlayıcısı; ve kurulumda ya da güncellemede kendi betiğini zaten açık olan Twitch sekmelerine yeniden yükleme izni, böylece o sekmeler sayfa yenilenmeden çevirmeye devam eder, ayrıca bir çeviriyi eklediğinde mesaj kutusuna yazmak için Twitch sayfasında kendi işlevlerinden birini çalıştırma izni. Elle kurulan kopyada ayrıca daha yeni bir sürüm çıktığında haber vermek için GitHub sürümler sayfasını okur, bu istekle hiçbir şey göndermez.
+Her iznin ne işe yaradığı: ayarların ve çeviri önbelleği için depolama; çevirileri sohbette göstermek için twitch.tv ve dashboard.twitch.tv üzerindeki yayın yöneticisi; Twitch'in dil sorgusu ve 7TV, BetterTTV ve FrankerFaceZ emote listeleri, böylece emote adları asla çevrilmez; çağırabileceği motorlar (Google, DeepL, MyMemory ve Lingva); sen izlerken çevirmenin hazır kalması için bir uyandırma zamanlayıcısı; kurulumda ya da güncellemede kendi betiğini zaten açık olan Twitch sekmelerine yeniden yükleme, böylece o sekmeler sayfa yenilenmeden çevirmeye devam eder; ve bir çeviriyi eklediğinde mesaj kutusuna yazmak için Twitch sayfasında kendi işlevlerinden birini çalıştırma. Elle kurulan kopya ayrıca daha yeni bir sürüm çıktığında haber vermek için GitHub sürümler sayfasını okur, bu istekle hiçbir şey göndermez.
 
 ÜCRETSİZ VE AÇIK KAYNAK
 
-MIT lisansı, kodun her satırı herkese açık: github.com/kilworks/twitch-chat-translator
-Hata bildirimleri ve dil istekleri orada memnuniyetle karşılanır, her sürümde nelerin değiştiği de sürümler sayfasında.
-Twitch Chat Translator bağımsız bir projedir, Twitch ile bağlantısı yoktur.
+Kod MIT lisansıyla herkese açık: github.com/kilworks/twitch-chat-translator. Hataları ve dil isteklerini oradan bildirebilirsin, her sürümde nelerin değiştiği sürümler sayfasında yazıyor. Twitch Chat Translator bağımsız bir projedir, Twitch ile bağlantısı yoktur.
