@@ -1,6 +1,6 @@
 Twitch Chat Translator ist ein kostenloser Chat-Übersetzer für Twitch. Lies den Chat jedes Streams in deiner eigenen Sprache und antworte direkt im Chat in der Sprache des Kanals.
 
-Du schaust einen türkischen, spanischen, russischen oder arabischen Stream und kannst dem Chat nicht folgen? Installieren, Stream öffnen, und jede Nachricht zeigt ihre Übersetzung direkt darunter an, sobald sie eintrifft. Ohne Konto, ohne API-Schlüssel, ohne Einrichtung.
+Installiere die Erweiterung, öffne einen Stream, und die Übersetzung jeder Nachricht erscheint direkt darunter, sobald die Nachricht eintrifft. Du brauchst kein Konto und keinen API-Schlüssel.
 
 SO FUNKTIONIERT ES
 
@@ -8,27 +8,24 @@ SO FUNKTIONIERT ES
 2. Jede neue Nachricht bekommt ihre Übersetzung darunter, in der Sprache deines Browsers.
 3. Schreib eine Antwort in deiner Sprache. Eine Vorschau zeigt sie in der Sprache des Kanals: Drück Tab oder klick darauf, dann sende sie ab.
 
-Die Sprache des Kanals ist die, die der Streamer auf Twitch eingestellt hat, und beide Sprachen lassen sich in den Einstellungen ändern. Funktioniert im Live-Chat, im Popout, im Embed, in der Moderatoransicht und im Stream-Manager sowie bei VOD- und Clip-Wiederholungen, mit oder ohne 7TV, BTTV und FFZ. In Hintergrund-Tabs pausiert sie sich selbst (eine Einstellung, standardmäßig an).
+Die Sprache des Kanals ist die, die der Streamer auf Twitch eingestellt hat, und du kannst beide Sprachen in den Einstellungen ändern. Die Erweiterung funktioniert im Live-Chat, in Popout- und Embed-Chats, in der Moderatoransicht und im Stream-Manager sowie bei VOD- und Clip-Wiederholungen, mit oder ohne 7TV, BTTV und FFZ. In Hintergrund-Tabs pausiert sie sich selbst (eine Einstellung, standardmäßig an).
 
-DAS BEKOMMST DU
+So sieht es in einem echten Chat aus: https://www.youtube.com/watch?v=PMdRXfrnEh8
 
-• 43 Sprachen, auch rechts nach links (Arabisch, Hebräisch, Persisch), mit getrennten Regionalvarianten (brasilianisches Portugiesisch, traditionelles Chinesisch).
-• Kostenlos ab Werk mit Google Translate, ohne Schlüssel und ohne Konto.
-• Bessere europäische Sprachen mit deinem eigenen DeepL-API-Schlüssel. DeepL bekommt die letzten Chatzeilen als Kontext, damit die Formulierung zum Gespräch passt.
-• Automatische Reserve: Fällt eine Engine aus, übernimmt MyMemory oder Lingva. Die Reihenfolge bestimmst du.
-• Vier Anzeigearten: unter der Nachricht, in derselben Zeile, anstelle der Nachricht oder nur beim Darüberfahren. Im Hover-Modus wird nichts übersetzt, bis du auf eine Nachricht zeigst, was in einem schnellen Chat dein Kontingent schont.
-• Filter: Bots überspringen, Nutzer oder Kanäle stumm schalten, Zeilen mit einem Wort deiner Wahl ausblenden (praktisch gegen !command-Spam) oder nur die gewünschten Sprachen übersetzen.
-• Die Emote-Namen aus den 7TV-, BTTV- und FFZ-Sets des Kanals werden nie übersetzt, auch wenn du diese Erweiterungen nicht nutzt. @Erwähnungen und Links werden vor dem Senden beiseitegelegt, und Zeilen, die nur aus Emojis oder Gelächter bestehen, werden übersprungen, damit nichts für die Übersetzung von "kkkkkk" draufgeht.
-• Eine Nachricht, die ein Moderator löscht oder die durch einen Timeout oder Bann entfernt wird, verliert auch ihre Übersetzung.
-• Mach sie zu deiner: Textgröße, Zeilenabstand, Schriftart, Akzentfarbe, dunkler oder heller Chat (standardmäßig wie der von Twitch), eine pro Kanal gemerkte Lesesprache, Tastenkürzel.
-• Oberfläche in denselben 43 Sprachen, auch rechts nach links, auswählbar über ein Menü, das jede Flagge zeigt.
+ENGINES UND EINSTELLUNGEN
+
+43 Sprachen, wobei Arabisch, Hebräisch und Persisch von rechts nach links dargestellt werden und regionale Varianten wie brasilianisches Portugiesisch und traditionelles Chinesisch getrennt bleiben. Google Translate funktioniert ohne Schlüssel. Wenn du einen DeepL-API-Schlüssel hast, kommt DeepL mit europäischen Sprachen besser zurecht und bekommt die letzten Chatzeilen als Kontext, damit die Formulierung zum Gespräch passt. Fällt eine Engine aus, übernimmt MyMemory oder Lingva, in der Reihenfolge, die du festlegst.
+
+Es gibt vier Anzeigearten: unter der Nachricht, in derselben Zeile, anstelle der Nachricht oder nur beim Darüberfahren. Im Hover-Modus wird erst übersetzt, wenn du auf eine Nachricht zeigst, was in einem schnellen Chat dein Kontingent schont.
+
+Filter überspringen Bots, schalten Nutzer oder Kanäle stumm, blenden jede Zeile mit einem Wort deiner Wahl aus (praktisch gegen !command-Spam) oder beschränken die Übersetzung auf die gewünschten Sprachen. Die Emote-Namen aus den 7TV-, BTTV- und FFZ-Sets des Kanals werden nie übersetzt, auch wenn du diese Erweiterungen nicht nutzt. @Erwähnungen und Links werden vor dem Senden beiseitegelegt, und Zeilen, die nur aus Emojis oder Gelächter bestehen, werden übersprungen, damit nichts für die Übersetzung von "kkkkkk" draufgeht. Löscht ein Moderator eine Nachricht oder entfernt ein Timeout oder Bann sie, verschwindet auch ihre Übersetzung.
+
+In den Einstellungen findest du außerdem Textgröße, Zeilenabstand, Schriftart, Akzentfarbe, dunklen oder hellen Chat (standardmäßig übernimmt sie den von Twitch), eine pro Kanal gemerkte Lesesprache und Tastenkürzel. Die Oberfläche gibt es in denselben 43 Sprachen, auswählbar über ein Menü, das jede Flagge zeigt.
 
 WAS DEINEN BROWSER VERLÄSST
 
-Der Chattext geht nur an die Übersetzungs-Engine, die du gewählt hast, und dein Entwurf ebenfalls, solange die Vorschau beim Schreiben an ist. Bei Google, MyMemory oder Lingva ist das der Text jeder Nachricht und sonst nichts: nicht der Kanal, nicht wer geschrieben hat. Bei DeepL gehen die letzten Chatzeilen als Kontext mit, samt den Namen der Schreibenden, damit die Übersetzung zum Gespräch passt. Darauf bezieht sich die Zeile "Website-Inhalte" in den Berechtigungen oben. Es gibt kein Konto und keinen Server von mir. Außer mit der Engine, die du gewählt hast, spricht die Erweiterung mit Twitch, um Sprache und ID des Kanals zu erfragen; mit 7TV, BetterTTV und FrankerFaceZ, um die Emote-Namen des Kanals zu erfragen, was ihnen die ID des Kanals verrät und sonst nichts; und, in einer von Hand installierten Kopie, mit der GitHub-Releases-Seite, um dir zu sagen, wenn es eine neuere Version gibt, wobei sie bei dieser Anfrage nichts mitsendet. Wenn du die optionale Auswahl "Technische und Interaktionsdaten" ankreuzt, sendet sie außerdem einmal täglich eine anonyme Zählung von genutzten Engines, Fehlern und Geschwindigkeit an Google Analytics, nie deine Nachrichten, Namen oder Kanäle.
+Der Chattext geht nur an die Übersetzungs-Engine, die du gewählt hast, ebenso dein Entwurf, solange die Vorschau beim Schreiben an ist. Bei Google, MyMemory oder Lingva ist das der Text jeder Nachricht, ohne den Kanal und ohne den Namen des Schreibenden. Bei DeepL gehen die letzten Chatzeilen als Kontext mit, samt den Namen der Schreibenden, damit die Übersetzung zum Gespräch passt. Darauf bezieht sich die Zeile "Website-Inhalte" in den Berechtigungen oben. Es gibt kein Konto und keinen Server von mir. Außer mit der Engine, die du gewählt hast, spricht die Erweiterung mit Twitch, um Sprache und ID des Kanals zu erfragen; mit 7TV, BetterTTV und FrankerFaceZ, um die Emote-Namen des Kanals zu erfragen, was ihnen die ID des Kanals verrät und sonst nichts; und, in einer von Hand installierten Kopie, mit der GitHub-Releases-Seite, um dir zu sagen, wenn es eine neuere Version gibt, wobei sie bei dieser Anfrage nichts mitsendet. Wenn du die optionale Auswahl "Technische und Interaktionsdaten" ankreuzt, sendet sie außerdem einmal täglich eine anonyme Zählung von genutzten Engines, Fehlern und Geschwindigkeit an Google Analytics, nie deine Nachrichten, Namen oder Kanäle.
 
 KOSTENLOS UND OPEN SOURCE
 
-MIT-Lizenz, jede Codezeile ist öffentlich: github.com/kilworks/twitch-chat-translator
-Fehlerberichte und Sprachwünsche sind dort willkommen.
-Twitch Chat Translator ist ein unabhängiges Projekt und steht in keiner Verbindung zu Twitch.
+Der Code ist öffentlich, unter der MIT-Lizenz, auf github.com/kilworks/twitch-chat-translator. Dort kannst du Fehler melden oder um eine Sprache bitten. Twitch Chat Translator ist ein unabhängiges Projekt und steht in keiner Verbindung zu Twitch.
