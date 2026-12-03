@@ -42,7 +42,7 @@ import { channelFromPath as extractChannelSlug, logPlatform, refresh7TV, ROW_SEL
 import { resolveBrowserLang, withFavorite } from '~/shared/languages';
 import { memoriserLangueChaine, vueDeChaine } from '~/shared/channelLang';
 import { readStarted, setStarted } from '~/shared/startedChannels';
-import { PAUSED_CHANNELS_MAX, ROUTE_POLL_MS } from '~/shared/constants';
+import { EXT_NAME, PAUSED_CHANNELS_MAX, ROUTE_POLL_MS } from '~/shared/constants';
 import { msg as localised, setChatTable, setContentLocale } from './msg';
 import { send } from '~/shared/messages';
 
@@ -125,7 +125,8 @@ async function main(): Promise<void> {
   // Awaited: nothing is mounted yet, so the chat never shows English first.
   await loadChatTable(setContentLocale(settings.uiLang));
 
-  ensureStyles();
+  // The 58 KB stylesheet goes in with the first thing that draws (a chat route,
+  // the bar): home, browse and search pages do not get it for nothing.
   applyChatScheme(document.body, settings.chatScheme);
   applyShowOriginal(settings.showOriginal);
   applyDisplayStyle(settings.displayStyle);
@@ -235,6 +236,10 @@ async function main(): Promise<void> {
   let barPolling = false;
   function mountBar(): void {
     if (!settings.showFloatingBar) return;
+    // No channel in the address, no chat panel to look for: on the home page, browse
+    // and search this loop restarted after every mutation and never found anything.
+    if (!extractChannelSlug(location.pathname)) return;
+    ensureStyles();
     if (barPolling) return; // a host-search loop is already running
     barPolling = true;
     const tryMount = (attempt = 0): void => {
@@ -346,7 +351,8 @@ async function main(): Promise<void> {
         showToast(
           localised(
             'toastChatNotFound',
-            'Twitch Chat Translator: chat not found. An update may be needed.',
+            '$NAME$: chat not found. An update may be needed.',
+            [EXT_NAME],
           ),
         );
       }
@@ -384,6 +390,7 @@ async function main(): Promise<void> {
       return;
     }
 
+    ensureStyles();
     refresh7TV();
     logPlatform();
     observer.reset();
@@ -396,7 +403,10 @@ async function main(): Promise<void> {
 
     // Auto-detect the channel's chat language (Kick API) → the compose target in
     // 'auto' mode, so the user writes in the channel's language with no setup.
-    void fetchChannelLangIso(slug).then((lang) => compose.setChannelLang(lang));
+    void fetchChannelLangIso(slug).then((lang) => {
+      compose.setChannelLang(lang);
+      pipeline.setChannelLang(slug, lang);
+    });
 
     // The channel's emote names, so a viewer without 7TV, BTTV or FFZ does not get them
     // translated as words. The previous channel's list goes first: until the new one
@@ -491,11 +501,29 @@ async function main(): Promise<void> {
   }
 
   // Back on the tab: what arrived while it was hidden was skipped, not lost.
+  //
+  // While a tab is hidden and paused the list observer is disconnected: it used
+  // to keep reading every line (text, id, username, keywords) only for the
+  // pipeline to turn each one away. Coming back reattaches it, and the first scan
+  // takes the rows that came in meanwhile.
+  let stoppedWhileHidden = false;
   document.addEventListener(
     'visibilitychange',
     () => {
-      if (document.hidden || !vueLocale().enabled || !settings.pauseWhenHidden || estOrphelin())
+      if (estOrphelin()) return;
+      if (document.hidden) {
+        if (vueLocale().enabled && settings.pauseWhenHidden) {
+          observer.stop();
+          stoppedWhileHidden = true;
+        }
         return;
+      }
+      if (stoppedWhileHidden) {
+        stoppedWhileHidden = false;
+        // Whatever the settings say now: it was this handler that stopped it.
+        if (vueLocale().enabled) observer.start();
+      }
+      if (!vueLocale().enabled || !settings.pauseWhenHidden) return;
       retryUntranslated(document, 'tab visible again');
     },
     { signal: life.signal },
@@ -522,11 +550,6 @@ async function main(): Promise<void> {
     },
     { capture: true, passive: true, signal: life.signal },
   );
-
-  // Note: the "pause when hidden" quota guard lives in the pipeline, which reads
-  // document.hidden live per message. The observer stays running (cheap when the
-  // tab is hidden since translation bails immediately), this avoids any
-  // stuck-paused state from missed visibilitychange events.
 
   /**
    * Settings baked into a line at injection time.

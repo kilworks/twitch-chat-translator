@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defaultSettings } from '~/shared/settings';
-import { USAGE_COUNTERS, addCounts, percentile } from '~/shared/usage';
-import { buildEvent, type Day } from './usage';
+import { STORAGE_KEY_USAGE } from '~/shared/constants';
+import { SKIP_COUNTERS, USAGE_COUNTERS, addCounts, percentile } from '~/shared/usage';
+import { buildEvent, buildSkipEvent, type Day } from './usage';
 
 // Ce qui part chez GA, champ par champ. PRIVACY.md promet cette liste et rien
 // d'autre : un champ ajoute ici sans y etre ecrit fait rougir ce test.
@@ -111,5 +112,57 @@ describe('the worker side of the counts', () => {
     expect(on.alarms.has('kt-usage')).toBe(true);
     await on.usage.syncUsageAlarm();
     expect(on.alarms.has('kt-usage')).toBe(true);
+  });
+});
+
+// Why lines were left alone goes out as a second event: daily_usage is at 23 of GA's 25 params.
+describe('the daily skips event', () => {
+  const ev = buildSkipEvent({ ...jour, counts: { skip_lang: 7, skip_filter: 3 } });
+
+  it('carries the skip groups and nothing else', () => {
+    expect(Object.keys(ev).sort()).toEqual([...SKIP_COUNTERS].sort());
+    expect(ev.skip_lang).toBe(7);
+    expect(ev.skip_no_model).toBe(0);
+  });
+
+  it('adds the groups to a day like any other count', () => {
+    expect(addCounts({ skip_rule: 1 }, { skip_rule: 2, skip_engine_same: 1 })).toEqual({ skip_rule: 3, skip_engine_same: 1 });
+  });
+});
+
+// A worker woken on a new day by a busy chat: each line in flight read yesterday from storage
+// on its own and sent it. 60 daily events from 7 readers on 2026-12-02 (GA).
+describe('the finished day', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    vi.resetModules();
+  });
+
+  it('is sent once when a burst of lines wakes the worker on a new day', async () => {
+    vi.resetModules();
+    vi.useFakeTimers();
+    const stored: Day = { day: '2026-10-14', counts: { tr_google: 3 }, lat: [], seen: 0 };
+    vi.stubGlobal('chrome', {
+      runtime: { getURL: () => 'chrome-extension://x/', getManifest: () => ({ version: '1' }) },
+      i18n: { getUILanguage: () => 'fr' },
+      storage: {
+        local: {
+          // A fresh copy per read, as storage.local gives.
+          get: async (k: string) => (k === STORAGE_KEY_USAGE ? { [k]: structuredClone(stored) } : {}),
+          set: async () => undefined,
+          remove: async () => undefined,
+        },
+      },
+      alarms: { get: async () => undefined, create: async () => undefined, clear: async () => undefined, onAlarm: { addListener: () => undefined } },
+    });
+    const sent = vi.fn(async (_url: string, _init: RequestInit) => new Response(null, { status: 204 }));
+    vi.stubGlobal('fetch', sent);
+    const m = await import('./usage');
+    m.installUsage(() => ({ ...defaultSettings(), usageStats: true }), () => undefined);
+    await Promise.all(Array.from({ length: 8 }, () => m.recordTranslation('google', false, 100)));
+    expect(sent).toHaveBeenCalledTimes(1);
+    const body = JSON.parse(sent.mock.calls[0]?.[1].body as string) as { events: { name: string }[] };
+    expect(body.events.map((e) => e.name)).toEqual(['daily_usage', 'daily_skips']);
   });
 });

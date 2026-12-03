@@ -68,6 +68,26 @@ const FORMES: FormeDeRire[] = [
     langue: 'pt',
   },
   {
+    motif: /^(?=(?:[^k]*k){3})[a-z]?k{2,}(?:[a-jl-z]k{2,})*[a-z]?$/i,
+    langue: 'pt',
+  },
+  {
+    motif: /^(?=.*kkk)[a-jl-z]?(?:k+[a-jl-z])*k+[a-jl-z]?$/i,
+    langue: 'pt',
+  },
+  {
+    motif: /^(?=(?:[^k]*k){3})(?=.*q)[kq]{6,}$/i,
+    langue: 'pt',
+  },
+  {
+    motif: /^k{3,}([a-jl-z])\1*$/i,
+    langue: 'pt',
+  },
+  {
+    motif: /^(?=.{6,}$)(?=.*ka)[oa]?(?:ka|ak|kk|aa)+[ka]?$/i,
+    langue: 'pt',
+  },
+  {
     motif: /^(?:rs){2,}$/i,
     langue: 'pt',
   },
@@ -142,9 +162,10 @@ const FORMES: FormeDeRire[] = [
   { motif: /^خ{3,}$/ },
   { motif: /^ח{3,}$/ },
   { motif: /^[ㅋㅎ]{2,}$/ },
+  { motif: /^(?:하|크|키|히|흐){2,}$/ },
   { motif: /^(?:哈){2,}$/ },
   { motif: /^(?:呵){2,}$/ },
-  { motif: /^(?:草|大草原)$/ },
+  { motif: /^(?:[wｗ]*草+[wｗ]*|大草原)$/ },
   { motif: /^(?:हा){2,}$/ },
   { motif: /^(?:হা\s?){2,}$/ },
 
@@ -159,8 +180,30 @@ const FORMES: FormeDeRire[] = [
   {
     motif: /^(?:x+d+|(?:xd){2,})$/i,
   },
-  { motif: /^ke+k+(?:w)?$/i },
+  { motif: /^ke+k+w*$/i },
+  { motif: /^(?=[ha]*h[ha]*h)(?=[ha]*a[ha]*a)[ha]{6,}$/i },
+  { motif: /^(?=[ja]*j[ja]*j)(?=[ja]*a[ja]*a)[ja]{6,}$/i, langue: 'es' },
   { motif: /^u?wu$|^owo$/i },
+
+  // ── Added 2026-11-03, and none of them marks a language. Each reached the
+  //    provider as a lone message. They carry no `langue` on purpose: a form
+  //    with one also votes per token in `detectByShortWords`, so `ksksks` as pt
+  //    would pin the source language of a Turkish sentence that contains it.
+  //    The first two are SHAPE rules, laughter typed across neighbouring keys,
+  //    not lexicon entries, so no source attests them as written.
+  { motif: /^(?=(?:.*j){2})(?=(?:.*a){2})[jas]{6,}$/i },
+  { motif: /^(?=(?:.*h){2})(?=(?:.*a){2})[has]{6,}$/i },
+  { motif: /^k(?:sk){2,}s?$/i },
+  { motif: /^k{3,}j+k*$/i },
+  { motif: /^(?:hau|hua){2,}h?$/i },
+  { motif: /^(?:kw){2,}k?$/i },
+  { motif: /^(?:a?wok){2,}$/i },
+  { motif: /^а?(?:за){2,}$/i },
+  { motif: /^х+д+$/i },
+  { motif: /^ワロタ+$/ },
+  { motif: /^笑死(?:了|我了)?$/ },
+  { motif: /^xswl$/i },
+  { motif: /^(?:อิ){2,}$/ },
 ];
 
 /** Every message that is nothing but laughter, in any of the forms above. */
@@ -212,6 +255,16 @@ export const LAUGHTER_NOTES: Readonly<Record<string, string>> = {
     'Spanish jsjsjs, jaja typed with the neighbouring key',
   '^k{3,}$':
     'Brazilian Portuguese kkkk. Three or more: kk alone is too short to claim a language',
+  '^(?=(?:[^k]*k){3})[a-z]?k{2,}(?:[a-jl-z]k{2,})*[a-z]?$':
+    'Brazilian kkkk with a stray key: kkkj, MKKKKKKK, kkkkkkkm, kkkjkkk. Seen reaching the engine on a live Brazilian channel (2026-10-17), 4 of 53 lines sent',
+  '^(?=.*kkk)[a-jl-z]?(?:k+[a-jl-z])*k+[a-jl-z]?$':
+    'Brazilian kkkk broken by single stray keys anywhere: klkkkkkkkk, kkjkkkkl. Same live channel. A run of three k is required, so Indonesian kakak (older sibling) stays a word',
+  '^(?=(?:[^k]*k){3})(?=.*q)[kq]{6,}$':
+    'Brazilian kkkk typed across k and its neighbour q: kqkqkqkkqqkk. Live Brazilian channel, 2026-10-17',
+  '^k{3,}([a-jl-z])\\1*$':
+    'Brazilian kkkk ending on a held stray key: KKKKKKKKKKKKLLL. Same channel',
+  '^(?=.{6,}$)(?=.*ka)[oa]?(?:ka|ak|kk|aa)+[ka]?$':
+    'Brazilian KAKAKA, the shouted kkkk: KAKAKAAKAKAKA, OAKAKAKAKKKAKAK. Same live channel. Six letters minimum, so kaka stays a word',
   '^(?:rs){2,}$':
     'Brazilian Portuguese rsrsrs, repeated from riso, laughter',
   '^(?:hue){2,}h?u?e?$':
@@ -264,12 +317,14 @@ export const LAUGHTER_NOTES: Readonly<Record<string, string>> = {
     'Hebrew chchch',
   '^[ㅋㅎ]{2,}$':
     'Korean jamo kk and hh typed on their own',
+  '^(?:하|크|키|히|흐){2,}$':
+    'Korean hahaha, keukeuke, kiki, hihi, heuheu typed as full syllables; the script already names the language',
   '^(?:哈){2,}$':
     'Mandarin haha',
   '^(?:呵){2,}$':
     'Mandarin hehe, the dry register',
-  '^(?:草|大草原)$':
-    'Japanese grass, from www looking like blades of it',
+  '^(?:[wｗ]*草+[wｗ]*|大草原)$':
+    'Japanese grass, from www looking like blades of it; repeated and mixed with w in chat',
   '^(?:हा){2,}$':
     'Devanagari haha',
   '^(?:হা\\s?){2,}$':
@@ -288,8 +343,38 @@ export const LAUGHTER_NOTES: Readonly<Record<string, string>> = {
     'lmao and lmfao',
   '^rofl$':
     'rofl, rolling on the floor laughing, borrowed into many languages',
-  '^ke+k+(?:w)?$':
-    'kek and kekw, from streaming chat',
+  '^ke+k+w*$':
+    'kek and kekw, from streaming chat, w stretched as in KEKWWWW',
+  '^(?=(?:.*j){2})(?=(?:.*a){2})[jas]{6,}$':
+    'Spanish jajaja typed across the j, a, s keys (JAJSJAJS); a shape rule, no source lists it',
+  '^(?=(?:.*h){2})(?=(?:.*a){2})[has]{6,}$':
+    'hahaha typed across the h, a, s keys (HAHAHSHA); a shape rule, no source lists it',
+  '^k(?:sk){2,}s?$':
+    'ksksk, Brazilian and Turkish chat laughter; marks no language because both use it',
+  '^k{3,}j+k*$':
+    'kkkj, Brazilian kkkk with the neighbouring j; chat usage, not in the three sources',
+  '^(?:hau|hua){2,}h?$':
+    'hauhau and huahua, Brazilian chat laughter; chat usage, not in the three sources',
+  '^(?:kw){2,}k?$':
+    'kwkw, the Indonesian wkwk started on the other key; chat usage',
+  '^(?:a?wok){2,}$':
+    'awokawok, Indonesian chat laughter; chat usage, not in the three sources',
+  '^а?(?:за){2,}$':
+    'Russian azaza, an internet laugh; the script already names the language',
+  '^х+д+$':
+    'Russian xD typed on the Cyrillic layout; the script already names the language',
+  '^ワロタ+$':
+    'Japanese net slang warota, I laughed; kana already names the language',
+  '^笑死(?:了|我了)?$':
+    'Chinese xiaosi, dying of laughter; Han does not decide zh against ja, so no mark',
+  '^xswl$':
+    'Chinese pinyin initials of xiao si wo le, dying of laughter; Latin, so no mark claimed',
+  '^(?:อิ){2,}$':
+    'Thai ii, a giggle like hihi; the script already names the language',
+  '^(?=[ha]*h[ha]*h)(?=[ha]*a[ha]*a)[ha]{6,}$':
+    'hahaha mistyped: hahhahahahahahha, AHAHAAHAH. Measured reaching the engine on live Kick chat (2026-10-17). Six letters minimum, no word is made of h and a alone',
+  '^(?=[ja]*j[ja]*j)(?=[ja]*a[ja]*a)[ja]{6,}$':
+    'Spanish jajaja mistyped: jJAAJAJJA. Same live capture, same six-letter floor',
   '^u?wu$|^owo$':
     'uwu and owo',
 };

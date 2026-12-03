@@ -99,13 +99,14 @@ function markFailure(id: CloudProviderId, code: string, message: string): void {
   if (__KT_METRICS__) metrics.timing(`cooldown.ms.${id}`, backoffMs);
 }
 
-function markSuccess(id: CloudProviderId): void {
+/** `lead`: nobody answered before it in this group. Finishing one line another could not does not earn the next ones. */
+function markSuccess(id: CloudProviderId, lead: boolean): void {
   const h = health[id];
   h.consecutiveFailures = 0;
   h.cooldownUntilMs = 0;
   h.lastError = undefined;
   h.lastUsedMs = Date.now();
-  if (stickyProvider !== id) {
+  if (lead && stickyProvider !== id) {
     stickyProvider = id;
     stickySinceMs = Date.now();
   }
@@ -141,10 +142,18 @@ function isDeeplBudgetExhausted(ctx: ProviderContext): boolean {
 
 // Provider sticky: prefer the last provider that succeeded to avoid unnecessary
 // switching (and toast spam). Only overridden when that provider enters cooldown.
-// shortcut: 60 s is the longest network cooldown below, not a measured optimum.
+//
+// It expires. Unbounded, one fallback was forever: Google was never asked again,
+// for any target, until MyMemory itself failed. The clock starts when the sticky
+// provider changes, not on each success, or a fallback that keeps answering would
+// never expire.
+// shortcut: 60 s is the longest network cooldown below, not a measured optimum;
+// revisit with the cooldown.trip metrics once a real session reads them.
 const STICKY_TTL_MS = 60_000;
 let stickyProvider: CloudProviderId | undefined;
 let stickySinceMs = 0;
+
+const itemPool = new ConcurrencyQueue(1);
 
 /** Configured + not budget-blocked (ignores transient cooldown). */
 function isConfiguredAndAllowed(id: CloudProviderId, ctx: ProviderContext): boolean {
@@ -205,6 +214,7 @@ export async function translateGroup(
   // stats.ts only ever counted the winner, so a first choice that fails on every
   // call and a first choice that always answers look identical there.
   let depth = 0;
+  let answered = false;
 
   // A provider that spelled the input's sounds in the target's script answered
   // successfully and answered nothing. The item stays unresolved so the next
@@ -239,10 +249,15 @@ export async function translateGroup(
         const runBatch = (): ReturnType<typeof batchFn> =>
           withDeadline(id, PROVIDER_BATCH_DEADLINE_MS, ctx, (c) => batchFn(batchReqs, c));
         const out = __KT_METRICS__ ? await metrics.measure(`provider.${id}.batch`, runBatch) : await runBatch();
-        markSuccess(id);
+        markSuccess(id, !answered);
+        answered = true;
         if (__KT_METRICS__) metrics.count(`chain.depth.${depth}`);
         out.forEach((r, k) => {
           const idx = indices[k]!;
+          if (!r.translatedText.trim()) {
+            lastError = new ProviderError(id, 'empty', 'empty');
+            return;
+          }
           const outcome = ok(reqs[idx]!, id, r.translatedText, r.detectedLang);
           if (isTransliteration(reqs[idx]!.text, r.translatedText, reqs[idx]!.targetLang)) {
             if (!translitFallback.has(idx)) translitFallback.set(idx, outcome);
@@ -261,8 +276,11 @@ export async function translateGroup(
       }
     }
 
-    // Per-item path with concurrency cap, shared by every group in flight.
-    const pool = sharedPool(concurrency);
+    // Per-item path with concurrency cap, the same pool for every group: one
+    // per call let overlapping flushes of a fast chat run 30 to 60 side by side
+    // against a provider that was already slow.
+    itemPool.setLimit(Math.max(1, concurrency));
+    const pool = itemPool;
     let anySuccess = false;
     let anyFail = false;
     await Promise.all(
@@ -292,7 +310,8 @@ export async function translateGroup(
       ),
     );
     if (anySuccess) {
-      markSuccess(id);
+      markSuccess(id, !answered);
+      answered = true;
       if (__KT_METRICS__) metrics.count(`chain.depth.${depth}`);
     } else if (anyFail) {
       markFailure(id, lastError?.code ?? 'unknown', lastError?.message ?? 'failed');
@@ -302,19 +321,6 @@ export async function translateGroup(
   // A kept transliteration beats a failure: the reader sees something, and the
   // retry arrow on the row is still there.
   return reqs.map((req, i) => results[i] ?? translitFallback.get(i) ?? failOutcome(req, lastError));
-}
-
-// One pool for all groups: a flush every window, each with its own pool, put 30 to 60 groups of
-// calls side by side on a fast chat when a provider was slow. Rebuilt if the setting changes.
-let pool: ConcurrencyQueue | undefined;
-let poolSize = 0;
-function sharedPool(concurrency: number): ConcurrencyQueue {
-  const size = Math.max(1, concurrency);
-  if (!pool || poolSize !== size) {
-    pool = new ConcurrencyQueue(size);
-    poolSize = size;
-  }
-  return pool;
 }
 
 function asProviderError(id: CloudProviderId, err: unknown): ProviderError {
@@ -355,8 +361,7 @@ export function getProviderStatus(settings: Settings): ProviderStatus[] {
 
 export function anyProviderReady(settings: Settings): boolean {
   const ctx = buildContext(settings);
-  const now = Date.now();
   // eligibleOrder falls back to the cooling providers when none is live (translate
-  // itself relies on that), so "ready" means one of them is out of cooldown.
-  return eligibleOrder(settings, ctx).some((id) => health[id].cooldownUntilMs <= now);
+  // itself relies on that), so "ready" means at least one is out of cooldown.
+  return eligibleOrder(settings, ctx).some((id) => health[id].cooldownUntilMs <= Date.now());
 }

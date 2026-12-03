@@ -15,6 +15,10 @@ import { confidentLanguage, detectLanguage } from './langDetect';
  * Celui-ci a ete ecrit apres, sur d'autres sujets, sans consulter une seule fois
  * ce que le detecteur en faisait. L'ecart entre les deux EST la part de
  * memorisation, et c'est la seule facon de la connaitre.
+ *
+ * IL N'EST PLUS AVEUGLE (2026-11-03). Trois scripts de candidats le lisent et la
+ * regle `-aat` a ete retaillee sur son effet ici ; son zero est une borne haute.
+ * Le banc aveugle est desormais le corpus 4, `langChat4.test.ts`.
  */
 
 const SURE1 = runMatrix(confidentLanguage, LANG_CHAT);
@@ -55,9 +59,15 @@ describe('le detecteur sur du chat qu il n a jamais vu', () => {
   // quatre. Un mecanisme qui rapporte autant la ou il n'a pas ete regle que la
   // ou il l'a ete est exactement ce que le lexique n'arrivait plus a faire.
   it('rappelle un tiers de moins en brut, mais la longueur en explique la moitie', () => {
-    expect(plain(SURE2.total)).toEqual({ right: 148, silent: 112, wrong: 0 });
-    expect(rappel(SURE1.total)).toBe(61);
-    expect(rappel(SURE2.total)).toBe(57);
+    // 148 et 61 avant le 2026-11-03, le retrait de `nem` du hongrois.
+    // 147 / 113 / 0 avant les mots partages retires (vse, iz, mia, давай) et le lexique ajoute (2026-11-04)
+    // 146 / 114 / 0 avant la revue linguiste (2026-11-04)
+    expect(plain(SURE2.total)).toEqual({ right: 141, silent: 119, wrong: 0 });
+    // 60 avant la revue linguiste (2026-11-04)
+    expect(rappel(SURE1.total)).toBe(59);
+    // 57 avant les mots partages retires (vse, iz, mia, давай) et le lexique ajoute (2026-11-04)
+    // 56 avant la revue linguiste (2026-11-04)
+    expect(rappel(SURE2.total)).toBe(54);
     // Le facteur confondant, mesure : les deux corpus ne sont pas comparables tels quels.
     const lignes = (c: Record<string, readonly string[]>): string[] => Object.values(c).flat();
     const part = (c: Record<string, readonly string[]>): number =>
@@ -98,6 +108,8 @@ describe('le detecteur sur du chat qu il n a jamais vu', () => {
   // c'est que les deux corpus n'ont pas les memes langues aux memes longueurs.
   // Ne pas lire l'ecart d'une bande comme une mesure de reglage sans avoir
   // d'abord regarde de quoi cette bande est faite.
+  // 2026-11-03 : l'ecart est de 4 points en bande courte et 3 en bande longue
+  // depuis le retrait de `nem`, donc le titre ne se lit plus a la lettre.
   it('memorise trois fois moins au-dela de la borne du lexique', () => {
     const bande = (
       corp: Record<string, readonly string[]>,
@@ -106,18 +118,25 @@ describe('le detecteur sur du chat qu il n a jamais vu', () => {
       Object.fromEntries(Object.entries(corp).map(([l, v]) => [l, v.filter(garde)]));
     const court = (t: string): boolean => t.length <= 20;
     const long = (t: string): boolean => t.length > 20;
-    expect(rappel(runMatrix(confidentLanguage, bande(LANG_CHAT, court)).total)).toBe(61);
-    expect(rappel(runMatrix(confidentLanguage, bande(LANG_CHAT2, court)).total)).toBe(56);
+    // 60 avant la revue linguiste (2026-11-04)
+    expect(rappel(runMatrix(confidentLanguage, bande(LANG_CHAT, court)).total)).toBe(59);
+    // 56 avant la revue linguiste (2026-11-04)
+    expect(rappel(runMatrix(confidentLanguage, bande(LANG_CHAT2, court)).total)).toBe(54);
     expect(rappel(runMatrix(confidentLanguage, bande(LANG_CHAT, long)).total)).toBe(60);
-    expect(rappel(runMatrix(confidentLanguage, bande(LANG_CHAT2, long)).total)).toBe(58);
+    // 57 avant les mots partages retires (vse, iz, mia, давай) et le lexique ajoute (2026-11-04)
+    // 56 avant la revue linguiste (2026-11-04)
+    expect(rappel(runMatrix(confidentLanguage, bande(LANG_CHAT2, long)).total)).toBe(55);
   });
 
   // Le chemin brut perd moins parce qu'il ne depend pas du lexique : franc lit
   // des trigrammes, pas des mots choisis a la main. Sa perte, 61 % a 55 %, est
   // du bruit d'echantillonnage plutot que de la memorisation.
   it('montre que seul le chemin qui depend du lexique perd au changement de corpus', () => {
-    expect(plain(BRUT2.total)).toEqual({ right: 184, silent: 28, wrong: 48 });
-    expect(rappel(BRUT2.total)).toBe(71);
+    // 184 / 28 / 48 avant la revue linguiste (2026-11-04)
+    // 180 / 28 / 52 avant les penchants du chemin brut (2026-11-04)
+    expect(plain(BRUT2.total)).toEqual({ right: 182, silent: 28, wrong: 50 });
+    // 71 avant la revue linguiste (2026-11-04)
+    expect(rappel(BRUT2.total)).toBe(70);
   });
 
   // La regle qui garde ce banc utilisable, et elle est fragile : il suffit d'une

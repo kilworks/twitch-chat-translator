@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyUserGlossary, ignoredGlossaryLines, isSlangOnly } from './glossary';
+import { applyUserGlossary, ignoredGlossaryLines, isSlangOnly, protectNames, restoreNames } from './glossary';
 
 describe('isSlangOnly', () => {
   it('flags pure streaming slang', () => {
@@ -47,6 +47,47 @@ describe('applyUserGlossary', () => {
   it('treats regex metacharacters in the source as literals', () => {
     expect(applyUserGlossary('a+b', ['a+b→sum'])).toBe('sum');
     expect(applyUserGlossary('(o)', ['(o)→circle'])).toBe('circle');
+  });
+});
+
+// Chat stretches slang as it stretches everything. The fold is for this test
+// only: the text sent to the engine is never changed.
+describe('isSlangOnly, stretched slang', () => {
+  it('reads stretched slang as slang', () => {
+    expect(isSlangOnly('poggg')).toBe(true);
+    expect(isSlangOnly('sheeeesh')).toBe(true);
+    expect(isSlangOnly('kekwww')).toBe(true);
+    expect(isSlangOnly('ggggg ezzzz')).toBe(true);
+  });
+  it('does not fold a real double letter away', () => {
+    expect(isSlangOnly('lull')).toBe(false);
+    expect(isSlangOnly('good')).toBe(false);
+  });
+});
+
+describe('protectNames / restoreNames', () => {
+  it('takes the name in any case, and only as a whole word', () => {
+    expect(protectNames('FaceIt jest zły')).toBe('⟦1⟧ jest zły');
+    expect(protectNames('xfaceit faceitowy')).toBe('xfaceit faceitowy');
+  });
+
+  it('puts the name back, and removes a placeholder it cannot read', () => {
+    expect(restoreNames('odeio ⟦1⟧', 'i hate ⟦1⟧')).toBe('odeio FACEIT');
+    expect(restoreNames('odeio ⟦ 1 ⟧ e ⟦9⟧', 'i hate ⟦1⟧')).toBe('odeio FACEIT e ');
+  });
+
+  it('never shows the pieces of a placeholder the engine pulled apart', () => {
+    // MyMemory, 34 of 100 bench lines: the brackets come back around other words.
+    expect(restoreNames("no ⟦1 you can⟧'t kill him", '⟦1⟧ line')).toBe("no you can't kill him");
+    expect(restoreNames('⟧ no kaiser ⟦1', '⟦1⟧ line').trim()).toBe('no kaiser');
+    expect(restoreNames("i'm ⟦going to love⟧ my dad", '⟦1⟧ line')).toBe("i'm going to love my dad");
+  });
+
+  // Found by the property test: a line typed with these brackets lost them.
+  it("leaves the reader's own brackets alone", () => {
+    expect(protectNames('⟦faceit⟧ ⟧')).toBe('⟦faceit⟧ ⟧');
+    expect(restoreNames('a ⟧ b', 'a ⟧ b')).toBe('a ⟧ b');
+    expect(restoreNames('⟦ ok ⟧', 'plain line')).toBe('⟦ ok ⟧');
   });
 });
 

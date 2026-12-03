@@ -180,7 +180,7 @@ Chat is translated into any of them, and the extension's own interface is availa
 
 Open the Activity tab in the settings and press "Read decisions": it lists the last 50 lines and says why
 each one was translated or left alone. Most skipped lines are skipped on purpose: the same user repeating
-themselves, lines too short, only emoji or laughter, or already in your reading language. If the tab shows nothing
+themselves, commands for a chat bot, lines too short, only emoji or laughter, or already in your reading language. If the tab shows nothing
 at all, the extension is not seeing the chat: please open an issue.
 
 </details>
@@ -320,6 +320,11 @@ npm run dev              # HMR
 
 Builds are reproducible: the same commit yields byte-identical zips on any machine, checked by building a
 `git archive` of the tag in an empty folder and comparing hashes.
+
+The files listed in [sister.txt](sister.txt) are the same byte for byte in
+[Kick Chat Translator](https://github.com/kilworks/kick-chat-translator): a fix to one of them is made once and
+copied with `node scripts/sister.mjs copy ../kick-chat-translator`. The Sister check (`.github/workflows/sister.yml`) on every pull request
+compares them with the other repository's branch of the same name, or its master.
 
 Beyond the unit tests, offline gates load the built extension into a real browser, drive it and assert
 what it does, with the page served locally and the translation engine answered locally. They need

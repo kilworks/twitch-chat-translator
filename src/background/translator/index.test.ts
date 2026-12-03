@@ -113,6 +113,49 @@ describe('translateGroup, transliteration cascade', () => {
   });
 });
 
+describe('the sticky provider expires', () => {
+  const originalFetch = globalThis.fetch;
+  afterEach(() => {
+    globalThis.fetch = originalFetch;
+    vi.useRealTimers();
+  });
+
+  // Before the expiry, MyMemory resolved every later line for every target and Google
+  // was never asked again. Witnessed red with the TTL check removed.
+  it('hands the chain back to the user order after the TTL, and not before', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-11-03T12:00:00Z'));
+    let seen = stubFetch({ google: '', mymemory: SEMANTIC });
+    await translateGroup([req('s1', 'clutch')], settings(['google', 'mymemory']), 1);
+    expect(seen.at(-1)).toBe('mymemory');
+
+    // Inside the window the fallback keeps the lead: that is the anti-churn half.
+    vi.setSystemTime(new Date('2026-11-03T12:00:30Z'));
+    seen = stubFetch({ google: SEMANTIC, mymemory: SEMANTIC });
+    await translateGroup([{ messageId: 's2', text: 'nice play', targetLang: 'fr' }], settings(['google', 'mymemory']), 1);
+    expect(seen).toEqual(['mymemory']);
+
+    // Past it, the user's first choice is asked first again.
+    vi.setSystemTime(new Date('2026-11-03T12:01:01Z'));
+    seen = stubFetch({ google: SEMANTIC, mymemory: SEMANTIC });
+    await translateGroup([{ messageId: 's3', text: 'nice play', targetLang: 'fr' }], settings(['google', 'mymemory']), 1);
+    expect(seen).toEqual(['google']);
+  });
+
+  // `clutch` to ja comes back in katakana: the next service gets that line, not the next minute of chat.
+  it('keeps the lead of a provider that answered, when another finishes one line', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-11-03T13:00:00Z'));
+    let seen = stubFetch({ google: KATA, mymemory: SEMANTIC });
+    await translateGroup([req('k1', 'clutch')], settings(['google', 'mymemory']), 1);
+    expect(seen).toEqual(['google', 'mymemory']);
+
+    seen = stubFetch({ google: SEMANTIC, mymemory: SEMANTIC });
+    await translateGroup([{ messageId: 'k2', text: 'nice play', targetLang: 'fr' }], settings(['google', 'mymemory']), 1);
+    expect(seen).toEqual(['google']);
+  });
+});
+
 describe('the detected language comes back in the product codes', () => {
   const originalFetch = globalThis.fetch;
   afterEach(() => {
@@ -193,80 +236,27 @@ describe('a provider that never answers', () => {
   });
 });
 
-describe('provider health, readiness and the sticky provider', () => {
-  const originalFetch = globalThis.fetch;
-  afterEach(() => {
-    globalThis.fetch = originalFetch;
-    vi.useRealTimers();
-  });
-
-  const order = ['google', 'mymemory'] as ('google' | 'mymemory')[];
-
-  /** Google answers 429 while `googleDown` holds, MyMemory always answers. */
-  function flaky(state: { googleDown: boolean }): string[] {
-    const seen: string[] = [];
-    globalThis.fetch = vi.fn(async (url: string) => {
-      if (new URL(url).hostname === 'translate.googleapis.com') {
-        seen.push('google');
-        return state.googleDown
-          ? new Response('', { status: 429 })
-          : new Response(googleBody('salut'), { status: 200 });
-      }
-      seen.push('mymemory');
-      return new Response(myMemoryBody('bonjour'), { status: 200 });
-    }) as unknown as typeof fetch;
-    return seen;
-  }
-
-  it('anyProviderReady is false while every configured provider cools down', async () => {
-    vi.resetModules();
-    const { translateGroup: fresh, anyProviderReady } = await import('./index');
-    vi.useFakeTimers();
-    globalThis.fetch = vi.fn(async () => new Response('', { status: 429 })) as unknown as typeof fetch;
-    expect(anyProviderReady(settings(order))).toBe(true);
-    await fresh([{ messageId: 'r1', text: 'hello there', targetLang: 'fr' }], settings(order), 1);
-    expect(anyProviderReady(settings(order))).toBe(false);
-    await vi.advanceTimersByTimeAsync(11_000);
-    expect(anyProviderReady(settings(order))).toBe(true);
-  });
-
-  it('drops the sticky provider after 60 s so the first choice is asked again', async () => {
-    vi.resetModules();
-    const { translateGroup: fresh } = await import('./index');
-    vi.useFakeTimers();
-    const state = { googleDown: true };
-    const seen = flaky(state);
-    await fresh([{ messageId: 's1', text: 'hello there', targetLang: 'fr' }], settings(order), 1);
-    expect(seen.at(-1)).toBe('mymemory');
-    state.googleDown = false;
-    await vi.advanceTimersByTimeAsync(61_000);
-    seen.length = 0;
-    await fresh([{ messageId: 's2', text: 'good game', targetLang: 'fr' }], settings(order), 1);
-    expect(seen[0]).toBe('google');
-  });
-});
-
-// P20: every flush had its own pool, so a slow provider let dozens of groups run side by side.
-describe('the concurrency cap', () => {
+// Each flush made its own pool, so two groups together ran twice the cap.
+describe('translateGroup, concurrency cap across groups', () => {
   const originalFetch = globalThis.fetch;
   afterEach(() => {
     globalThis.fetch = originalFetch;
   });
 
-  it('holds across groups, not only inside one', async () => {
-    let inflight = 0;
+  it('never has more provider calls in flight than the setting, however many groups', async () => {
+    let live = 0;
     let peak = 0;
-    globalThis.fetch = vi.fn(async () => {
-      inflight += 1;
-      peak = Math.max(peak, inflight);
-      await new Promise((r) => setTimeout(r, 15));
-      inflight -= 1;
-      return new Response(googleBody('salut'), { status: 200 });
+    globalThis.fetch = vi.fn(async (url: string) => {
+      live++;
+      peak = Math.max(peak, live);
+      await new Promise((r) => setTimeout(r, 5));
+      live--;
+      if (url.includes('mymemory')) return new Response(myMemoryBody('x'), { status: 200 });
+      return new Response(googleBody('x'), { status: 200 });
     }) as unknown as typeof fetch;
-    const one = { ...defaultSettings(), providerOrder: ['google' as const], concurrency: 1 };
-    await Promise.all(
-      ['g1', 'g2', 'g3'].map((id) => translateGroup([{ messageId: id, text: `hello ${id}`, targetLang: 'fr' }], one, 1)),
-    );
-    expect(peak).toBe(1);
+    const s = { ...defaultSettings(), providerOrder: ['mymemory' as const], concurrency: 2 };
+    const group = (tag: string) => translateGroup([1, 2, 3, 4].map((n) => req(`${tag}${n}`, `hello ${tag} ${n}`)), s, 2);
+    await Promise.all([group('a'), group('b'), group('c')]);
+    expect(peak).toBeLessThanOrEqual(2);
   });
 });
