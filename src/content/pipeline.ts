@@ -16,6 +16,7 @@ import { ROW_SELECTOR } from './platform';
 import { confidentLanguage, detectLanguage } from './langDetect';
 import { resolveBrowserLang } from '~/shared/languages';
 import { isContextCritical } from '~/shared/langTiers';
+import { isBareCommand } from './botCommand';
 import { hasBlockedKeyword, hasNonEnglishLetter, isNoise, normalizeElongation, shouldDropBySourceLang, shouldDropByUserOrChannel, skipOnHintForStream, skipOnVerdictForStream, sourceHintForStream, trustedVerdict } from './filters';
 import { StreamPrior } from './streamPrior';
 import { HANDLED_SELECTOR, inject, incrementFloatingCount, armHoverTranslate, markSkipped, removeAllArtifacts, showError, showLangBlocked, showLoading, showThrottleIndicator, showToast, updateActiveProvider } from './injector';
@@ -286,6 +287,7 @@ export class TranslationPipeline {
     }
 
     const { realText } = parseChatContent(rawText);
+    if (isBareCommand(realText)) return leave(localised('skipCommand', 'it is a command for a chat bot'), 'skip_filter');
     if (realText.length < this.settings.minTextLength) {
       return leave(`it is shorter than your ${this.settings.minTextLength} character minimum`, 'skip_filter');
     }

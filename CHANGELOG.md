@@ -11,10 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **The anonymous statistics no longer send the same day several times.** When a busy chat woke the background worker on a new day, every line in flight read the finished day from storage on its own and sent it: eight lines, eight copies of the same day. The day is now read once and sent once.
 - **The skipped-lines count no longer includes translated lines.** Every line about to be translated cleared the reason left on its row and was counted as skipped, and so was every line of a paused or hidden tab. Only a line left alone counts now.
+- **Commands for a chat bot are no longer translated.** `!lurk`, `!uptime` or `!gamble all` went to the translation service and came back as noise. A command carrying a sentence (`!tts` and three words or more) is still translated, as in Kick Chat Translator.
 
 ### Changed
 
-- **The statistics say why a line was skipped.** A second daily event carries five counts: already in your language, answered unchanged by the engine, filtered (duplicates, length, emoji or slang), left out by your own rules, and no on-device model. `PRIVACY.md` lists them.
+- **The statistics say why a line was skipped.** A second daily event carries five counts: already in your language, answered unchanged by the engine, filtered (duplicates, commands, length, emoji or slang), left out by your own rules, and no on-device model. `PRIVACY.md` lists them.
 
 ## [1.2.0] - 2026-11-26
 
