@@ -129,6 +129,8 @@ When that file is missing, the browser walk below does the same through Claude i
 
 ## 2b. AMO: new version, through the browser
 
+
+**The hub is no way around a throttled version.** On 2026-12-03, while the API asked for a wait, the hub validated the zip and then answered "You have submitted too many uploads recently" on Continue: version submissions are throttled per account, whatever the route. Run `AMO_MAXWAIT=7200 node scripts/stores/amo.mjs release ...` in the background instead: it sleeps the exact wait AMO returns (490 s that evening) and retries with a fresh token. Only screenshots escape the cap through the hub (section 2).
 Claude in Chrome, the user's session. Slug `kick-chat-translator`, default locale `fr`, AMO has no Arabic locale.
 
 1. `navigate` to `https://addons.mozilla.org/en-US/developers/addon/kick-chat-translator/versions/submit/`.
