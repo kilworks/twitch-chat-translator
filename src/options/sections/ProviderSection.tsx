@@ -240,7 +240,8 @@ export function ProviderSection({ settings, providers, onPatch }: Props) {
               id={keyId}
               aria-label={t('API key')}
               class="kt-input font-mono"
-              type={showKey ? 'text' : 'password'}
+              // One branch per type: Preact 11 types an input by its `type`, and a type that may be either fits neither.
+              {...(showKey ? { type: 'text' as const } : { type: 'password' as const })}
               // A password manager offered to save the DeepL key as a login.
               autoComplete="off"
               aria-describedby={keyHint}
