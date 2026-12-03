@@ -1,37 +1,31 @@
 Twitch Chat Translator ialah alat terjemah chat langsung percuma untuk Twitch. Baca chat mana-mana strim dalam bahasa kamu sendiri, dan balas dalam bahasa saluran itu, terus di dalam chat.
 
-Tengah tonton strim Turki, Sepanyol, Rusia atau Arab tapi tak dapat ikut chat? Pasang, buka strim, dan setiap mesej akan dipaparkan dengan terjemahannya tepat di bawahnya sebaik sahaja ia masuk. Tanpa akaun, tanpa kunci API, tiada apa yang perlu disediakan.
+Pasang, buka strim, dan terjemahan setiap mesej akan muncul tepat di bawahnya sebaik sahaja mesej itu masuk. Kamu tak perlu buat akaun atau tampal kunci API.
 
 CARA IA BERFUNGSI
 
-1. Buka mana-mana strim Twitch. Bar ungu di bahagian atas chat menunjukkan penterjemah sedang aktif.
+1. Buka strim Twitch. Bar ungu di bahagian atas chat menunjukkan penterjemah sedang aktif.
 2. Setiap mesej baharu mendapat terjemahannya di bawah, dalam bahasa pelayar kamu.
-3. Taip balasan dalam bahasa kamu sendiri. Pratonton memaparkannya dalam bahasa saluran: tekan Tab atau klik padanya, kemudian hantar.
+3. Taip balasan dalam bahasa kamu sendiri. Pratonton memaparkannya dalam bahasa saluran: tekan Tab atau klik pratonton itu, kemudian hantar.
 
-Bahasa saluran ialah bahasa yang ditetapkan penstrim di Twitch, dan kedua-dua bahasa boleh ditukar dalam tetapan. Berfungsi pada chat langsung, popout, embed, paparan moderator dan pengurus strim, serta pada ulang tayang VOD dan klip, dengan atau tanpa 7TV, BTTV dan FFZ. Ia berhenti sendiri dalam tab latar belakang (satu tetapan, dihidupkan secara lalai).
+Bahasa saluran ialah bahasa yang ditetapkan penstrim di Twitch, dan kamu boleh menukar kedua-dua bahasa dalam tetapan. Ia berfungsi pada chat langsung, chat popout dan embed, paparan moderator dan pengurus strim, serta pada ulang tayang VOD dan klip, dengan atau tanpa 7TV, BTTV dan FFZ. Dalam tab latar belakang ia berhenti sendiri (satu tetapan, dihidupkan secara lalai).
 
-APA YANG KAMU DAPAT
+ENJIN DAN TETAPAN
 
-• 43 bahasa, termasuk bahasa kanan ke kiri (Arab, Ibrani, Parsi), dengan varian serantau diasingkan (Portugis Brazil, Cina Tradisional).
-• Percuma terus dari awal dengan Google Translate, tanpa kunci dan tanpa akaun.
-• Bahasa Eropah yang lebih baik dengan kunci API DeepL kamu sendiri. DeepL menerima baris chat terkini sebagai konteks, jadi pilihan katanya sesuai dengan perbualan.
-• Terjemahan pada peranti dalam Chrome dan Edge 138+ apabila komputer kamu menyokongnya: luar talian, tanpa had, dan chat tidak pernah keluar dari mesin kamu.
-• Sandaran automatik: apabila satu enjin gagal, MyMemory atau Lingva mengambil alih. Kamu yang tentukan susunannya.
-• Empat gaya paparan: di bawah mesej, pada baris yang sama, menggantikan mesej, atau hanya apabila kamu halakan tetikus. Mod halakan tidak menterjemah apa-apa sehingga kamu menuding pada mesej, yang menjimatkan kuota kamu pada chat yang laju.
-• Penapis: langkau bot, senyapkan pengguna atau saluran, sembunyikan baris yang mengandungi perkataan pilihan kamu (berguna untuk spam !command), atau terjemah bahasa yang kamu mahu sahaja.
-• Nama emote daripada set 7TV, BTTV dan FFZ saluran itu tidak pernah diterjemah, walaupun kamu tidak menjalankan sambungan tersebut. @sebutan dan pautan diketepikan sebelum apa-apa dihantar, dan baris yang hanya emoji atau ketawa dilangkau, jadi tiada apa yang dibazirkan untuk menterjemah "kkkkkk".
-• Mesej yang dipadam moderator, atau dibuang oleh timeout atau larangan, kehilangan terjemahannya juga.
-• Jadikan milik kamu: saiz teks, jarak baris, jenis huruf, warna aksen, chat gelap atau cerah (secara lalai ia mengikut Twitch sendiri), bahasa bacaan yang diingat bagi setiap saluran, pintasan papan kekunci.
-• Antara muka dalam 43 bahasa yang sama, termasuk yang ditulis dari kanan ke kiri, dipilih daripada menu yang memaparkan bendera setiap bahasa.
+Ada 43 bahasa. Bahasa Arab, Ibrani dan Parsi dipaparkan dari kanan ke kiri, dan varian serantau diasingkan, misalnya Portugis Brazil dan Cina Tradisional. Google Translate berfungsi tanpa kunci. Kalau kamu ada kunci API DeepL, DeepL lebih baik untuk bahasa Eropah, dan ia menerima beberapa baris chat terakhir sebagai konteks supaya pilihan katanya sesuai dengan perbualan. Chrome dan Edge 138 ke atas boleh menterjemah pada komputer kamu apabila komputer itu menyokongnya: terjemahan berfungsi luar talian, tanpa had, dan chat tidak pernah keluar dari mesin kamu. Kalau satu enjin gagal, MyMemory atau Lingva mengambil alih, mengikut susunan yang kamu tetapkan.
+
+Ada empat gaya paparan: di bawah mesej, pada baris yang sama, menggantikan mesej, atau hanya apabila kamu halakan tetikus. Dalam mod halakan, tiada apa diterjemah sehingga kamu menuding pada sesuatu mesej, dan ini menjimatkan kuota kamu pada chat yang laju.
+
+Penapis boleh melangkau bot, menyenyapkan pengguna atau saluran, menyembunyikan baris yang mengandungi perkataan pilihan kamu (berguna untuk spam !command), atau mengehadkan terjemahan kepada bahasa yang kamu mahu. Nama emote daripada set 7TV, BTTV dan FFZ saluran itu tidak pernah diterjemah, walaupun kamu tidak memasang sambungan tersebut. @sebutan dan pautan diketepikan sebelum apa-apa dihantar, dan baris yang hanya terdiri daripada emoji atau ketawa dilangkau, jadi tiada apa yang dibazirkan untuk menterjemah "kkkkkk". Apabila moderator memadam mesej, atau timeout atau larangan membuangnya, terjemahannya turut hilang.
+
+Tetapan juga merangkumi saiz teks, jarak baris, jenis huruf, warna aksen, chat gelap atau cerah (secara lalai ia mengikut Twitch sendiri), bahasa bacaan yang diingat bagi setiap saluran, dan pintasan papan kekunci. Antara muka tersedia dalam 43 bahasa yang sama, dipilih daripada menu yang memaparkan bendera setiap bahasa.
 
 PRIVASI
 
-Tiada akaun, tiada pelayan milik saya, dan tiada analitik melainkan anda bersetuju dengan kiraan harian tanpa nama bagi enjin yang digunakan, ralat dan kelajuan, tidak sekali-kali mesej, nama atau saluran anda. Teks chat hanya dihantar kepada enjin terjemahan yang kamu pilih, begitu juga draf kamu semasa pratonton penulisan dihidupkan. Dengan Google, MyMemory atau Lingva, itu ialah teks dan tiada yang lain. Dengan DeepL, beberapa baris chat terakhir turut dihantar sebagai konteks, bersama nama penulisnya, supaya terjemahan sesuai dengan perbualan. Saluran yang kamu tonton tidak pernah dihantar kepada enjin, dan dengan terjemahan pada peranti tiada teks chat yang keluar dari komputer kamu. Saluran disebut di satu tempat sahaja: sambungan bertanya Twitch tentang bahasanya, dan bertanya 7TV, BetterTTV dan FrankerFaceZ tentang nama emotenya, yang memberitahu mereka id saluran itu dan tiada yang lain.
+Tiada akaun dan tiada pelayan milik saya. Analitik kekal mati melainkan kamu memilih untuk menghidupkan kiraan harian tanpa nama bagi enjin yang digunakan, ralat dan kelajuan, yang tidak pernah mengandungi mesej, nama atau saluran kamu. Teks chat hanya dihantar kepada enjin terjemahan yang kamu pilih, begitu juga draf kamu semasa pratonton penulisan dihidupkan. Dengan Google, MyMemory atau Lingva, itu ialah teks dan tiada yang lain. Dengan DeepL, beberapa baris chat terakhir turut dihantar sebagai konteks, bersama nama penulisnya, supaya terjemahan sesuai dengan perbualan. Saluran yang kamu tonton tidak pernah dihantar kepada enjin, dan dengan terjemahan pada peranti tiada teks chat yang keluar dari komputer kamu. Saluran disebut di satu tempat sahaja: sambungan bertanya Twitch tentang bahasanya, dan bertanya 7TV, BetterTTV dan FrankerFaceZ tentang nama emotenya, yang memberitahu mereka id saluran itu dan tiada yang lain.
 
-Kebenaran, dalam bahasa mudah: storan untuk tetapan dan cache terjemahan; akses ke twitch.tv, dan ke pengurus strim di dashboard.twitch.tv, untuk memaparkan terjemahan dalam chat; akses ke carian bahasa Twitch dan ke senarai emote 7TV, BetterTTV dan FrankerFaceZ, supaya nama emote tidak pernah diterjemah; akses ke enjin yang boleh dipanggilnya (Google, DeepL, MyMemory dan Lingva); pemasa kejutan supaya penterjemah sentiasa sedia semasa kamu menonton; dan hak untuk memuatkan semula skripnya sendiri ke dalam tab Twitch yang sudah dibuka apabila kamu memasang atau mengemas kininya, supaya ia terus menterjemah tanpa muat semula, serta untuk menjalankan satu fungsinya sendiri dalam halaman Twitch bagi menulis terjemahan ke dalam kotak mesej apabila kamu memasukkannya. Dalam salinan yang dipasang secara manual, ia juga membaca halaman keluaran GitHub untuk memberitahu kamu apabila versi baharu wujud, tanpa menghantar apa-apa bersama permintaan itu.
+Kegunaan setiap kebenaran: storan, untuk tetapan dan cache terjemahan; twitch.tv, dan pengurus strim di dashboard.twitch.tv, untuk memaparkan terjemahan dalam chat; carian bahasa Twitch dan senarai emote 7TV, BetterTTV dan FrankerFaceZ, supaya nama emote tidak pernah diterjemah; enjin yang boleh dipanggilnya (Google, DeepL, MyMemory dan Lingva); pemasa kejutan, supaya penterjemah sentiasa sedia semasa kamu menonton; memuatkan semula skripnya sendiri ke dalam tab Twitch yang sudah dibuka apabila kamu memasang atau mengemas kininya, supaya tab itu terus menterjemah tanpa muat semula; dan menjalankan satu fungsinya sendiri dalam halaman Twitch, untuk menulis terjemahan ke dalam kotak mesej apabila kamu memasukkannya. Salinan yang dipasang secara manual juga membaca halaman keluaran GitHub untuk memberitahu kamu apabila versi baharu wujud, dan tidak menghantar apa-apa bersama permintaan itu.
 
 PERCUMA DAN SUMBER TERBUKA
 
-Lesen MIT, setiap baris kod terbuka kepada umum: github.com/kilworks/twitch-chat-translator
-Laporan pepijat dan permintaan bahasa dialu-alukan di sana, dan perubahan dalam setiap versi ada di halaman keluaran.
-Twitch Chat Translator ialah projek bebas, tidak berkaitan dengan Twitch.
+Kod ini terbuka kepada umum di bawah lesen MIT di github.com/kilworks/twitch-chat-translator. Laporkan pepijat atau minta bahasa di sana; halaman keluaran menyenaraikan perubahan dalam setiap versi. Twitch Chat Translator ialah projek bebas, tidak berkaitan dengan Twitch.

@@ -16,7 +16,7 @@ export const USAGE_COUNTERS = [
   'tr_cache',
   // A provider failed or answered blank.
   'err_provider',
-  // Lines that never reached an engine (duplicate, same language, emotes only...).
+  // Lines left alone, all groups of SKIP_COUNTERS together.
   'skipped',
   // Compose: a translation offered, taken (Tab, click, Ctrl+Enter), dismissed (Esc).
   'compose_preview',
@@ -24,7 +24,25 @@ export const USAGE_COUNTERS = [
   'compose_dismiss',
 ] as const;
 
-export type UsageCounter = (typeof USAGE_COUNTERS)[number];
+/**
+ * Why a line was left alone, one group per line, in a second daily event
+ * (daily_skips): daily_usage is at 23 of the 25 params GA4 takes.
+ */
+export const SKIP_COUNTERS = [
+  // Already readable, decided on the device (your language, English you skip).
+  'skip_lang',
+  // Sent to an engine, which answered with the line itself or found it was in your language.
+  'skip_engine_same',
+  // Duplicate, bot command, too short or too long, only emoji, symbols or slang.
+  'skip_filter',
+  // Your own rules: blocked users, bots or channels, language allowlist, glossary.
+  'skip_rule',
+  // No on-device model for its language yet.
+  'skip_no_model',
+] as const;
+
+export type SkipCounter = (typeof SKIP_COUNTERS)[number];
+export type UsageCounter = (typeof USAGE_COUNTERS)[number] | SkipCounter;
 export type UsageCounts = Partial<Record<UsageCounter, number>>;
 
 /** What only the page can see. */
@@ -42,7 +60,7 @@ export interface UsageEnv {
 /** Fold one batch of counts into another. */
 export function addCounts(into: UsageCounts, from: UsageCounts): UsageCounts {
   const out: UsageCounts = { ...into };
-  for (const k of USAGE_COUNTERS) {
+  for (const k of [...USAGE_COUNTERS, ...SKIP_COUNTERS]) {
     const n = from[k];
     // From a page: only a plain positive number is a count.
     if (typeof n === 'number' && Number.isFinite(n) && n > 0) out[k] = (out[k] ?? 0) + Math.min(n, 1_000_000);

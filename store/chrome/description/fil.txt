@@ -1,37 +1,31 @@
 Ang Twitch Chat Translator ay isang libreng tagasalin ng chat para sa Twitch. Basahin ang chat ng kahit anong stream sa sarili mong wika, at sumagot sa wika ng channel, mismo sa loob ng chat.
 
-Nanonood ka ng Turkish, Spanish, Russian o Arabic na stream pero hindi mo masundan ang chat? I-install, buksan ang stream, at lalabas ang salin ng bawat mensahe sa ilalim nito pagdating nito. Walang account, walang API key, walang kailangang i-set up.
+I-install ito, buksan ang isang stream, at lalabas ang salin ng bawat mensahe sa ilalim mismo nito pagdating ng mensahe. Hindi mo kailangang gumawa ng account o mag-paste ng API key.
 
 PAANO ITO GUMAGANA
 
-1. Magbukas ng kahit anong Twitch stream. Ang purple na bar sa itaas ng chat ang nagsasabing naka-on ang tagasalin.
+1. Magbukas ng Twitch stream. Ang purple na bar sa itaas ng chat ang nagsasabing naka-on ang tagasalin.
 2. Bawat bagong mensahe ay may salin sa ilalim, sa wika ng browser mo.
-3. Mag-type ng sagot sa sarili mong wika. Ipapakita ng preview ito sa wika ng channel: pindutin ang Tab o i-click ito, tapos i-send.
+3. Mag-type ng sagot sa sarili mong wika. Ipapakita ng preview ito sa wika ng channel: pindutin ang Tab o i-click ang preview, tapos i-send.
 
-Ang wika ng channel ay ang itinakda ng streamer sa Twitch, at puwedeng baguhin ang dalawang wika sa settings. Gumagana sa live chat, popout, embed, moderator view at stream manager, at sa mga VOD at clip replay, may 7TV, BTTV at FFZ man o wala. Kusa itong humihinto sa mga background tab (isang setting, naka-on bilang default).
+Ang wika ng channel ay ang itinakda ng streamer sa Twitch, at puwede mong baguhin ang dalawang wika sa settings. Gumagana ito sa live chat, sa popout at embedded na chat, sa moderator view at stream manager, at sa mga VOD at clip replay, may 7TV, BTTV at FFZ man o wala. Kusa itong humihinto sa mga background tab (isang setting, naka-on bilang default).
 
-ANO ANG MAKUKUHA MO
+ENGINE AT SETTINGS
 
-• 43 wika, kasama ang mga wikang nakasulat mula kanan pakaliwa (Arabic, Hebrew, Persian), at magkahiwalay ang mga rehiyonal na bersyon (Brazilian Portuguese, Traditional Chinese).
-• Libre agad gamit ang Google Translate, walang key at walang account.
-• Mas magandang salin sa mga wika sa Europa gamit ang sarili mong DeepL API key. Nakakakuha ang DeepL ng mga huling linya ng chat bilang konteksto, kaya bagay sa usapan ang mga salita.
-• Pagsasalin sa mismong device sa Chrome at Edge 138+ kapag kaya ito ng computer mo: offline, walang limit, at hindi lumalabas sa makina mo ang chat.
-• Awtomatikong panumbalik: kapag pumalya ang isang engine, MyMemory o Lingva ang pumapalit. Ikaw ang pipili ng pagkakasunod-sunod.
-• Apat na istilo ng pagpapakita: sa ilalim ng mensahe, sa parehong linya, kapalit ng mensahe, o kapag nag-hover ka lang. Walang isinasalin ang hover mode hangga't hindi mo tinuturo ang isang mensahe, kaya naiiwasan ang pagkaubos ng quota mo sa mabilis na chat.
-• Mga filter: laktawan ang mga bot, i-mute ang mga user o channel, itago ang mga linyang may salitang pipiliin mo (kapaki-pakinabang laban sa !command spam), o isalin lang ang mga wikang gusto mo.
-• Hindi kailanman isinasalin ang mga pangalan ng emote mula sa 7TV, BTTV at FFZ set ng channel, kahit hindi mo gamit ang mga extension na iyon. Isinasantabi ang mga @mention at link bago ipadala ang kahit ano, at nilalaktawan ang mga linyang emoji o tawa lang, kaya walang nasasayang sa pagsasalin ng "kkkkkk".
-• Ang mensaheng binura ng moderator, o inalis ng timeout o ban, nawawalan din ng salin.
-• Gawing sa iyo: laki ng text, espasyo ng linya, typeface, accent color, dark o light na chat (sinusunod nito ang sa Twitch bilang default), wikang binabasa na naaalala kada channel, mga keyboard shortcut.
-• Interface sa parehong 43 wika, kasama ang mga isinusulat mula kanan pakaliwa, na pinipili mula sa menu na nagpapakita ng bandila ng bawat wika.
+May 43 wika. Mula kanan pakaliwa ang pagpapakita ng Arabic, Hebrew at Persian, at magkahiwalay ang mga rehiyonal na bersyon, gaya ng Brazilian Portuguese at Traditional Chinese. Gumagana ang Google Translate nang walang key. Kung may DeepL API key ka, mas mahusay ang DeepL sa mga wika sa Europa, at nakakakuha ito ng huling ilang linya ng chat bilang konteksto para bumagay ang mga salita sa usapan. Ang Chrome at Edge 138 pataas ay kayang magsalin sa mismong computer mo kapag suportado ito: gumagana ang pagsasalin offline, walang limit, at hindi lumalabas sa makina mo ang chat. Kapag pumalya ang isang engine, MyMemory o Lingva ang pumapalit, ayon sa pagkakasunod-sunod na itinakda mo.
+
+May apat na istilo ng pagpapakita: sa ilalim ng mensahe, sa parehong linya, kapalit ng mensahe, o kapag nag-hover ka lang. Sa hover mode, walang isinasalin hangga't hindi mo tinuturo ang isang mensahe, kaya nakakatipid ito ng quota mo sa mabilis na chat.
+
+Puwedeng laktawan ng mga filter ang mga bot, i-mute ang mga user o channel, itago ang anumang linyang may salitang pinili mo (kapaki-pakinabang laban sa !command spam), o limitahan ang pagsasalin sa mga wikang gusto mo. Hindi kailanman isinasalin ang mga pangalan ng emote mula sa 7TV, BTTV at FFZ set ng channel, kahit hindi mo gamit ang mga extension na iyon. Isinasantabi ang mga @mention at link bago ipadala ang kahit ano, at nilalaktawan ang mga linyang emoji o tawa lang, kaya walang nasasayang sa pagsasalin ng "kkkkkk". Kapag binura ng moderator ang isang mensahe, o inalis ito ng timeout o ban, nawawala rin ang salin nito.
+
+Kasama rin sa settings ang laki ng text, espasyo ng linya, typeface, accent color, dark o light na chat (sinusunod nito ang sa Twitch bilang default), wikang binabasa na naaalala kada channel, at mga keyboard shortcut. Nasa parehong 43 wika ang interface, na pinipili mula sa menu na nagpapakita ng bandila ng bawat wika.
 
 PRIVACY
 
-Walang account, walang sarili kong server, at walang analytics maliban kung pumayag ka sa araw-araw na anonimong bilang ng mga engine na ginamit, error at bilis, hindi kailanman ang iyong mga mensahe, pangalan o channel. Sa translation engine lang na pinili mo napupunta ang text ng chat, pati ang draft mo habang naka-on ang preview ng sinusulat. Sa Google, MyMemory o Lingva, text ng bawat mensahe lang iyon at wala nang iba. Sa DeepL, kasama ang huling ilang linya ng chat bilang konteksto, pati ang mga pangalan ng nagsulat, para bumagay ang salin sa usapan. Hindi kailanman ipinapadala sa engine ang channel na pinapanood mo, at sa pagsasalin sa mismong device, walang text ng chat na lumalabas sa computer mo. Sa isang lugar lang binabanggit ang channel: nagtatanong ang extension sa Twitch ng wika nito, at nagtatanong sa 7TV, BetterTTV at FrankerFaceZ ng mga pangalan ng emote nito, na nagsasabi lang sa kanila ng id ng channel at wala nang iba.
+Walang account at walang sarili kong server. Naka-off ang analytics maliban kung pipiliin mong i-on ang araw-araw na anonimong bilang ng mga engine na ginamit, error at bilis, na hindi kailanman may kasamang mga mensahe, pangalan o channel mo. Sa translation engine lang na pinili mo napupunta ang text ng chat, pati ang draft mo habang naka-on ang preview ng sinusulat. Sa Google, MyMemory o Lingva, text lang iyon at wala nang iba. Sa DeepL, kasama ang huling ilang linya ng chat bilang konteksto, pati ang mga pangalan ng nagsulat, para bumagay ang salin sa usapan. Hindi kailanman ipinapadala sa engine ang channel na pinapanood mo, at sa pagsasalin sa mismong device, walang text ng chat na lumalabas sa computer mo. Sa isang lugar lang binabanggit ang channel: nagtatanong ang extension sa Twitch ng wika nito, at nagtatanong sa 7TV, BetterTTV at FrankerFaceZ ng mga pangalan ng emote nito, na nagsasabi lang sa kanila ng id ng channel at wala nang iba.
 
-Ang mga permiso, sa simpleng salita: storage para sa mga setting mo at sa translation cache nito; access sa twitch.tv, at sa stream manager sa dashboard.twitch.tv, para ipakita ang mga salin sa chat; access sa language lookup ng Twitch at sa mga listahan ng emote ng 7TV, BetterTTV at FrankerFaceZ, para hindi kailanman maisalin ang mga pangalan ng emote; access sa mga engine na puwede nitong tawagan (Google, DeepL, MyMemory at Lingva); isang wake-up timer para laging handa ang tagasalin habang nanonood ka; at ang karapatang i-reload ang sarili nitong script sa mga Twitch tab na bukas na kapag in-install o in-update mo ito, para tuloy ang pagsasalin nang hindi nagre-refresh, at magpatakbo ng isang sarili nitong function sa Twitch page para isulat ang salin sa message box kapag isiningit mo ito. Sa kopyang mano-manong ininstall, binabasa rin nito ang GitHub releases page para sabihin sa iyo kapag may mas bagong bersyon, nang walang ipinapadalang anuman sa request na iyon.
+Para saan ang bawat permiso: storage para sa mga setting mo at sa translation cache; twitch.tv, at ang stream manager sa dashboard.twitch.tv, para ipakita ang mga salin sa chat; ang language lookup ng Twitch at ang mga listahan ng emote ng 7TV, BetterTTV at FrankerFaceZ, para hindi kailanman maisalin ang mga pangalan ng emote; ang mga engine na puwede nitong tawagan (Google, DeepL, MyMemory at Lingva); isang wake-up timer para laging handa ang tagasalin habang nanonood ka; ang pag-reload ng sarili nitong script sa mga Twitch tab na bukas na kapag in-install o in-update mo ito, para tuloy ang pagsasalin nang hindi nagre-refresh; at ang pagpapatakbo ng isang sarili nitong function sa Twitch page para isulat ang salin sa message box kapag isiningit mo ito. Sa kopyang mano-manong ininstall, binabasa rin nito ang GitHub releases page para sabihin sa iyo kapag may mas bagong bersyon, at walang ipinapadalang anuman sa request na iyon.
 
 LIBRE AT OPEN SOURCE
 
-MIT license, bukas sa publiko ang bawat linya ng code: github.com/kilworks/twitch-chat-translator
-Welcome doon ang mga bug report at hiling na wika, at nasa releases page ang mga nagbago sa bawat bersyon.
-Ang Twitch Chat Translator ay independent na proyekto, walang kaugnayan sa Twitch.
+Pampubliko ang code sa ilalim ng MIT license sa github.com/kilworks/twitch-chat-translator. Doon ka mag-ulat ng bug o humiling ng wika; nasa releases page ang listahan ng nagbago sa bawat bersyon. Ang Twitch Chat Translator ay independent na proyekto, walang kaugnayan sa Twitch.
