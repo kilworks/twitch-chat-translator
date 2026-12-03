@@ -296,6 +296,14 @@ describe('what a Twitch tab may ask the worker', () => {
     expect((res as { payload: Settings }).payload.deeplApiKey).toBe('');
   });
 
+  it('takes the answer to the stats question once, then never again', async () => {
+    const { ask } = await loadWorker(stored, key);
+    await settle();
+    const res = await ask({ type: 'settings.set', payload: { usageStats: true, usageStatsAsked: true } }, TWITCH_TAB);
+    expect((res as { payload: Settings }).payload.usageStats).toBe(true);
+    expect((await ask({ type: 'settings.set', payload: { usageStats: false } }, TWITCH_TAB)).type).toBe('error');
+  });
+
   it('cannot reset the settings or clear the cache', async () => {
     const { ask } = await loadWorker(stored, key);
     await settle();

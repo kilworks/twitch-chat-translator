@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Lines typed all in capitals are translated as sentences.** Google reads capitals as titles and acronyms: "ALL U, WE BALL" came back as "TOUS VOUS", "TIKTOK LIVE" as "COchez EN DIRECT". A line of two words or more in capitals now goes to the engine in lower case, the way it would be said. Judged blind on 170 real chat lines in six languages, the lowered translation was better 104 times and worse 32. One word alone stays as typed.
+- **A busy chat is no longer cut short by its own channel budget.** The per-channel budget counts requests, as its label says, but it was charged for every line, while lines leave in groups: on a fast chat 173 of 818 lines were refused (measured on Kick Chat Translator, which shares this code). A line that joins a group already on its way is now free. The overall ceiling still counts every line.
 - **The anonymous statistics no longer send the same day several times.** When a busy chat woke the background worker on a new day, every line in flight read the finished day from storage on its own and sent it: eight lines, eight copies of the same day. The day is now read once and sent once.
 - **The skipped-lines count no longer includes translated lines.** Every line about to be translated cleared the reason left on its row and was counted as skipped, and so was every line of a paused or hidden tab. Only a line left alone counts now.
 - **Commands for a chat bot are no longer translated.** `!lurk`, `!uptime` or `!gamble all` went to the translation service and came back as noise. A command carrying a sentence (`!tts` and three words or more) is still translated, as in Kick Chat Translator.
@@ -22,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The anonymous statistics question shows once under the chat bar** after twenty translated lines, on Chrome and other Chromium browsers. It was asked only in the popup, which most readers never open. Same two answers of the same weight, same text; Firefox keeps asking in its own install prompt, so it never shows there.
 - **The statistics say why a line was skipped.** A second daily event carries five counts: already in your language, answered unchanged by the engine, filtered (duplicates, commands, length, emoji or slang), left out by your own rules, and no on-device model. `PRIVACY.md` lists them.
 - **Language detection and slang are now the same as in Kick Chat Translator.** On 46,935 labelled Twitch lines, confident wrong answers went from 375 to 313. Bare links, FACEIT placeholders and repeated phrases are taken out before a line is sent, and a line the on-device model hands back unchanged goes to the cloud.
 
