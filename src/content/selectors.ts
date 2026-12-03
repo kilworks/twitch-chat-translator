@@ -12,6 +12,7 @@ import {
   DELETED_SELECTOR,
   INJECTION_TARGETS,
   LIST_SELECTORS,
+  REPLAY_ROW_SELECTOR,
   ROW_SELECTOR,
   TEXT_SELECTOR,
   USERNAME_ATTRS,
@@ -111,6 +112,9 @@ export const CHAT_PANEL_SELECTOR = PANEL;
 export function isDeletedRow(row: Element): boolean {
   return row.matches(DELETED_SELECTOR) || row.querySelector(DELETED_SELECTOR) !== null;
 }
+
+/** A line of a recorded chat played back: a clip loops, and its lines come back as the same message. */
+export const isReplayRow = (row: Element): boolean => row.matches(REPLAY_ROW_SELECTOR);
 
 export function matchesMessageRow(el: Element): boolean {
   return el instanceof HTMLElement && el.matches(ROW_SELECTOR);

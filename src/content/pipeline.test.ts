@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 // Headless the pipeline: stub the DOM/runtime side-effecting modules so we can drive
 // the message path and assert on what gets dispatched to the service worker.
@@ -23,18 +23,20 @@ vi.mock('./localEngine', () => ({
 vi.mock('./memcache', () => ({ memCache: { get: () => undefined, set: vi.fn() } }));
 
 import { TranslationPipeline } from './pipeline';
-import { markSkipped, showError, showThrottleIndicator } from './injector';
+import { chatLength } from './filters';
+import { inject, markSkipped, showError, showThrottleIndicator } from './injector';
 import { defaultSettings } from '~/shared/settings';
-import { detectLanguage } from './langDetect';
+import { detectLanguage, detectLanguageWithBrowser } from './langDetect';
 
 const JP = 'これはテストメッセージです';
 let lines = 0;
-/** A chat line as the DOM observer hands it over: a Twitch-shaped row, attached, its own author. */
+/** A chat line as the DOM observer hands it over: a row with Kick's and Twitch's markers, attached, its own author. */
 const lineMsg = (text: string) => {
   const rowElement = document.createElement('div');
   rowElement.className = 'chat-line__message';
   const injectionTarget = document.createElement('div');
   const span = document.createElement('span');
+  span.className = 'font-normal';
   span.setAttribute('data-a-target', 'chat-message-text');
   span.textContent = text;
   injectionTarget.appendChild(span);
@@ -94,7 +96,9 @@ describe('TranslationPipeline: minTextLength', () => {
       enabled: true,
       targetLang: 'fr',
       pauseWhenHidden: false,
-      minTextLength: SHORT_JP.length + 1,
+      // The floor counts a kana as two since 2026-11-03 (chatLength), so a
+      // one-character answer like 好 passes the default of 2.
+      minTextLength: chatLength(SHORT_JP) + 1,
     });
     await pipeline.onDomMessage(lineMsg(SHORT_JP));
     await flush();
@@ -103,64 +107,52 @@ describe('TranslationPipeline: minTextLength', () => {
 });
 
 describe('TranslationPipeline: a user repeating a line', () => {
-  const domMsg = (text: string, username = 'user') => {
-    const rowElement = document.createElement('div');
-    const injectionTarget = document.createElement('div');
-    rowElement.appendChild(injectionTarget);
-    return { rowElement, injectionTarget, id: 'd1', text, channel: 'chan', username, isBot: false };
-  };
-
   const makePipeline = () =>
     new TranslationPipeline({ ...defaultSettings(), enabled: true, targetLang: 'fr', pauseWhenHidden: false });
+  const from = (username: string) => ({ ...lineMsg(JP), username });
+  const asked = () => sendMock.mock.calls.filter((c) => c[0]?.type === 'translate').length;
 
   beforeEach(() => {
+    document.body.innerHTML = '';
     sendMock.mockReset();
-    sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: false, error: { code: 'x', message: 'x' } } });
+    sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: false, error: { code: 'saturated', message: 'x' } } });
   });
 
-  it('still skips a message the same user just repeated', async () => {
+  it('skips a message the same user just repeated', async () => {
     const pipeline = makePipeline();
-    await pipeline.onDomMessage(domMsg(JP));
-    sendMock.mockClear();
-
-    // A repeat is a new message: it has its own id.
-    await pipeline.onDomMessage({ ...domMsg(JP), id: 'd2' });
-    expect(sendMock).not.toHaveBeenCalled();
+    await pipeline.onDomMessage(from('ana'));
+    await pipeline.onDomMessage(from('ana'));
+    await flush();
+    expect(asked()).toBe(1);
   });
 
-  it('translates the same message drawn again (same id)', async () => {
+  // The sweep at a scroll stop hands back the lines a cooldown left bare. The last line of each
+  // author came back as its own repeat and was never asked again.
+  it('asks again for the same row', async () => {
     const pipeline = makePipeline();
-    await pipeline.onDomMessage(domMsg(JP));
-    sendMock.mockClear();
-
-    await pipeline.onDomMessage(domMsg(JP));
-    expect(sendMock).toHaveBeenCalled();
+    const line = from('ana');
+    await pipeline.onDomMessage(line);
+    await pipeline.onDomMessage(line);
+    await flush();
+    expect(asked()).toBe(2);
   });
 
-  // A clip loops and Twitch rebuilds its whole list each time (RECON: 0/20 markers kept), so
-  // the same lines come back; skipping them as repeats left 42 of 45 clip lines untranslated
-  // (e2e clip, 2026-10-23).
-  it('translates a replayed line again, even from the same user', async () => {
+  it('asks again for a message drawn in a new row after a scroll', async () => {
     const pipeline = makePipeline();
-    const replay = () => {
-      const m = domMsg(JP);
-      m.rowElement.className = 'vod-message';
-      return m;
-    };
-    await pipeline.onDomMessage(replay());
-    sendMock.mockClear();
-
-    await pipeline.onDomMessage(replay());
-    expect(sendMock).toHaveBeenCalled();
+    const line = from('ana');
+    await pipeline.onDomMessage(line);
+    line.rowElement.remove();
+    await pipeline.onDomMessage(from('ana'));
+    await flush();
+    expect(asked()).toBe(2);
   });
 
   it('keeps translating different users sending the same text', async () => {
     const pipeline = makePipeline();
-    await pipeline.onDomMessage(domMsg(JP, 'alice'));
-    sendMock.mockClear();
-
-    await pipeline.onDomMessage(domMsg(JP, 'bob'));
-    expect(sendMock).toHaveBeenCalled();
+    await pipeline.onDomMessage(from('alice'));
+    await pipeline.onDomMessage(from('bob'));
+    await flush();
+    expect(asked()).toBe(2);
   });
 });
 
@@ -173,6 +165,7 @@ describe('TranslationPipeline: a user repeating a line', () => {
 describe('TranslationPipeline, a dropped line says why', () => {
   const domMsg = (text: string) => {
     const rowElement = document.createElement('div');
+    rowElement.className = 'chat-line__message';
     const injectionTarget = document.createElement('div');
     rowElement.appendChild(injectionTarget);
     return { rowElement, injectionTarget, id: 'd1', text, channel: 'chan', username: 'user', isBot: false };
@@ -183,6 +176,20 @@ describe('TranslationPipeline, a dropped line says why', () => {
     sendMock.mockReset();
     sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: true, result: { translatedText: 'x', detectedLang: 'ja', provider: 'google' } } });
     vi.mocked(markSkipped).mockClear();
+  });
+
+  // The catalogue arrives after the module is imported, so the reason has to be
+  // looked up when a line is dropped, not when the file loads.
+  it('speaks the chat language for a filter reason once the catalogue is installed', async () => {
+    const { setChatTable } = await import('./msg');
+    setChatTable({ dropUserBlocked: 'BLOQUE' });
+    try {
+      const p = new TranslationPipeline({ ...defaultSettings(), enabled: true, targetLang: 'en', pauseWhenHidden: false, blacklistUsers: ['user'] });
+      await p.onDomMessage(domMsg(JP));
+      expect(reasonsGiven()).toContain('BLOQUE');
+    } finally {
+      setChatTable(undefined);
+    }
   });
 
   it('names the minimum length when the message is under it', async () => {
@@ -236,6 +243,7 @@ describe('TranslationPipeline, the last decisions are kept for the Debug tab', (
     rowElement.className = 'chat-line__message';
     const injectionTarget = document.createElement('div');
     const span = document.createElement('span');
+    span.className = 'font-normal';
     span.setAttribute('data-a-target', 'chat-message-text');
     span.textContent = text;
     injectionTarget.appendChild(span);
@@ -361,6 +369,7 @@ describe('TranslationPipeline, the last decisions are kept for the Debug tab', (
 describe('TranslationPipeline, a spent channel budget is reported once', () => {
   const domMsg = (text: string) => {
     const rowElement = document.createElement('div');
+    rowElement.className = 'chat-line__message';
     const injectionTarget = document.createElement('div');
     rowElement.appendChild(injectionTarget);
     return { rowElement, injectionTarget, id: 'd1', text, channel: 'chan', username: 'user', isBot: false };
@@ -403,6 +412,7 @@ describe('TranslationPipeline, a spent channel budget is reported once', () => {
 describe('TranslationPipeline: source language handed to the engine', () => {
   const domMsg = (text: string) => {
     const rowElement = document.createElement('div');
+    rowElement.className = 'chat-line__message';
     const injectionTarget = document.createElement('div');
     rowElement.appendChild(injectionTarget);
     return { rowElement, injectionTarget, id: 'd1', text, channel: 'chan', username: 'user', isBot: false };
@@ -497,6 +507,223 @@ describe('TranslationPipeline: English chat abbreviations', () => {
     await flush();
     expect(sentText()).toBe('był w domu cały dzień');
   });
+
+  it('spells out Portuguese shorthand on a line it is sure is Portuguese', async () => {
+    await reader('fr').onDomMessage(lineMsg('ta um calor da porra e eles com ese macacão slk'));
+    await flush();
+    expect(sentText()).toBe('ta um calor da porra e eles com ese macacão você é louco');
+  });
+
+  it('leaves the shorthand alone when no language is sure of the line', async () => {
+    await reader('fr').onDomMessage(lineMsg('pqp lag assim ja era'));
+    await flush();
+    expect(sentText()).toBe('pqp lag assim ja era');
+  });
+});
+
+describe('TranslationPipeline, the browser detector behind the raw answer', () => {
+  const detect = vi.fn();
+  const line = 'mano isso foi muito bom hoje';
+
+  beforeEach(() => {
+    sendMock.mockReset();
+    sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: false, error: { code: 'x', message: 'x' } } });
+    detect.mockReset();
+    vi.stubGlobal('chrome', { i18n: { detectLanguage: detect, getMessage: () => '', getUILanguage: () => 'en' } });
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+  const reader = (sourceLangAllowlist: string[]) =>
+    new TranslationPipeline({ ...defaultSettings(), enabled: true, targetLang: 'fr', pauseWhenHidden: false, sourceLangAllowlist });
+  const asked = () => sendMock.mock.calls.filter((c) => c[0]?.type === 'translate').length;
+
+  it('lets a reliable browser answer decide the source allowlist', async () => {
+    detect.mockResolvedValue({ isReliable: true, languages: [{ language: 'pl', percentage: 99 }] });
+    await reader(['pl']).onDomMessage(lineMsg(line));
+    await flush();
+    expect(asked()).toBe(1);
+    await reader(['ru']).onDomMessage(lineMsg(line));
+    await flush();
+    expect(asked()).toBe(1);
+  });
+
+  it('keeps the old answer when the browser has no detector', async () => {
+    vi.unstubAllGlobals();
+    const withoutBrowser = await detectLanguageWithBrowser(line);
+    expect(withoutBrowser).toBe(detectLanguage(line));
+  });
+
+  it('does not put a reason on a row the scroller gave to another message', async () => {
+    // Its own text: the browser's answer is remembered per line.
+    const line = 'mano isso foi muito bom ontem tambem';
+    const rowElement = document.createElement('div');
+    rowElement.className = 'chat-line__message';
+    const injectionTarget = document.createElement('div');
+    const body = document.createElement('span');
+    body.className = 'font-normal';
+    body.setAttribute('data-a-target', 'chat-message-text');
+    body.textContent = line;
+    rowElement.append(body, injectionTarget);
+    document.body.appendChild(rowElement);
+    vi.mocked(markSkipped).mockClear();
+    detect.mockImplementation(async () => {
+      body.textContent = 'another message';
+      return { isReliable: true, languages: [{ language: 'ru', percentage: 99 }] };
+    });
+    await reader(['pl']).onDomMessage({ rowElement, injectionTarget, id: 'r1', text: line, channel: 'c', username: 'u', isBot: false });
+    expect(vi.mocked(markSkipped)).not.toHaveBeenCalled();
+  });
+});
+
+// On device has no auto-detect, so a line it was told the wrong source for comes
+// back unchanged. local-first used to stop there and drop it as "the same as the
+// original"; the cloud, which detects per line, was never asked.
+describe('TranslationPipeline, an on-device line handed back unchanged', () => {
+  const domMsg = (text: string) => {
+    const rowElement = document.createElement('div');
+    rowElement.className = 'chat-line__message';
+    const injectionTarget = document.createElement('div');
+    rowElement.appendChild(injectionTarget);
+    return { rowElement, injectionTarget, id: 'd1', text, channel: 'chan', username: 'user', isBot: false };
+  };
+  const reader = (engineMode: 'local-first' | 'local-only') =>
+    new TranslationPipeline({ ...defaultSettings(), enabled: true, targetLang: 'fr', pauseWhenHidden: false, engineMode });
+  const sentToCloud = () => sendMock.mock.calls.some((c) => c[0]?.type === 'translate');
+
+  beforeEach(async () => {
+    const { localEngine } = await import('./localEngine');
+    Object.assign(localEngine, { present: () => true, isReady: () => true, translate: vi.fn(async (_s: string, _t: string, text: string) => text) });
+    sendMock.mockReset();
+    sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: false, error: { code: 'x', message: 'x' } } });
+  });
+
+  it('asks the cloud in local-first', async () => {
+    await reader('local-first').onDomMessage(domMsg(JP));
+    await flush();
+    expect(sentToCloud()).toBe(true);
+  });
+
+  it('never reaches the cloud in local-only', async () => {
+    await reader('local-only').onDomMessage(domMsg(JP));
+    await flush();
+    expect(sentToCloud()).toBe(false);
+  });
+
+  it('keeps a real on-device translation without asking the cloud', async () => {
+    const { localEngine } = await import('./localEngine');
+    Object.assign(localEngine, { translate: vi.fn(async () => 'ceci est un message de test') });
+    await reader('local-first').onDomMessage(domMsg(JP));
+    await flush();
+    expect(sentToCloud()).toBe(false);
+  });
+});
+
+describe('TranslationPipeline: only the part worth translating is sent', () => {
+  beforeEach(() => {
+    sendMock.mockReset();
+    sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: false, error: { code: 'x', message: 'x' } } });
+  });
+  const run = async (text: string) => {
+    const pipeline = new TranslationPipeline({ ...defaultSettings(), enabled: true, targetLang: 'fr', pauseWhenHidden: false });
+    await pipeline.onDomMessage(lineMsg(text));
+    await flush();
+    return (sendMock.mock.calls[0]?.[0] as { payload: { text: string } } | undefined)?.payload.text;
+  };
+
+  it('sends a pasted phrase once', async () => {
+    expect(await run('TAPA NA CARA PELOS TP TAPA NA CARA PELOS TP TAPA NA CARA PELOS TP')).toBe('TAPA NA CARA PELOS TP');
+  });
+
+  it('sends the sentence without the laughter around it', async () => {
+    expect(await run('jajajaja como te explico que es Roblox')).toBe('como te explico que es Roblox');
+  });
+
+  it('sends nothing for a bare bot command', async () => {
+    expect(await run('!slots 332')).toBeUndefined();
+  });
+});
+
+// A name the engines translate when they should not goes out as a placeholder
+// and comes back as itself. Measured on the real bench (2026-11-04): Google
+// gave `faceit` as Portuguese "encarar". The placeholder form was chosen on a
+// round trip of 100 bench lines through Google (98 of 100 kept, one short of
+// the best form) and because a chat never types it.
+describe('TranslationPipeline: names kept as they are', () => {
+  let seq = 0;
+  const domMsg = (text: string) => {
+    const rowElement = document.createElement('div');
+    rowElement.className = 'chat-line__message';
+    const injectionTarget = document.createElement('div');
+    // Attached and shaped like a chat row, or the recycled-row guard paints nothing.
+    const span = document.createElement('span');
+    span.className = 'font-normal';
+    span.setAttribute('data-a-target', 'chat-message-text');
+    span.textContent = text;
+    injectionTarget.appendChild(span);
+    rowElement.appendChild(injectionTarget);
+    document.body.appendChild(rowElement);
+    return { rowElement, injectionTarget, id: `k${++seq}`, text, channel: `names${seq}`, username: 'user', isBot: false };
+  };
+  // Cloud only: an earlier block leaves the shared on-device mock answering.
+  const build = () =>
+    new TranslationPipeline({ ...defaultSettings(), enabled: true, targetLang: 'pt-br', pauseWhenHidden: false, localEnabled: false });
+  const answer = (translatedText: string) =>
+    sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: true, result: { translatedText, detectedLang: 'pl', provider: 'google' } } });
+  const sentText = async () => {
+    const asks = () => sendMock.mock.calls.filter((c) => c[0]?.type === 'translate');
+    await vi.waitFor(() => expect(asks().length).toBeGreaterThan(0));
+    return asks().at(-1)?.[0]?.payload?.text as string;
+  };
+  const shown = async () => {
+    await vi.waitFor(() => expect(vi.mocked(inject)).toHaveBeenCalled());
+    return vi.mocked(inject).mock.calls.at(-1)?.[1]?.translatedText;
+  };
+
+  beforeEach(() => {
+    document.body.innerHTML = '';
+    sendMock.mockReset();
+    vi.mocked(inject).mockClear();
+  });
+
+  it('sends the name as a placeholder and shows it back in the translation', async () => {
+    answer('eu odeio ⟦1⟧ de 2200 elo');
+    await build().onDomMessage(domMsg('nienawidzę faceit z 2200 elo'));
+    await flush();
+    expect(await sentText()).toBe('nienawidzę ⟦1⟧ z 2200 elo');
+    expect(await shown()).toBe('eu odeio FACEIT de 2200 elo');
+  });
+
+  it('shows the translation without the name rather than a placeholder the engine dropped', async () => {
+    answer('eu odeio de 2200 elo');
+    await build().onDomMessage(domMsg('nienawidzę faceit z 2200 elo'));
+    await flush();
+    expect(await shown()).toBe('eu odeio de 2200 elo');
+  });
+
+  it('leaves a line without such a name exactly as it was', async () => {
+    answer('eu odeio isso');
+    await build().onDomMessage(domMsg('nienawidzę tego [1] bardzo'));
+    await flush();
+    expect(await sentText()).toBe('nienawidzę tego [1] bardzo');
+    expect(await shown()).toBe('eu odeio isso');
+  });
+});
+
+// Each line the table could not name was a trip to the browser's detector, again
+// for every copy of the same line.
+describe('the browser detector, asked once per line', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('does not ask again for a line it already answered', async () => {
+    const ask = vi.fn(async () => ({ isReliable: true, languages: [{ language: 'pl', percentage: 100 }] }));
+    vi.stubGlobal('chrome', { i18n: { detectLanguage: ask } });
+    const line = 'qwlk zdrt pmnb vgyh xcsd ujik';
+    const first = await detectLanguageWithBrowser(line);
+    const again = await detectLanguageWithBrowser(line);
+    expect(again).toBe(first);
+    expect(ask).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('TranslationPipeline: the stream as the source language of a Han-only line', () => {
@@ -505,12 +732,13 @@ describe('TranslationPipeline: the stream as the source language of a Han-only l
   const AMBIGUOUS = '\u4eca\u65e5'; // two Han characters shared by Chinese and Japanese
   const dom = (text: string, i: number) => {
     const rowElement = document.createElement('div');
+    rowElement.className = 'chat-line__message';
     const injectionTarget = document.createElement('div');
     rowElement.appendChild(injectionTarget);
     return { rowElement, injectionTarget, id: `s${i}`, text, channel: 'chan', username: `user${i}`, isBot: false };
   };
   const make = () => new TranslationPipeline({ ...defaultSettings(), enabled: true, targetLang: 'en', pauseWhenHidden: false, minTextLength: 2 });
-  const lastHint = () => sendMock.mock.calls[sendMock.mock.calls.length - 1]?.[0]?.payload?.sourceLangHint as string | undefined;
+  const lastHint = () => sendMock.mock.calls.filter((c) => c[0]?.type === 'translate').at(-1)?.[0]?.payload?.sourceLangHint as string | undefined;
 
   beforeEach(() => {
     sendMock.mockReset();

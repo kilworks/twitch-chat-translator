@@ -30,12 +30,14 @@ import { defaultSettings } from '~/shared/settings';
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 // The option has promised an on-device fallback since it shipped, and a cloud that
-// failed showed an error whatever model was ready.
+// failed showed an error whatever model was ready. It is the default now.
 describe('TranslationPipeline, cloud first', () => {
   const LINE = 'jestem tutaj dzisiaj';
   const domMsg = () => {
     const rowElement = document.createElement('div');
+    rowElement.className = 'chat-line__message';
     const injectionTarget = document.createElement('span');
+    injectionTarget.className = 'font-normal';
     injectionTarget.setAttribute('data-a-target', 'chat-message-text');
     injectionTarget.textContent = LINE;
     rowElement.appendChild(injectionTarget);
@@ -43,7 +45,7 @@ describe('TranslationPipeline, cloud first', () => {
     return { rowElement, injectionTarget, id: 'c1', text: LINE, channel: 'chan', username: 'user', isBot: false };
   };
   const reader = (settings: Partial<ReturnType<typeof defaultSettings>> = {}) =>
-    new TranslationPipeline({ ...defaultSettings(), enabled: true, targetLang: 'fr', pauseWhenHidden: false, engineMode: 'cloud-first', ...settings });
+    new TranslationPipeline({ ...defaultSettings(), enabled: true, targetLang: 'fr', pauseWhenHidden: false, ...settings });
   const failure = (code: string) => ({ type: 'translate.result', payload: { ok: false, error: { code, message: code } } });
   const success = { type: 'translate.result', payload: { ok: true, result: { translatedText: 'je suis ici', detectedLang: 'pl', provider: 'google', cached: false } } };
   const onDevice = vi.fn(async () => 'je suis ici sur appareil');
@@ -58,7 +60,8 @@ describe('TranslationPipeline, cloud first', () => {
     vi.mocked(showError).mockClear();
   });
 
-  it('asks the cloud before the model', async () => {
+  it('is the default, and asks the cloud before the model', async () => {
+    expect(defaultSettings().engineMode).toBe('cloud-first');
     sendMock.mockResolvedValue(success);
     await reader().onDomMessage(domMsg());
     await flush();
@@ -82,7 +85,14 @@ describe('TranslationPipeline, cloud first', () => {
     await flush();
     expect(inject).not.toHaveBeenCalled();
     expect(showError).toHaveBeenCalled();
-    // The marker is words, never the machine code (UI-01).
+  });
+
+  it('shows readable text on the line, never the machine code', async () => {
+    const { localEngine } = await import('./localEngine');
+    Object.assign(localEngine, { isReady: () => false });
+    sendMock.mockResolvedValue(failure('rate_limit'));
+    await reader().onDomMessage(domMsg());
+    await flush();
     expect(vi.mocked(showError).mock.calls[0]?.[1]).toBe('Translation failed');
   });
 
@@ -114,8 +124,9 @@ describe('TranslationPipeline, cloud first', () => {
     }
   });
 
-  // R-10: a line that met a full cooldown stayed red for good.
-  it('leaves a line bare, not red, while every provider cools down, so it can be picked up later', async () => {
+  // With every provider cooling down the worker refuses at once. A red marker on each
+  // line in that window is never re-run; a bare line is, by the next sweep.
+  it('leaves a line bare when every provider is cooling down, so a later sweep can retry it', async () => {
     const { localEngine } = await import('./localEngine');
     Object.assign(localEngine, { isReady: () => false });
     sendMock.mockResolvedValue(failure('saturated'));
@@ -123,6 +134,7 @@ describe('TranslationPipeline, cloud first', () => {
     await flush();
     expect(showError).not.toHaveBeenCalled();
     expect(vi.mocked(removeAllArtifacts)).toHaveBeenCalled();
+    expect(sendMock.mock.calls.filter((c) => c[0]?.type === 'translate')).toHaveLength(1);
   });
 
   it('leaves the channel budget alone, it is not a failure of the engine', async () => {
@@ -143,7 +155,9 @@ describe('TranslationPipeline, cloud first', () => {
 describe('TranslationPipeline, waiting on the worker', () => {
   const line = (n: number) => {
     const rowElement = document.createElement('div');
+    rowElement.className = 'chat-line__message';
     const injectionTarget = document.createElement('span');
+    injectionTarget.className = 'font-normal';
     injectionTarget.setAttribute('data-a-target', 'chat-message-text');
     injectionTarget.textContent = `jestem tutaj dzisiaj numer ${n}`;
     rowElement.appendChild(injectionTarget);
@@ -178,9 +192,9 @@ describe('TranslationPipeline, waiting on the worker', () => {
     expect(showLoading).not.toHaveBeenCalled();
   });
 
-  // The delay opened a window the immediate "…" never had: a row whose text
-  // changed meanwhile (a deletion, a 7TV redraw) no longer holds the message the
-  // timer was set for, and no answer would come back to take "…" off it.
+  // The delay opened a window the immediate "…" never had: Kick reuses a row
+  // for the next message, and a timer left from the old one marked the new
+  // one as waiting, where nothing would ever take it off.
   it('puts no placeholder on a row recycled for another message meanwhile', async () => {
     sendMock.mockReturnValue(new Promise(() => undefined));
     const m = line(203);
@@ -246,5 +260,36 @@ describe('TranslationPipeline, waiting on the worker', () => {
     expect(hidden()).toBe(1);
     await vi.advanceTimersByTimeAsync(10_000);
     expect(hidden()).toBe(1);
+  });
+});
+
+// A model that never answers left one pending line per message, holding its row,
+// for the life of the page. The cloud path had a deadline; this one had none.
+describe('TranslationPipeline, an on-device model that stalls', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    sendMock.mockReset();
+    vi.mocked(showError).mockClear();
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it('falls back once the engine gives up on it, and shows the failure', async () => {
+    const { localEngine } = await import('./localEngine');
+    Object.assign(localEngine, { present: () => true, isReady: () => true, translate: () => new Promise<string>((_, no) => setTimeout(() => no(new Error('local_timeout')), 20_000)) });
+    sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: false, error: { code: 'no_provider', message: 'x' } } });
+    const rowElement = document.createElement('div');
+    rowElement.className = 'chat-line__message';
+    const injectionTarget = document.createElement('span');
+    injectionTarget.className = 'font-normal';
+    injectionTarget.setAttribute('data-a-target', 'chat-message-text');
+    injectionTarget.textContent = 'jestem tutaj dzisiaj wieczorem';
+    rowElement.appendChild(injectionTarget);
+    document.body.appendChild(rowElement);
+    const p = new TranslationPipeline({ ...defaultSettings(), enabled: true, targetLang: 'fr', pauseWhenHidden: false });
+    await p.onDomMessage({ rowElement, injectionTarget, id: 'stall', text: injectionTarget.textContent, channel: 'chan', username: 'u', isBot: false });
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(showError).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(25_000);
+    expect(showError).toHaveBeenCalledTimes(1);
   });
 });
