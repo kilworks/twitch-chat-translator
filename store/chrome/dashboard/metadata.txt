@@ -1,4 +1,4 @@
-Name: Twitch Chat Translator by Pkkls (31 characters, the manifest's extName, the same in
+Name: Twitch Chat Translator by kilworks (31 characters, the manifest's extName, the same in
   every listing language; chosen by the owner on 2026-10-23).
 Category: Social & Communication
 Language: English, with the localised listings above pasted into their own

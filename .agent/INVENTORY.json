@@ -4016,19 +4016,19 @@
    },
    {
     "id": "README.md:215",
-    "text": "- [kick-ad-blocker](https://github.com/Pkkls/kick-ad-blocker), blocks Kick's pre-roll and overlay ads"
+    "text": "- [kick-ad-blocker](https://github.com/kilworks/kick-ad-blocker), blocks Kick's pre-roll and overlay ads"
    },
    {
     "id": "README.md:216",
-    "text": "- [kick-core](https://github.com/Pkkls/kick-core), the realtime gateway client shared across these extensions"
+    "text": "- [kick-core](https://github.com/kilworks/kick-core), the realtime gateway client shared across these extensions"
    },
    {
     "id": "README.md:217",
-    "text": "- [kickbus](https://github.com/Pkkls/kickbus), official Kick webhooks relayed to local bots over SSE"
+    "text": "- [kickbus](https://github.com/kilworks/kickbus), official Kick webhooks relayed to local bots over SSE"
    },
    {
     "id": "README.md:218",
-    "text": "- [kick-drops-miner](https://github.com/Pkkls/kick-drops-miner), Windows app that progresses Kick drop watch-time"
+    "text": "- [kick-drops-miner](https://github.com/kilworks/kick-drops-miner), Windows app that progresses Kick drop watch-time"
    }
   ],
   "privacyClaims": [

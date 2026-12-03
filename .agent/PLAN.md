@@ -1,6 +1,6 @@
 # Work queue: Twitch port of kick-chat-translator
 
-Marks: `- [ ]` open, `- [k]` waiting on kil, `- [x]` done. Every entry carries the number or
+Marks: `- [ ]` open, `- [k]` waiting on kilworks, `- [x]` done. Every entry carries the number or
 the RECON file that justifies it. Selectors cited here were all seen in a RECON snapshot of
 the run date; `node .agent/parity-check.mjs` fails otherwise.
 
@@ -297,7 +297,7 @@ they test, L last.
 ### [P13] Release and stores
 
 - [x] Repository creation and visibility: K03. Store listing name: K04.
-      Both decided 2026-10-23: public repository, "Twitch Chat Translator by Pkkls".
+      Both decided 2026-10-23: public repository, "Twitch Chat Translator by kilworks".
 - [x] Workflows copied with new ids and secrets; update checker pointed at the new repository.
       Release zips named `twitch-chat-translator-*`; the Chrome item id is a repository variable
       `CWS_ITEM_ID` with no default: `cws.mjs` exits 1 before any call without it (witness), so
@@ -428,7 +428,7 @@ Left open, from the review wave:
 
 ---
 
-## Waiting on kil
+## Waiting on kilworks
 
 ### [K01] Logged-in composer and a real send
 
@@ -452,12 +452,12 @@ Left open, from the review wave:
 
 - [x] Choose the listing name. Store policies restrict third-party marks in names; Kick's listing
       leads with the product name and names the platform second.
-      "Twitch Chat Translator by Pkkls" (#142), set as extName in the 42 catalogues; read back
+      "Twitch Chat Translator by kilworks" (#142), set as extName in the 42 catalogues; read back
       from the packed zip, and the AMO listing holds it in 34/34 locales.
 
 ### [K05] Telemetry property
 
-Open task for kil: #146.
+Open task for kilworks: #146.
 
 - [x] GA4: new property, or the Kick one with a platform dimension.
       Decided 2026-10-23 (#144): a new property. Created 2026-11-02 in account 412256768 (property
@@ -465,7 +465,7 @@ Open task for kil: #146.
 
 ### [K06] Hidden tab behaviour
 
-Open task for kil: #147.
+Open task for kilworks: #147.
 
 - [k] Five automated methods kept the page `visible` (second tab, CDP minimise headless, CDP
       minimise headed, headed without Playwright's backgrounding flags, Brave headed behind

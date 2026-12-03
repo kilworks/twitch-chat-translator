@@ -2,7 +2,7 @@
  * Le changement de chaine sans rechargement : qui voit quoi, et depuis quel
  * monde.
  *
- * Ce qui a declenche cette sonde : kil rapporte que sur son Brave, changer de
+ * Ce qui a declenche cette sonde : kilworks rapporte que sur son Brave, changer de
  * stream demande un SECOND chargement de la page. La porte `translate-navigation`
  * est verte. L'une des deux se trompe.
  *
@@ -50,7 +50,7 @@ const rangee = (texte, i) => nativeRow(texte, `pseudo${i}`);
 
 const FIXTURE = twitchPage(rangee('hola amigo que tal', 0));
 
-// `KT_BROWSER` pointe sur un autre binaire Chromium, Brave par exemple. kil
+// `KT_BROWSER` pointe sur un autre binaire Chromium, Brave par exemple. kilworks
 // tourne sur Brave et tout ce qui precede a ete mesure sur le Chromium de
 // Playwright : tant que la sonde n'a pas tourne sur SON navigateur, "Brave" reste
 // une variable non testee et pas une hypothese eliminee. Profil neuf a chaque
