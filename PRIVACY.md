@@ -28,9 +28,10 @@ If you accept, once a day the extension sends one request to Google Analytics
   cache), how many provider errors happened, and how many chat lines were
   skipped;
 - why those lines were skipped, as five counts: already in your language,
-  answered unchanged by the engine, filtered (duplicates, too short or too long,
-  only emoji or slang), left out by your own rules (blocked users, bots or
-  channels, language list, glossary), and no on-device model for the language;
+  answered unchanged by the engine, filtered (duplicates, bot commands, too
+  short or too long, only emoji or slang), left out by your own rules (blocked
+  users, bots or channels, language list, glossary), and no on-device model for
+  the language;
 - how many compose previews were shown, inserted and dismissed;
 - the median and 95th percentile time a cloud translation took that day;
 - a random identifier generated on install, so a day is counted once per install.
