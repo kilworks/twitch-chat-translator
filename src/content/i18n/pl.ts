@@ -62,5 +62,5 @@ export const pl: Record<string, string> = {
   usageAskBody: 'Raz dziennie anonimowe liczniki: użyte silniki, błędy, szybkość. Nigdy twoje wiadomości, nazwy ani kanały.',
   usageAskNo: 'Nie, dzięki',
   usageAskShare: 'Udostępnij',
-  usageAskTitle: 'Pomożesz ulepszyć Twitch Chat Translator?',
+  usageAskTitle: 'Pomożesz ulepszyć $NAME$?',
 };

@@ -12,6 +12,7 @@ import {
 import { CHAT_PANEL_SELECTOR, findChatPanel } from './selectors';
 import { THEME_DARK_SELECTOR, THEME_LIGHT_SELECTOR } from './platform/twitch';
 import { msg } from './msg';
+import { EXT_NAME } from '~/shared/constants';
 import { channelBlockedBy } from './filters';
 import { channelFromPath as extractChannelSlug } from './platform';
 
@@ -519,7 +520,7 @@ function showUsageAsk(bar: HTMLElement): void {
   ask.id = USAGE_ASK_ID;
   ask.className = 'kt-ask';
   const title = document.createElement('strong');
-  title.textContent = msg('usageAskTitle', 'Help improve Twitch Chat Translator?');
+  title.textContent = msg('usageAskTitle', 'Help improve $NAME$?', [EXT_NAME]);
   ask.setAttribute('aria-label', title.textContent);
   const text = document.createElement('p');
   text.textContent = msg(
