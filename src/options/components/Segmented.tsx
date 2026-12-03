@@ -83,7 +83,7 @@ export function Segmented({ label, value, options, onChange, swatch = false }: P
           {options.map((o, i) => {
             const on = i === current;
             const ring =
-              'transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kick-primary';
+              'transition-colors duration-150 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kick-primary';
             return swatch ? (
               <button
                 key={o.value}
@@ -118,7 +118,7 @@ export function Segmented({ label, value, options, onChange, swatch = false }: P
                     ? // 10, not 15: the Twitch purple on a 15% bed of itself measured 4.45:1.
                       // The bed alone is 1.1:1 on the card, so a purple hairline marks it too
                       // (an outline: a ring is a box-shadow, which the design rules forbid).
-                      'bg-kick-primary/10 text-kick-primary outline outline-1 -outline-offset-1 outline-kick-primary'
+                      'bg-kick-primary/10 text-kick-primary outline-solid outline-1 -outline-offset-1 outline-kick-primary'
                     : 'text-kick-muted hover:bg-kick-dark/40 hover:text-kick-text'
                 }`}
               >

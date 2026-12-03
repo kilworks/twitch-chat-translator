@@ -311,7 +311,7 @@ function UiLangPicker({ value, onPick }: { value: Settings['uiLang']; onPick: (v
           ref={list}
           role="listbox"
           aria-label="Interface language"
-          class="absolute end-0 z-30 mt-1 max-h-80 w-52 overflow-y-auto rounded border border-kick-stroke bg-kick-surface py-1 text-xs text-kick-text shadow-lg"
+          class="absolute inset-e-0 z-30 mt-1 max-h-80 w-52 overflow-y-auto rounded border border-kick-stroke bg-kick-surface py-1 text-xs text-kick-text shadow-lg"
           onKeyDown={onKey}
         >
           {choices.map((l) => (
@@ -320,7 +320,7 @@ function UiLangPicker({ value, onPick }: { value: Settings['uiLang']; onPick: (v
               role="option"
               aria-selected={l === value}
               tabIndex={-1}
-              class={`flex cursor-pointer items-center gap-2 px-2 py-1 outline-none hover:bg-kick-stroke/40 focus:bg-kick-stroke/60 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-kick-primary ${
+              class={`flex cursor-pointer items-center gap-2 px-2 py-1 outline-hidden hover:bg-kick-stroke/40 focus:bg-kick-stroke/60 focus:outline-solid focus:outline-2 focus:-outline-offset-2 focus:outline-kick-primary ${
                 l === value ? 'font-semibold text-kick-primary' : ''
               }`}
               onClick={() => pick(l)}
