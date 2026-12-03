@@ -88,7 +88,7 @@ invented and the translations are answered locally, so no real person's handle e
 ## Privacy
 
 No account, no server of its own, and no analytics unless you opt in to a daily anonymous count sent to Google
-Analytics (engines used, errors, speed, never your messages, names or channels). Chat messages, and your draft while
+Analytics (engines used, errors, speed, why lines were left alone, never your messages, names or channels). Chat messages, and your draft while
 the compose preview is on, go to the translation provider you picked and nowhere else, and in on-device mode not
 even there. To know the channel's language it asks Twitch for the channel's broadcast language and id, and to keep
 emote names out of translations it asks 7TV, BetterTTV and FrankerFaceZ for the channel's emote names, which tells
@@ -271,6 +271,17 @@ No. It is an independent open-source project, not affiliated with Twitch.
 
 ## What's new
 
+In 1.3.0, translations that hold up on fast chats and when Google is unavailable:
+
+- **Lines in capitals read as sentences.** Google treats capitals as titles and acronyms ("TIKTOK LIVE" came back as "COchez EN DIRECT"). A line of two words or more in capitals now goes to the engine in lower case: judged blind on 170 real chat lines in six languages, the result was better 104 times and worse 32. One word alone stays as typed.
+- **The per-channel budget counts requests, as its label says.** It was charged for every line while lines leave in groups, so a fast chat lost 173 of 818 lines to its own budget (measured on Kick Chat Translator, which shares this code). A line that joins a group already on its way is now free; the overall ceiling still counts every line.
+- **Fallback engines without false errors.** A line Google leaves blank in a group goes to the next engine alone, instead of throwing away up to forty finished translations and putting Google on hold. MyMemory's "select two distinct languages" answer now means the line is already in your language: with Google unavailable, it used to turn 137 of 399 lines of a French chat into errors and put MyMemory itself on hold.
+- **Detection and slang shared with Kick Chat Translator.** On 46,935 labelled Twitch lines, confident wrong answers went from 375 to 313. Bare links, FACEIT placeholders and repeated phrases are taken out before a line is sent, and a line the on-device model hands back unchanged goes to the cloud. A few words in the channel's language that Google names as another one are asked again in the channel's language: on 2,900 real lines from channels in the reader's own language, translations went from 598 to 310. A translation that only repeats the original is not shown, and a line with no named language loses its misleading "AU" badge.
+- **Less noise in the chat.** Commands for a chat bot (`!lurk`, `!uptime`) are no longer translated, while a command carrying a sentence (`!tts` and three words or more) still is. "100" and "1000" no longer share a cached translation. The original text comes back when Twitch or 7TV redraws a line and drops its translation, and Twitch pages with no chat (home, browse, search) are left alone.
+- **Anonymous statistics, asked where readers are.** The opt-in question shows once under the chat bar after twenty translated lines on Chromium browsers (Firefox keeps its install prompt). A second daily event, `daily_skips`, counts why lines were left alone: already in your language, answered unchanged, filtered, your own rules, no on-device model. A finished day is sent once, not once per line in flight. Every field is listed in [PRIVACY.md](PRIVACY.md).
+- **Keyboard.** Arrow keys in the language grid follow the rows drawn on screen around the auto entry and the favourites.
+- **Toolchain.** Node 26 in CI and the release build, Tailwind 4, Preact 11 and TypeScript 7, which type-checks six times faster; ESLint keeps the TypeScript 6 API through `@typescript/typescript6` until typescript-eslint supports 7. Chrome 111 or later is now required for Tailwind 4's `color-mix()` and `lab()`, Firefox stays at 121. 12 of 14 full-page captures of the popup and options are identical to 1.2.0 to the pixel, the other two differ by one pixel.
+
 In 1.2.0: start on demand (an option that keeps every channel untranslated until you switch it on from the chat bar or the popup), Chinese and Japanese lines written only with Han characters no longer hidden or mistaken for the other language (the channel's language settles them, Traditional and Simplified are told apart far more often, a mostly Cantonese chat is recognised), cloud first as the default engine mode, settings and DeepL key closed to the scripts that run inside Twitch pages on Chrome, and an About tab that explains the research behind the translator.
 
 In 1.1.2, safer and lighter: your DeepL key stays on this device (never synced, never in a settings export), Twitch pages can no longer read it, blocked words match whole words, Tab never inserts the translation of an older text, and the popup loads 84 % less code.
@@ -345,7 +356,7 @@ CI builds and checks it, creates the GitHub release and signs build provenance f
 repository holds no store key. Dependabot and OpenSSF Scorecard watch the dependencies and the workflows. To
 report a vulnerability, see [SECURITY.md](SECURITY.md).
 
-Stack: Manifest V3, Vite, TypeScript, Preact, Tailwind.
+Stack: Manifest V3, Vite 8, TypeScript 7, Preact 11, Tailwind 4, built and released on Node 26.
 
 </details>
 
