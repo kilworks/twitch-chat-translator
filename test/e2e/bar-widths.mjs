@@ -46,7 +46,8 @@ const ctx = await chromium.launchPersistentContext(profile, {
 await routeTwitch(ctx, { page: PAGE });
 const page = ctx.pages()[0] ?? (await ctx.newPage());
 await page.goto(`https://www.twitch.tv/${CHANNEL_ONE}`, { waitUntil: 'domcontentloaded' });
-await page.waitForTimeout(5000);
+// Waits for the bar, not a fixed 5 s: under 24 parallel windows it came after 10 s.
+await page.waitForSelector('#kt-floating-bar', { timeout: 20000 }).catch(() => {});
 
 const echecs = [];
 for (const w of LARGEURS) {
