@@ -89,9 +89,10 @@ await routeTwitch(ctx, {
 
 const page = ctx.pages()[0] ?? (await ctx.newPage());
 await page.goto('https://www.twitch.tv/kt_un', { waitUntil: 'domcontentloaded' });
-await page.waitForTimeout(4000);
-
 const SEL_TR = '.kt-translation, .kt-translation-inline, .kt-translation-replace';
+// Waits for the first translation, not a fixed 4 s: under the parallel gates it came
+// later and the probe reported itself mute (2026-12-03).
+await page.waitForSelector(SEL_TR, { timeout: 20000 }).catch(() => {});
 
 /** L'etat visible par un lecteur, apres coup. */
 async function etat(texteAttendu) {
