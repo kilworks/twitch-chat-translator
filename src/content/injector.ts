@@ -12,6 +12,7 @@ import {
 import { CHAT_PANEL_SELECTOR, findChatPanel } from './selectors';
 import { THEME_DARK_SELECTOR, THEME_LIGHT_SELECTOR } from './platform/twitch';
 import { msg } from './msg';
+import { EXT_NAME } from '~/shared/constants';
 import { channelBlockedBy } from './filters';
 import { channelFromPath as extractChannelSlug } from './platform';
 
@@ -503,6 +504,52 @@ export interface FloatingBarHandlers {
   onOpenOptions: () => void;
   /** Invoked from a real click (user gesture) so on-device models can download. */
   onEnableLocal: () => void;
+  /** The stats question, answered under the bar. Chrome asked it only in the popup, which few open. */
+  onUsageAnswer?: (share: boolean) => void;
+}
+
+/** Lines translated on this page before the stats question shows: by then the reader has seen what it counts. */
+const USAGE_ASK_AFTER = 20;
+const USAGE_ASK_ID = 'kt-usage-ask';
+/** Set while the question is open (Firefox asks in its install prompt, so never there). */
+let usageAnswer: ((share: boolean) => void) | undefined;
+
+function showUsageAsk(bar: HTMLElement): void {
+  if (document.getElementById(USAGE_ASK_ID)) return;
+  const ask = document.createElement('section');
+  ask.id = USAGE_ASK_ID;
+  ask.className = 'kt-ask';
+  const title = document.createElement('strong');
+  title.textContent = msg('usageAskTitle', 'Help improve $NAME$?', [EXT_NAME]);
+  ask.setAttribute('aria-label', title.textContent);
+  const text = document.createElement('p');
+  text.textContent = msg(
+    'usageAskBody',
+    'Once a day, anonymous counts: engines used, errors, speed. Never your messages, names or channels.',
+  );
+  // Same weight for both answers, as in the popup: a filled "Share" pushed toward yes.
+  const row = document.createElement('div');
+  row.className = 'kt-ask-row';
+  for (const [share, name] of [
+    [true, msg('usageAskShare', 'Share')],
+    [false, msg('usageAskNo', 'No thanks')],
+  ] as const) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = name;
+    b.addEventListener('click', (e) => {
+      // A page script can call click(): only the reader's own click answers.
+      if (!e.isTrusted || !usageAnswer) return;
+      e.stopPropagation();
+      const answer = usageAnswer;
+      usageAnswer = undefined;
+      ask.remove();
+      answer(share);
+    });
+    row.appendChild(b);
+  }
+  ask.append(title, text, row);
+  bar.after(ask);
 }
 
 export type LocalChipState =
@@ -701,6 +748,7 @@ export function mountFloatingBar(container: Element, settings: Settings, h: Floa
 
   bar.dataset.waiting = String(waiting);
   setBarEnabled(bar, label, settings.enabled, settings.targetLang, blockedHere(settings));
+  usageAnswer = settings.usageStatsAsked ? undefined : h.onUsageAnswer;
 
   // Appended, shown on top by `order: -1`: Twitch Anti-Ban swaps `.chat-room__content`'s first child for its proxy chat.
   host.appendChild(bar);
@@ -832,6 +880,11 @@ export function updateFloatingBar(settings: Settings, waiting = false): void {
   // The language button carries the code and its flag, so a change made
   // anywhere else (the options page, the chip) has to reach it too.
   if (bar) langPainters.get(bar)?.(settings.targetLang);
+  // Answered elsewhere (the popup, the options page, another tab): the question goes.
+  if (settings.usageStatsAsked) {
+    usageAnswer = undefined;
+    document.getElementById(USAGE_ASK_ID)?.remove();
+  }
 }
 
 /** lucide "hourglass", verbatim. A hand-approximated path renders a broken glyph. */
@@ -896,11 +949,14 @@ export function updateActiveProvider(provider: string): void {
 let countFrame: number | undefined;
 
 export function incrementFloatingCount(): void {
-  const count = findBar()?.querySelector<HTMLElement>('.kt-float-count') ?? null;
-  if (!count) return;
+  const bar = findBar();
+  const count = bar?.querySelector<HTMLElement>('.kt-float-count') ?? null;
+  if (!bar || !count) return;
   // The number is kept at once, the five DOM writes it costs once per frame: the bar carries a
   // backdrop-filter, so each write restyles it, and a fast chat counted a line every few ms.
-  count.dataset.n = String(Number(count.dataset.n ?? '0') + 1);
+  const n = Number(count.dataset.n ?? '0') + 1;
+  count.dataset.n = String(n);
+  if (usageAnswer && n >= USAGE_ASK_AFTER) showUsageAsk(bar);
   if (countFrame !== undefined) return;
   countFrame = requestAnimationFrame(() => {
     countFrame = undefined;
@@ -953,6 +1009,7 @@ export function unmountFloatingBar(): void {
   // off screen, scoping this would strand it there for good. Removing every
   // match is what "unmount" means, and it cannot pick the wrong one.
   for (const stale of document.querySelectorAll(`#${FLOAT_ID}`)) stale.remove();
+  document.getElementById(USAGE_ASK_ID)?.remove();
   liveBar = null;
   // Le panneau n'est plus un enfant de la barre : le retirer avec elle, sinon
   // un remontage par la SPA de Kick en laisse un par passage.
