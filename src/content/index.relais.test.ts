@@ -42,6 +42,7 @@ vi.mock('./pipeline', () => ({
   TranslationPipeline: class {
     private readonly nom = copie;
     updateSettings(): void {}
+    setChannelLang(): void {}
     dispose(): void {
       eliminees.push(this.nom);
     }

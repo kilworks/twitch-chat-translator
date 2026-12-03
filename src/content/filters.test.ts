@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { COMMON_BOTS } from '~/shared/bots';
 import { defaultSettings } from '~/shared/settings';
 import {
+  chatLength,
   hasBlockedKeyword,
   isKeyboardSmash,
   isNoise,
@@ -14,17 +16,11 @@ import {
 } from './filters';
 
 describe('shouldDropByUserOrChannel', () => {
-  it('drops the Twitch bots when ignoreBots is on, whatever the case', () => {
+  it('drops the chat bots of the site when ignoreBots is on, whatever the case', () => {
     const s = { ...defaultSettings(), ignoreBots: true };
-    expect(shouldDropByUserOrChannel({ username: 'StreamElements', channel: 'foo', isBot: false }, s)).toBe('bot');
-    expect(shouldDropByUserOrChannel({ username: 'nightbot', channel: 'foo', isBot: false }, s)).toBe('bot');
-  });
-
-  // Kick bots: never on Twitch, and a viewer named like one would be silenced for nothing.
-  it('does not treat Kick bot names as bots', () => {
-    const s = { ...defaultSettings(), ignoreBots: true };
-    expect(shouldDropByUserOrChannel({ username: 'BotRix', channel: 'foo', isBot: false }, s)).toBeUndefined();
-    expect(shouldDropByUserOrChannel({ username: 'kicklet', channel: 'foo', isBot: false }, s)).toBeUndefined();
+    for (const bot of COMMON_BOTS) {
+      expect(shouldDropByUserOrChannel({ username: bot.toUpperCase(), channel: 'foo', isBot: false }, s)).toBe('bot');
+    }
   });
 
   it("drops the user's own bots, and nothing when the option is off", () => {
@@ -194,6 +190,28 @@ describe('isKeyboardSmash', () => {
     expect(isKeyboardSmash(mot)).toBe(false);
   });
 
+  // Les mots sur une seule rangee. Tous pris par la regle des rangees seule,
+  // releves le 2026-10-17 : 62 dans les 27 297 mots Tatoeba de langCorpus.ts,
+  // 6 sur le vrai chat Kick. Un message fait d'un seul d'entre eux etait jete.
+  it.each([
+    'regals', 'ritual', 'xiquet', 'europa', 'skjorter', 'bageriet', 'politiet', 'antworte',
+    'karotten', 'airport', 'quiero', 'muerto', 'quejarte', 'yorkshire', 'quiera', 'quieres',
+    'porque', 'naljakad', 'peaksite', 'toredad', 'nuoret', 'euroopan', 'saadakseen',
+    'puuhaamassa', 'supporte', 'courrier', 'peinture', 'seperti', 'spirito', 'portarti',
+    'proteggerti', 'aperto', 'aktore', 'neturiu', 'kompiuterio', 'popierius', 'triskart',
+    'pasakyti', 'dariet', 'itulah', 'perlahan', 'perasaan', 'paspoort', 'rotterdam',
+    'foretrekker', 'flerlags', 'papierowy', 'klasie', 'quieto', 'primeiro', 'leitores',
+    'direto', 'oprostite', 'sprehajal', 'skorajda', 'utopila', 'slaget', 'tillsagd', 'djupet',
+    'nagdasal', 'pasaporte', 'hayrete', 'equipo', 'portugal', 'inshallah', 'DENTROOOOOOOO',
+    'PIJAMADAAAAA', 'PREDICTIONNNNNNNNNNNN', 'gaaaaaaybruuuuuu',
+  ])('laisse passer le mot sur une rangee %s', (mot) => {
+    expect(isKeyboardSmash(mot)).toBe(false);
+  });
+
+  it('reconnait le martelement vu sur le vrai chat', () => {
+    expect(isKeyboardSmash('DJASKLJDASKJD')).toBe(true);
+  });
+
   it('ne touche pas a une phrase, meme si un mot y ressemble', () => {
     expect(isKeyboardSmash('asdfghjkl mais je rigole')).toBe(false);
     expect(isKeyboardSmash('regarde asdfghjkl')).toBe(false);
@@ -246,6 +264,40 @@ describe('hasBlockedKeyword', () => {
   it('folds case the way the rest of the filters do', () => {
     expect(hasBlockedKeyword('İstanbul bugün', s(['istanbul']))).toBe(true);
   });
+});
+
+// A one-word East Asian answer is a word, and the repeated-character rule took
+// every one of these as noise; the default length of 2 dropped the single ones
+// before that. Laughter and crying marks in the same scripts must still go.
+describe('isNoise and chatLength, one-word CJK answers', () => {
+  const words = ['好', '对', '是', '네', '헐', '对对对', '好好', '네네', '嗯嗯'];
+  for (const w of words) {
+    it(`lets ${w} through`, () => {
+      expect(isNoise(w)).toBe(false);
+      expect(chatLength(w)).toBeGreaterThanOrEqual(2);
+    });
+  }
+  for (const n of ['草草', '草草草', 'ㅠㅠ', 'ㅜㅜ', 'ーーー', '哈', '呜呜呜', 'ㅋㅋㅋ', 'ㅇㅇ', 'wwww', '!!!']) {
+    it(`still skips ${n}`, () => expect(isNoise(n)).toBe(true));
+  }
+  it('counts like before outside those scripts', () => {
+    expect(chatLength('ok')).toBe(2);
+    expect(chatLength('😭')).toBe(2);
+    expect(chatLength('你好')).toBe(4);
+  });
+});
+
+// Each of these reached the provider as a lone message.
+describe('isNoise, mixed-key laughter, scores and gamer tokens', () => {
+  const noise = [
+    'JAJSJAJSJAJ', 'jajsjajs', 'HAHAHSHAHSHA', 'ksksk', 'kkkj', 'hauhau', 'азаза', 'хд', 'kwkw',
+    'awokawok', 'ワロタ', '笑死', 'xswl', 'อิอิ', '3:1', '8/10', '10/10', 'o7', 'o7 o7', '1v5', 'KEKWWWW',
+    'wwwwwwww草',
+  ];
+  for (const n of noise) it(`skips ${n}`, () => expect(isNoise(n)).toBe(true));
+  for (const s of ['jajaja que golazo', 'hasta luego', 'saja', 'o7 gg wp bro', '3:1 for them', 'ksksk que isso']) {
+    it(`keeps ${s}`, () => expect(isNoise(s)).toBe(false));
+  }
 });
 
 describe('trustedVerdict', () => {

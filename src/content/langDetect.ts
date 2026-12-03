@@ -1,7 +1,7 @@
 import { franc } from 'franc-min';
 import { hasJaOnlyForm } from './hanJaForms';
-import { francToIso2 } from '~/shared/languages';
-import { laughterLanguage } from '~/shared/laughter';
+import { francToIso2, isSupportedLang, normalizeLang } from '~/shared/languages';
+import { isLaughter, laughterLanguage } from '~/shared/laughter';
 import { isArabizi } from '~/shared/arabizi';
 import { romanisedLanguage } from '~/shared/romanised';
 
@@ -25,7 +25,7 @@ const COMMON_SHORT_TOKENS = new Set([
   'hey',
   'haha',
   'yes',
-  'no',
+  // pas `no` : espagnol, italien et portugais l'ecrivent pareil (`no no no no`).
   'ok',
   'okay',
   'nice',
@@ -63,14 +63,22 @@ const COMMON_SHORT_TOKENS = new Set([
  * essa contre esa.
  */
 const SHORT_WORD_LANG = new Map<string, string>([
-  ['hola', 'es'], ['gracias', 'es'], ['buenas', 'es'], ['buenos', 'es'], ['adios', 'es'],
-  ['adiós', 'es'], ['vale', 'es'], ['venga', 'es'], ['joder', 'es'], ['oye', 'es'],
-  ['chaval', 'es'], ['hostia', 'es'], ['mucho', 'es'], ['muchas', 'es'], ['siempre', 'es'],
+  // pas `hola` ni `hostia` : le catalan les ecrit (`hola a tots`, `hòstia` sans accent).
+  // pas `vale` : le portugais `vale a pena`, l italien `vale`.
+  ['gracias', 'es'], ['buenas', 'es'], ['buenos', 'es'], ['adios', 'es'],
+  ['adiós', 'es'], ['venga', 'es'], ['joder', 'es'], ['oye', 'es'],
+  ['chaval', 'es'], ['mucho', 'es'], ['muchas', 'es'], ['siempre', 'es'],
+  // Les mots rioplatenses de la table exclusive, ici aussi : sans eux `che boludo`
+  // se taisait la-bas puis sortait italien ici par `che`.
+  ['boludo', 'es'], ['boluda', 'es'], ['pibe', 'es'], ['piba', 'es'], ['laburo', 'es'],
   ['entonces', 'es'], ['también', 'es'], ['tambien', 'es'], ['ahora', 'es'],
 
-  ['salut', 'fr'], ['bonjour', 'fr'], ['bonsoir', 'fr'], ['merci', 'fr'], ['oui', 'fr'],
-  ['ouais', 'fr'], ['voilà', 'fr'], ['voila', 'fr'], ['putain', 'fr'], ['mdr', 'fr'],
-  ['ptdr', 'fr'], ['quoi', 'fr'], ['alors', 'fr'], ['toujours', 'fr'], ['jamais', 'fr'],
+  // pas `salut` : c'est le bonjour roumain (`salut frate`) et la sante catalane.
+  ['bonjour', 'fr'], ['bonsoir', 'fr'], ['merci', 'fr'], ['oui', 'fr'],
+  ['ouais', 'fr'], ['voilà', 'fr'], ['voila', 'fr'], ['putain', 'fr'],
+  // mdr et ptdr sont des rires et vivent dans `laughter.ts` : ici ils votaient
+  // fr meme a cote de mots d'une autre langue (`mdr der typ`).
+  ['quoi', 'fr'], ['alors', 'fr'], ['toujours', 'fr'], ['jamais', 'fr'],
   ['beaucoup', 'fr'], ['très', 'fr'], ['pourquoi', 'fr'], ['enfin', 'fr'],
 
   // `mano` a ete retire de cette ligne. C'est du portugais bresilien courant et
@@ -89,8 +97,9 @@ const SHORT_WORD_LANG = new Map<string, string>([
   ['muita', 'pt'], ['beleza', 'pt'], ['caralho', 'pt'], ['porra', 'pt'], ['rapaz', 'pt'],
   ['também', 'pt'], ['tambem', 'pt'],
 
-  ['danke', 'de'], ['hallo', 'de'], ['tschüss', 'de'], ['bitte', 'de'], ['nicht', 'de'],
-  ['doch', 'de'], ['geil', 'de'], ['krass', 'de'], ['vielen', 'de'], ['gerne', 'de'],
+  // pas `hallo` : neerlandais, danois et norvegien l'ecrivent. pas `gerne` : danois.
+  ['danke', 'de'], ['tschüss', 'de'], ['bitte', 'de'], ['nicht', 'de'],
+  ['doch', 'de'], ['geil', 'de'], ['krass', 'de'], ['vielen', 'de'],
   ['wirklich', 'de'], ['natürlich', 'de'], ['warum', 'de'], ['weil', 'de'], ['aber', 'de'],
   ['immer', 'de'], ['nein', 'de'],
 
@@ -163,7 +172,9 @@ const SHORT_WORD_LANG = new Map<string, string>([
   // corpus mais apparaissent sur le banc MELANGE, ce qui suffit a les ecarter.
   ['est', 'fr'], ['trop', 'fr'], ['chez', 'fr'], ['avec', 'fr'], ['sont', 'fr'],
   ['fait', 'fr'], ['comme', 'fr'],
-  ['wat', 'nl'], ['het', 'nl'], ['een', 'nl'], ['nou', 'nl'], ['zet', 'nl'],
+  // pas `wat` : c'est le `what` du chat anglais (`wat lol`). `gebeurt` le remplace
+  // dans la phrase qui l'avait fait entrer, `wat gebeurt er nou`.
+  ['gebeurt', 'nl'], ['het', 'nl'], ['een', 'nl'], ['nou', 'nl'], ['zet', 'nl'],
   ['goed', 'nl'], ['maar', 'nl'], ['ook', 'nl'], ['voor', 'nl'], ['gaat', 'nl'],
   ['deze', 'nl'],
   ['här', 'sv'], ['hur', 'sv'], ['hon', 'sv'], ['ska', 'sv'], ['vill', 'sv'],
@@ -173,7 +184,8 @@ const SHORT_WORD_LANG = new Map<string, string>([
   ['folyik', 'hu'], ['valaki', 'hu'], ['hangot', 'hu'], ['csak', 'hu'], ['hogy', 'hu'],
   ['siin', 'et'], ['toimub', 'et'], ['keegi', 'et'], ['täna', 'et'], ['kuidas', 'et'],
   ['täällä', 'fi'], ['tapahtuu', 'fi'], ['onko', 'fi'], ['ketään', 'fi'], ['paljon', 'fi'],
-  ['sker', 'da'], ['nogen', 'da'], ['rigtig', 'da'],
+  // pas `sker` : le suedois l'ecrit (`vad sker`).
+  ['nogen', 'da'], ['rigtig', 'da'],
   ['qué', 'es'], ['pasando', 'es'], ['sube', 'es'], ['esto', 'es'], ['increíble', 'es'],
   ['che', 'it'], ['facendo', 'it'], ['alza', 'it'], ['giocando', 'it'], ['appena', 'it'],
   ['arrivato', 'it'], ['sfortuna', 'it'], ['manca', 'it'], ['niente', 'it'], ['vede', 'it'],
@@ -232,15 +244,18 @@ const SHORT_WORD_LANG = new Map<string, string>([
   ['kiitos', 'fi'], ['tosi', 'fi'], ['viela', 'fi'], ['vielä', 'fi'], ['miksi', 'fi'],
   ['kaikki', 'fi'], ['mutta', 'fi'], ['mita', 'fi'], ['mitä', 'fi'],
 
-  ['aitah', 'et'], ['aitäh', 'et'], ['väga', 'et'], ['tere', 'et'], ['miks', 'et'],
+  // pas `miks` : le finnois parle l'ecrit partout (`miks ajat`), cinq lignes sur vrai chat.
+  ['aitah', 'et'], ['aitäh', 'et'], ['väga', 'et'], ['tere', 'et'],
   ['jalle', 'et'], ['jälle', 'et'], ['praegu', 'et'], ['midagi', 'et'],
 
   ['bardzo', 'pl'], ['dzieki', 'pl'], ['dzięki', 'pl'], ['czesc', 'pl'],   ['jeszcze', 'pl'], ['wszystko', 'pl'], ['dlaczego', 'pl'], ['ktos', 'pl'], 
-  ['jsem', 'cs'], ['neni', 'cs'], ['není', 'cs'], ['dekuju', 'cs'],   ['jeste', 'cs'], ['vzdycky', 'cs'], ['vždycky', 'cs'], ['proc', 'cs'],
+  ['jsem', 'cs'], ['neni', 'cs'], ['není', 'cs'], ['dekuju', 'cs'],   ['jeste', 'cs'], ['vzdycky', 'cs'], ['vždycky', 'cs'],
+  // pas `proc` sans hacek : c'est le jargon de jeu anglais (`did it proc`).
   ['proč', 'cs'],
 
+  // pas `vždy` : le tcheque l'ecrit aussi.
   ['dakujem', 'sk'], ['ďakujem', 'sk'], ['ešte', 'sk'], ['preco', 'sk'],
-  ['prečo', 'sk'], ['vzdy', 'sk'], ['vždy', 'sk'],
+  ['prečo', 'sk'],
 
   ['foarte', 'ro'], ['multumesc', 'ro'], ['acum', 'ro'], ['nimic', 'ro'],
   ['cand', 'ro'], ['când', 'ro'], ['iarasi', 'ro'], ['bine', 'ro'],
@@ -251,8 +266,9 @@ const SHORT_WORD_LANG = new Map<string, string>([
   ['banget', 'id'], ['gak', 'id'], ['nggak', 'id'], ['gimana', 'id'], ['udah', 'id'],
   ['aja', 'id'], ['nih', 'id'], ['dong', 'id'], ['sih', 'id'],
 
-  ['macam', 'ms'], ['betul', 'ms'], ['sikit', 'ms'], ['tengok', 'ms'], ['awak', 'ms'],
-  ['jugak', 'ms'], ['nak', 'ms'], ['memang', 'ms'],
+  // pas `betul` ni `memang` : l'indonesien les ecrit tous les jours.
+  ['macam', 'ms'], ['sikit', 'ms'], ['tengok', 'ms'], ['awak', 'ms'],
+  ['jugak', 'ms'], ['nak', 'ms'],
 
   ['nagyon', 'hu'], ['koszi', 'hu'], ['köszi', 'hu'], ['szia', 'hu'], ['miert', 'hu'],
   ['miért', 'hu'], ['mindig', 'hu'], ['megint', 'hu'], ['semmi', 'hu'],
@@ -267,7 +283,8 @@ const SHORT_WORD_LANG = new Map<string, string>([
   ['zelo', 'sl'], ['hvala', 'sl'], ['zakaj', 'sl'], ['spet', 'sl'], ['tukaj', 'sl'],
   ['kaj', 'sl'], ['lahko', 'sl'], ['nekaj', 'sl'], ['ampak', 'sl'], ['nisem', 'sl'],
   ['kdaj', 'sl'], ['prav', 'sl'], ['tudi', 'sl'], ['ker', 'sl'], ['zdaj', 'sl'],
-  ['saj', 'sl'], ['vse', 'sl'], ['sva', 'sl'], ['bova', 'sl'],
+  // pas `vse` : le russe en lettres latines et le tcheque sans hacek l'ecrivent.
+  ['saj', 'sl'], ['sva', 'sl'], ['bova', 'sl'],
   ['vedno', 'sl'], ['danes', 'sl'],
 
   ['labai', 'lt'], ['aciu', 'lt'], ['ačiū', 'lt'], ['labas', 'lt'], ['kodel', 'lt'],
@@ -285,8 +302,10 @@ const SHORT_WORD_LANG = new Map<string, string>([
   // Les mots proprement malais, `tiada teruk nampak berlaku`, ne sont PAS ici :
   // ils vont dans la porte malais-indonesien, ou ils ne risquent pas de voler
   // une ligne indonesienne, parce que l'indonesien emploie certains d'entre eux.
-  ['niekto', 'sk'], ['práve', 'sk'], ['prave', 'sk'], ['výborne', 'sk'], ['vyborne', 'sk'],
-  ['hrá', 'sk'], ['hra', 'sk'],
+  // pas `prave` ni `vyborne` : le tcheque `právě`, `výborně` sans accents. pas `hra` :
+  // le jeu en tcheque.
+  ['niekto', 'sk'], ['práve', 'sk'], ['výborne', 'sk'],
+  ['hrá', 'sk'],
   ['endnu', 'da'], ['elendigt', 'da'],
   ['believe', 'en'], ['anyone', 'en'], ['today', 'en'],
   ['noch', 'de'], ['wieder', 'de'], ['keine', 'de'], ['gerade', 'de'],
@@ -317,15 +336,47 @@ const SHORT_WORD_LANG = new Map<string, string>([
  */
 const SHORT_TEXT_MAX = 20;
 
+/** Mots que seul l'anglais ecrit ainsi ; les jetons de chat universels (gg, ez,
+ * lol, bro) n'y sont pas, ils ne disent rien de la phrase. */
+/** `the` ou une entree anglaise du lexique : des mots qu'aucune des 42 autres
+ * n'ecrit, contrairement a `is` (neerlandais, hongrois) ou `we` (neerlandais). */
+function porteUnMotAnglais(text: string): boolean {
+  return text
+    .toLowerCase()
+    .split(/[^\p{L}]+/u)
+    .some((t) => t === 'the' || SHORT_WORD_LANG.get(t) === 'en');
+}
+
+const ANGLAIS_AUTOUR_DU_RIRE = new Set([
+  'way', 'what', 'that', 'the', 'this', 'you', 'your', 'she', 'they', 'we',
+  'lets', 'guys', 'dude', 'why', 'how', 'yeah', 'yep', 'are', 'not', 'dont',
+  'cant', 'just', 'like', 'really', 'damn', 'insane', 'crazy', 'and', 'but',
+  'with', 'of', 'it', 'is', 'wait', 'look', 'funny',
+]);
+// Dehors parce qu'une langue a rire les ecrit aussi : he (espagnol), am, im, was
+// (allemand), nah (indonesien), wow (partout).
+
 /** Unanimous vote from the lexicon, or undefined when the words disagree. */
-function detectByShortWords(text: string): string | undefined {
+function detectByShortWords(text: string, rireMalgreInconnus = false): string | undefined {
   let vote: string | undefined;
-  for (const token of text.toLowerCase().split(/[^\p{L}]+/u)) {
+  const tokens = text.toLowerCase().split(/[^\p{L}]+/u);
+  // Un rire ne vote plus quand la phrase autour est anglaise : `kkkk no way bro`
+  // sortait `pt` et `wkwkwk what` `id`, donc sl faux pour tous et la ligne sautee
+  // pour le lecteur bresilien ou indonesien. Seul le vote du rire tombe : un mot
+  // de la table vote toujours.
+  const anglais = tokens.some((t) => ANGLAIS_AUTOUR_DU_RIRE.has(t));
+  // Meme chose pour tout mot que la table ne connait pas : le rire est une
+  // habitude de clavier, pas une langue, et `kkkk was zum` ou `jajaja helal`
+  // sortaient pt et es. Il ne vote donc que seul ou a cote de mots de la table.
+  const inconnu = tokens.some((t) => t && !SHORT_WORD_LANG.has(t) && !isLaughter(t));
+  for (const token of tokens) {
     // Une forme de rire est un fait sur le texte au meme titre qu'un mot de la
     // table : `jajaja` est espagnol, `kkkk` bresilien, `wkwk` indonesien. C'est
     // ce qui permet a `confidentLanguage` de s'en servir, alors qu'il refuse la
     // reponse de franc. `haha`, `lol` et `xd` ne marquent rien et ne votent pas.
-    const lang = token ? (SHORT_WORD_LANG.get(token) ?? laughterLanguage(token)) : undefined;
+    const lang = token
+      ? (SHORT_WORD_LANG.get(token) ?? (anglais || (inconnu && !rireMalgreInconnus) ? undefined : laughterLanguage(token)))
+      : undefined;
     if (!lang) continue;
     if (vote && vote !== lang) return undefined;
     vote = lang;
@@ -407,8 +458,14 @@ const LETTRES_EXCLUSIVES: ReadonlyArray<readonly [RegExp, string]> = [
   // sa propre lettre avec la virgule souscrite U+0219, juste en dessous, et le
   // crible ne trouve pas UNE ligne roumaine qui porte la forme turque. 53 lignes
   // gratuites qui attendaient dans la table depuis le debut.
+  // Les claviers roumains anciens ecrivent encore les lettres a cedille, `aşa`,
+  // `mulţumesc`, et `aşa este` partait au turc. Le turc n'ecrit jamais `ţ`, qui
+  // rejoint le roumain ; `ş` reste turc, et les mots roumains qui le portent votent
+  // roumain pour que la ligne se taise. Sortir `ş` du jeu coutait 7 lignes Tatoeba
+  // et 5 de chat turques, pour rien de plus juste.
   [/[ığş]/iu, 'tr'],
-  [/[șț]/iu, 'ro'],
+  [/[șțţ]/iu, 'ro'],
+  [/(^|[^\p{L}])(şi|aşa|ştiu|ştii|aştept)([^\p{L}]|$)/iu, 'ro'],
   [/l·l/iu, 'ca'],
   // Le vietnamien empile un ton sur une voyelle qui porte deja un accent, et
   // Unicode precompose le resultat. Aucune des 42 autres n'ecrit ces caracteres,
@@ -430,7 +487,12 @@ const LETTRES_EXCLUSIVES: ReadonlyArray<readonly [RegExp, string]> = [
   // double son y la ou l'estonien n'en a pas du tout, l'estonien double son o
   // barre la ou le finnois ecrit yö, et la terminaison portugaise -ção n'existe
   // nulle part ailleurs dans les 43.
-  [/yy/iu, 'fi'],
+  // Jamais apres a ni e : l'harmonie vocalique interdit `ayy` au finnois et il
+  // n'ecrit pas `eyy`, alors que l'anglais etire ainsi heyy, okayy, yayy.
+  // En fin de mot, seulement derriere une voyelle anterieure deja dans le mot
+  // (`löytyy`, `näkyy`, `pysyy`) ou dans `syy` et `myy` : l'anglais etire aussi
+  // `whyy`, `guyy`, `babyy`, et l'harmonie vocalique finnoise l'en separe.
+  [/(?<![ae])yy(?!([^\p{L}]|$))|[äöy]\p{L}*yy([^\p{L}]|$)|(^|[^\p{L}])(syy|myy)([^\p{L}]|$)/iu, 'fi'],
   // L'harmonie vocalique finnoise : le finnois met un ä dans ses terminaisons la
   // ou l'estonien ne le fait pas, et aucune autre des 43 n'a ces suites en fin
   // de mot. C'est de la morphologie et non du lexique, donc ca porte sur
@@ -470,7 +532,8 @@ const LETTRES_EXCLUSIVES: ReadonlyArray<readonly [RegExp, string]> = [
   // ANGLAISES, alors que ce sont des lignes a deux langues dont la bonne
   // reponse est le silence. Un marqueur anglais propre reste un mauvais
   // marqueur : l'anglais est la langue avec laquelle tout le monde melange.
-  [/cz/iu, 'pl'],
+  // pas `czech` : l'anglais l'ecrit (`the czech guy`).
+  [/cz(?!ech)/iu, 'pl'],
   [/prz/iu, 'pl'],
   [/să/iu, 'ro'],
   [/că/iu, 'ro'],
@@ -521,11 +584,15 @@ const LETTRES_EXCLUSIVES: ReadonlyArray<readonly [RegExp, string]> = [
   // contient pas.
   [/(^|[^\p{L}])(jsi|jsou)([^\p{L}]|$)/iu, 'cs'],
   [/(iť|sť)/iu, 'sk'],
-  [/fue/iu, 'es'],
+  // `fuer` est le für allemand tape sans u trema, aucun mot espagnol n'y finit.
+  // pas `fuel` non plus, l'anglais.
+  [/fue(?!l|r([^\p{L}]|$))/iu, 'es'],
   [/oet/iu, 'nl'],
   [/för/iu, 'sv'],
   [/ał/iu, 'pl'],
-  [/wy/iu, 'pl'],
+  // Borne : le prefixe `wy-` et la finale `-wy` polonais. Au milieu d'un mot c'est
+  // l'anglais `lawyer`, et `wyd` est le `what you doing` du chat.
+  [/(^|[^\p{L}])wy(?!d([^\p{L}]|$))|wy([^\p{L}]|$)/iu, 'pl'],
   // TROISIEME RECOLTE, la paire finno-estonienne interrogee directement.
   //   tää  fi=21, aucune autre. C'est la terminaison verbale `-tää`, `tietää`,
   //        `ymmärtää`, `näyttää` : de la morphologie, pas un mot.
@@ -551,8 +618,10 @@ const LETTRES_EXCLUSIVES: ReadonlyArray<readonly [RegExp, string]> = [
   // huit bancs. Les lignes catalanes qui le portent sont deja prises par le
   // point volat ou par la porte `é`. Un marqueur propre sur une langue faible
   // n'est pas automatiquement un marqueur utile.
-  [/wir/iu, 'de'],
-  [/gov/iu, 'sl'],
+  // Bornes a gauche et resserrees apres coup : l'anglais ecrit `wire`, `wiring`,
+  // `swirl`, et `gov`, `government`. Le slovene ecrit `govor-` dans tout le verbe.
+  [/(^|[^\p{L}])wir(?!e|ing)/iu, 'de'],
+  [/govor/iu, 'sl'],
   // CINQUIEME RECOLTE, et c'est la paire scandinave interrogee directement, ce
   // qui n'avait jamais ete fait : `porte-candidats.mjs da+no`. Le diagnostic
   // disait que 70 lignes danoises avaient la porte OUVERTE sans mot pour
@@ -583,7 +652,9 @@ const LETTRES_EXCLUSIVES: ReadonlyArray<readonly [RegExp, string]> = [
   //   niy  tl=14, aucune autre. `niya`, `kaniya`, `niyang`. La table avait deja
   //        `niya` en MOT ; non bornee la sequence voit aussi les formes flechies.
   [/agy/iu, 'hu'],
-  [/niy/iu, 'tl'],
+  // pas devant -or : le present turc tape sans i sans point (`kullaniyorsun`).
+  // pas devant -e : `niye`, pourquoi en turc, et le bengali romanise (`niye`, `niyen`).
+  [/niy(?!or|e)/iu, 'tl'],
   // LES MOTS OUTILS EXCLUSIFS, et c'est une passe que personne n'avait faite.
   //
   // Le lexique `SHORT_WORD_LANG` est un vocabulaire de CHAT et il est borne a
@@ -607,7 +678,11 @@ const LETTRES_EXCLUSIVES: ReadonlyArray<readonly [RegExp, string]> = [
   // table doit maigrir" : elle valait zero sur trois corpus et une ligne sur le
   // quatrieme. Elle vaut zero partout maintenant. Cinquieme fois qu'un ajout
   // tue une entree ailleurs dans le fichier.
-  [/(^|[^\p{L}])(ik|hij|mijn|het|een|heb|zijn)([^\p{L}]|$)/iu, 'nl'],
+  // `ik` seul n'y est plus : c'est le `I know` du chat anglais (`ik bro`,
+  // `ik that was insane`). Il revient suivi d'un verbe a la premiere personne,
+  // ce que l'anglais n'ecrit jamais apres lui.
+  [/(^|[^\p{L}])(hij|mijn|het|een|heb|zijn)([^\p{L}]|$)/iu, 'nl'],
+  [/(^|[^\p{L}])ik[^\p{L}]+(ben|heb|weet|denk|ga|wil|kan|moet|vind|snap|zie|hoop|zou|kom|wist)([^\p{L}]|$)/iu, 'nl'],
   [/(^|[^\p{L}])(ist|zu|habe|mir|und)([^\p{L}]|$)/iu, 'de'],
   // `hon` a ete retire de cette liste par l'audit de collisions de clavier.
   // Il vaut 3 lignes suedoises sur du texte normal et coute DEUX erreurs sur du
@@ -624,7 +699,9 @@ const LETTRES_EXCLUSIVES: ReadonlyArray<readonly [RegExp, string]> = [
   //   ist de  rejoint par deux lignes slovaques : -4 lignes contre 1 erreur.
   //           Garde, et c'est le plus discutable des quatre.
   [/(^|[^\p{L}])(jag|att|ett|och)([^\p{L}]|$)/iu, 'sv'],
-  [/(^|[^\p{L}])(est|pour|ici|nous|cette|une|deux)([^\p{L}]|$)/iu, 'fr'],
+  [/(^|[^\p{L}])(est|ici|nous|cette|une|deux)([^\p{L}]|$)/iu, 'fr'],
+  // `pour` sauf devant ce que le verbe anglais prend (`pour one out`, `pour it`).
+  [/(^|[^\p{L}])pour(?![^\p{L}]+(one|it|some|out|the|my|your|them)([^\p{L}]|$))([^\p{L}]|$)/iu, 'fr'],
   // DEUXIEME LOT DE MOTS OUTILS, quarante-huit candidats cribles d'un coup et
   // tous EXCLUSIFS avec zero ligne melangee. Dix sont refuses au critere (a) :
   //   dat hat bin till  de l'anglais courant, `dat boi`, `a hat`, `a bin`.
@@ -665,7 +742,8 @@ const LETTRES_EXCLUSIVES: ReadonlyArray<readonly [RegExp, string]> = [
   [/(^|[^\p{L}])(sunt|fost|foarte|poate|pentru)([^\p{L}]|$)/iu, 'ro'],
   [/(^|[^\p{L}])(seda|siin|keegi|mida)([^\p{L}]|$)/iu, 'et'],
   [/(^|[^\p{L}])(yra|jis)([^\p{L}]|$)/iu, 'lt'],
-  [/(^|[^\p{L}])(nang|ito|wala|alam|kung)([^\p{L}]|$)/iu, 'tl'],
+  // `kung` sauf dans `kung fu` et `kung pao`.
+  [/(^|[^\p{L}])(nang|ito|wala|alam|kung(?![^\p{L}]+(fu|pao)([^\p{L}]|$))|lahat)([^\p{L}]|$)/iu, 'tl'],
   // TROISIEME LOT, et il PROMEUT des mots qui ne servaient que derriere une
   // porte. `sono` est dans le jeu italien et `lahko zelo zakaj nekaj ampak`
   // dans le jeu slovene, donc ils ne se declenchaient que si une lettre
@@ -750,9 +828,14 @@ const LETTRES_EXCLUSIVES: ReadonlyArray<readonly [RegExp, string]> = [
   // DEUX et rien ailleurs. **Resserrer plutot que supprimer**, quand la
   // collision vient de la forme courte et que la longue est sans ambiguite.
   [/(inho|inha|eiro|eira|dade)([^\p{L}]|$)/iu, 'pt'],
-  [/(iamo|simo|glio|tto|nno)([^\p{L}]|$)/iu, 'it'],
-  [/(knya|nmu|anku)([^\p{L}]|$)/iu, 'id'],
-  [/ným([^\p{L}]|$)/iu, 'sk'],
+  // `ssimo` et non `simo` : le superlatif italien double le s, bellissimo,
+  // prossimo, massimo. Le s simple prenait l'espagnol tape sans accent,
+  // buenisimo, et l'envoyait au moteur avec sl=it.
+  // pas `hitto`, le juron finnois du chat.
+  // ni `ghetto` ni le mot `ditto`, de l'anglais.
+  [/(iamo|ssimo|glio|(?<!hi|ghe|(?:^|[^\p{L}])di)tto|nno)([^\p{L}]|$)/iu, 'it'],
+  // `-knya -nmu -anku` sont sortis : le malais les ecrit aussi (`baiknya`, `kawanku`).
+  // `-ným` aussi : l'instrumental tcheque (`s krásným`, `s jiným`).
   // LA SEULE ENTREE DU FICHIER QUI AIT JAMAIS RAPPORTE NEGATIF QUELQUE PART.
   // L'ablation l'avait trouvee sans pouvoir la nommer : +8 lignes sur Tatoeba,
   // +1 sur le corpus de reglage, et **-1 sur le corpus AVEUGLE**.
@@ -772,12 +855,15 @@ const LETTRES_EXCLUSIVES: ReadonlyArray<readonly [RegExp, string]> = [
   // celui qui gagne. Supprimer `aat` tout court avait ete mesure aussi et
   // coutait deux lignes Tatoeba pour le meme gain : RESSERRER PLUTOT QUE
   // SUPPRIMER, quand la collision vient de la forme la plus courte.
-  [/(tste|[^s]aat|aal)([^\p{L}]|$)/iu, 'nl'],
+  // Pas sur une ligne a ii, que le neerlandais n'ecrit pas et le finnois partout :
+  // `kiitti kun streamaat` sortait nl par `-aat`.
+  [/^(?!.*ii).*(tste|[^s]aat|aal)([^\p{L}]|$)/iu, 'nl'],
   [/lich([^\p{L}]|$)/iu, 'de'],
   [/lige([^\p{L}]|$)/iu, 'da'],
   [/ait([^\p{L}]|$)/iu, 'fr'],
   [/(eix|itat)([^\p{L}]|$)/iu, 'ca'],
-  [/(nje|nja|čno|vno)([^\p{L}]|$)/iu, 'sl'],
+  // pas `ninja`.
+  [/(nje|(?<!ni)nja|čno|vno)([^\p{L}]|$)/iu, 'sl'],
   // `iya` a ete retire de cette liste : le turc ecrit `tatlıya`, et le i sans
   // point depouille donne `tatliya`, qui se termine par `iya`. Retirer `iya`
   // coute ZERO ligne sur les neuf bancs et retire une erreur. Gratuit.
@@ -823,7 +909,8 @@ const LETTRES_EXCLUSIVES: ReadonlyArray<readonly [RegExp, string]> = [
   // lui seul que le vietnamien produit.
   [/(ould|not|ity|\p{L}day)([^\p{L}]|$)/iu, 'en'],
   [/(eht|ufen)([^\p{L}]|$)/iu, 'de'],
-  [/(nys|uest)([^\p{L}]|$)/iu, 'ca'],
+  // `aquest` et non `-uest` : l'anglais ecrit `quest`, `guest`, `request`.
+  [/(nys|aquest)([^\p{L}]|$)/iu, 'ca'],
   // LE CATALAN EN PLEIN AIR, et le diagnostic qui a dit ou chercher.
   //
   // `porte-partagee-diagnostic.mjs` pose aux portes partagees la question que
@@ -877,7 +964,8 @@ const LETTRES_EXCLUSIVES: ReadonlyArray<readonly [RegExp, string]> = [
   //   aqui  c'est `aquí` sans son accent.  hi    c'est le bonjour anglais.
   //   bila  c'est `quand` en malais.       encore  l'anglais l'ecrit aussi.
   //   nå    le danois l ecrit.
-  [/(^|[^\p{L}])(che|tutti|mia)([^\p{L}]|$)/iu, 'it'],
+  // pas `mia` : l'espagnol tape `madre mia` sans accent.
+  [/(^|[^\p{L}])(che|tutti)([^\p{L}]|$)/iu, 'it'],
   // Les verbes irreguliers italiens a diphtongue, `vuoi`, `puoi`, `vuole`, et
   // l'interrogatif `chi`. La diphtongue `uo` elle-meme est impossible en plein
   // air, l'espagnol ecrit `cuota`, le portugais `quota`, le finnois `vuosi`,
@@ -886,9 +974,15 @@ const LETTRES_EXCLUSIVES: ReadonlyArray<readonly [RegExp, string]> = [
   // `lei` est dehors bien qu'il mesure exclusif : le norvegien ecrit `lei av`,
   // et le corpus ne le contient pas.
   [/(^|[^\p{L}])(chi|vuoi|puoi|vuole)([^\p{L}]|$)/iu, 'it'],
-  [/(^|[^\p{L}])(iz|ima)([^\p{L}]|$)/iu, 'sl'],
+  // pas `iz` : le russe en lettres latines l'ecrit (`ya iz Kazani`).
+  [/(^|[^\p{L}])(ima)([^\p{L}]|$)/iu, 'sl'],
   [/(^|[^\p{L}])(tengo|tiempo|mismo)([^\p{L}]|$)/iu, 'es'],
-  [/(^|[^\p{L}])(ele|ela)([^\p{L}]|$)/iu, 'pt'],
+  // L'espagnol rioplatense, que le chat de Kick ecrit beaucoup, ecrit aussi `che`
+  // (`che boludo`) : ses mots a lui votent espagnol et la ligne se tait au lieu de
+  // partir en italien. Retirer `che` aurait coute l'italien entier.
+  [/(^|[^\p{L}])(boludo|boluda|pibe|piba|chabón|chabon|laburo)([^\p{L}]|$)/iu, 'es'],
+  // pas `ele` : c'est le `elles` roumain, deja refuse plus haut pour cette raison.
+  [/(^|[^\p{L}])(ela)([^\p{L}]|$)/iu, 'pt'],
   [/(^|[^\p{L}])joue([^\p{L}]|$)/iu, 'fr'],
   // LA PAIRE MALAIS-INDONESIEN EN PLEIN AIR, et c'est la meme promotion que le
   // catalan, appliquee a la langue la plus basse du tableau.
@@ -931,7 +1025,8 @@ const LETTRES_EXCLUSIVES: ReadonlyArray<readonly [RegExp, string]> = [
   // `ste`, `dnes`, `tam` et `tu` sont dehors : le slovene ecrit le premier, le
   // tcheque les trois autres. `kde` et `pri` aussi, le tcheque et le slovene les
   // ecrivent, et seul le corpus les rendait propres.
-  [/(^|[^\p{L}])(sme|môj|zajtra|vonku|práve|správne)([^\p{L}]|$)/iu, 'sk'],
+  // pas `sme` : le slovene l'ecrit (`ne sme`, "il ne doit pas").
+  [/(^|[^\p{L}])(môj|zajtra|vonku|práve|správne)([^\p{L}]|$)/iu, 'sk'],
   // Trois langues de plus, meme crible, memes mots outils : `kui` "quand",
   // `selle` "de ceci" et `mulle` "a moi" pour l estonien ; `tavo` "ton",
   // `reikia` "il faut" et `patinka` "plait" pour le lituanien ; `iyon`, `mong`
@@ -940,7 +1035,8 @@ const LETTRES_EXCLUSIVES: ReadonlyArray<readonly [RegExp, string]> = [
   // DEHORS : `oma` est estonien ET finnois, `dito` est un doigt en italien,
   // `hindi` est le tagalog pour "non" et le nom dune langue partout ailleurs,
   // `mo` et `pa` sont trop courts pour appartenir a qui que ce soit.
-  [/(^|[^\p{L}])(kui|selle|mulle)([^\p{L}]|$)/iu, 'et'],
+  // pas `mulle` : le finnois parle l'ecrit (`anna mulle`).
+  [/(^|[^\p{L}])(kui|selle)([^\p{L}]|$)/iu, 'et'],
   [/(^|[^\p{L}])(tavo|reikia|patinka)([^\p{L}]|$)/iu, 'lt'],
   [/(^|[^\p{L}])(iyon|mong|maraming)([^\p{L}]|$)/iu, 'tl'],
   // Quatre langues de plus. `nem` et `egy` sortent du jeu de porte hongrois, ou
@@ -950,10 +1046,14 @@ const LETTRES_EXCLUSIVES: ReadonlyArray<readonly [RegExp, string]> = [
   //
   // DEHORS : `volt` est un volt partout, `imam` est un imam, `bi` et `ez` sont
   // trop courts, `bila` est le malais pour "quand".
-  [/(^|[^\p{L}])(nem|egy|mindent)([^\p{L}]|$)/iu, 'hu'],
+  // `nem` est sorti, comme la liste plus haut le demandait deja : c'est du
+  // portugais courant, et `nem fodendo` partait avec sl=hu.
+  [/(^|[^\p{L}])(egy|mindent)([^\p{L}]|$)/iu, 'hu'],
   [/(^|[^\p{L}])(vsi|dober|svojo|kdor)([^\p{L}]|$)/iu, 'sl'],
-  [/(^|[^\p{L}])(tady|velmi|líbí)([^\p{L}]|$)/iu, 'cs'],
-  [/(^|[^\p{L}])(taas|sinne)([^\p{L}]|$)/iu, 'fi'],
+  // pas `velmi` : le slovaque `veľmi` sans son caron. pas `taas` : l'estonien
+  // l'ecrit aussi, la liste du lexique le disait deja.
+  [/(^|[^\p{L}])(tady|líbí)([^\p{L}]|$)/iu, 'cs'],
+  [/(^|[^\p{L}])(sinne)([^\p{L}]|$)/iu, 'fi'],
   // LES SIX DERNIERES LANGUES QUE LE CRIBLE EN PLEIN AIR N AVAIT PAS VUES, et
   // ce sont les plus hautes du tableau, ce qui explique pourquoi elles etaient
   // passees apres : on cherche d'abord la ou il manque le plus.
@@ -970,7 +1070,9 @@ const LETTRES_EXCLUSIVES: ReadonlyArray<readonly [RegExp, string]> = [
   // exactement ce que le chemin sur ne doit pas faire.
   [/(^|[^\p{L}])(nicht|auf|auch|jetzt|nach|wann)([^\p{L}]|$)/iu, 'de'],
   [/(^|[^\p{L}])(jest|jestem|tego)([^\p{L}]|$)/iu, 'pl'],
-  [/(^|[^\p{L}])(dat|aan|heeft|weer)([^\p{L}]|$)/iu, 'nl'],
+  // `dat` pas apres un auxiliaire roumain : `a dat`, `ai dat`, `au dat`, le participe de donner.
+  // Retire tout court il ajoutait des fausses sur le chemin brut et coutait du neerlandais.
+  [/(^|[^\p{L}])((?<!(?:^|[^\p{L}])(?:a|ai|au|am|or|ati|ați)[^\p{L}]+)dat|aan|heeft|weer)([^\p{L}]|$)/iu, 'nl'],
   [/(^|[^\p{L}])(acest|vrei)([^\p{L}]|$)/iu, 'ro'],
   [/(^|[^\p{L}])kadar([^\p{L}]|$)/iu, 'tr'],
   // Quatrieme groupe, et la difference avec le troisieme est la SOURCE : ces
@@ -1201,7 +1303,8 @@ const MOTS_SUEDOIS = /(^|[^\p{L}])(jag|och|inte|är|från)([^\p{L}]|$)/iu;
 // cinq mesurent zero du cote danois. Le relancer apres un corpus neuf, pas
 // avant.
 const MOTS_DANO_NORVEGIENS =
-  /(^|[^\p{L}])(jeg|ikke|til|vil|hun|bare|selv|mange|hvem)([^\p{L}]|$)/iu;
+  // pas `bare` : c'est un mot anglais (`bare minimum like always` sortait no).
+  /(^|[^\p{L}])(jeg|ikke|til|vil|hun|selv|mange|hvem)([^\p{L}]|$)/iu;
 
 /** Le tri interieur, appele une fois le suedois ecarte d'une facon ou d'une autre. */
 function norvegienOuDanois(text: string): string | undefined {
@@ -1239,7 +1342,9 @@ function danoisOuNorvegien(text: string): string | undefined {
     if (dn && !sv) return norvegienOuDanois(text);
     return undefined;
   }
-  if (dn && !sv) return norvegienOuDanois(text);
+  // Sans lettre scandinave, les sequences du tri sont aussi de l'anglais (`like`,
+  // `winner`, `their`) : une ligne qui porte un mot que seul l'anglais ecrit se tait.
+  if (dn && !sv && !porteUnMotAnglais(text)) return norvegienOuDanois(text);
   return undefined;
 }
 
@@ -1331,7 +1436,7 @@ function danoisOuNorvegien(text: string): string | undefined {
 const JEUX_DE_PORTE: Readonly<Record<string, RegExp>> = {
   fi: /(^|[^\p{L}])(että|mutta|niin|kun|myös|vain|hän|ole|olen|täällä|tänään|mikä|mitä|kaikki|miksi|hänen|meitä|tämän|koskaan)([^\p{L}]|$)/iu,
   sv: /(^|[^\p{L}])(och|inte|är|jag|att|det|som|för|har|med|den|till|hur|här|hon|vill)([^\p{L}]|$)/iu,
-  et: /(^|[^\p{L}])(see|ta|ma|kas|aga|siis|väga|miks|midagi|praegu|kõik|ära|välja)([^\p{L}]|$)/iu,
+  et: /(^|[^\p{L}])(see|ta|ma|kas|aga|siis|väga|midagi|praegu|kõik|ära|välja)([^\p{L}]|$)/iu,
   de: /(^|[^\p{L}])(der|die|das|ich|ist|und|mit|für|ein|eine|sich|nur|aber|noch|wieder)([^\p{L}]|$)/iu,
   cs: /(^|[^\p{L}])(jsem|jsou|není|ještě|vždycky|proč|byl|jako|dobře)([^\p{L}]|$)/iu,
   sk: /(^|[^\p{L}])(som|sú|veľmi|ešte|prečo|vždy|bol|ako|dobre|čo|niečo|chcem)([^\p{L}]|$)/iu,
@@ -1342,7 +1447,7 @@ const JEUX_DE_PORTE: Readonly<Record<string, RegExp>> = {
   pl: /(^|[^\p{L}])(się|nasz|bardzo|jeszcze|wszystko|dlaczego|który)([^\p{L}]|$)/iu,
   vi: /(^|[^\p{L}])(với|của|một|không|được|rồi|quá|này|tôi)([^\p{L}]|$)/iu,
   es: /(^|[^\p{L}])(pero|muy|con|los|las|una|esto|esa|siempre|qué|yo|ese|ayer)([^\p{L}]|$)/iu,
-  pt: /(^|[^\p{L}])(uma|não|você|muito|isso|essa|também|tudo|só|foi|ainda|esse|um)([^\p{L}]|$)/iu,
+  pt: /(^|[^\p{L}])(uma|não|você|muito|isso|essa|também|tudo|só|foi|ainda|esse|um|pfv)([^\p{L}]|$)/iu,
   ca: /(^|[^\p{L}])(això|què|també|més|són|una|és|sóc|després|ací)([^\p{L}]|$)/iu,
   fr: /(^|[^\p{L}])(est|avec|pour|dans|tout|comme|très|sont|fait|ça|été|étais|fois|mois)([^\p{L}]|$)/iu,
   tr: /(^|[^\p{L}])(bir|için|değil|çok|var|bu|şey|daha)([^\p{L}]|$)/iu,
@@ -1463,6 +1568,9 @@ const PORTES_PARTAGEES: ReadonlyArray<readonly [RegExp, readonly string[]]> = [
 ];
 
 function porteQuelleLangue(text: string): string | undefined {
+  // Une lettre accentuee dans une ligne anglaise est un nom propre, `pokémon`,
+  // `mbappé`, et le jeu ouvert lisait alors `most` hongrois.
+  if (porteUnMotAnglais(text)) return undefined;
   for (const [porte, langues] of PORTES_PARTAGEES) {
     if (!porte.test(text)) continue;
     const vus = langues.filter((l) => JEUX_DE_PORTE[l]!.test(text));
@@ -1676,8 +1784,10 @@ const MOTS_INDONESIENS =
 // separent dans le registre familier, que Tatoeba ne contient pas, et les deux
 // corpus de paire le montrent en passant de 48 a 65 % pendant que la matrice ne
 // bouge pas.
+// Pas `dah` : l'indonesien familier l'ecrit aussi (`udah`, `dah`).
 const MOTS_MALAIS =
-  /(^|[^\p{L}])(kerana|sahaja|cuba|esok|bilik|mahu|jom|tengok|macam|betul|sikit|jugak|memang|nak|tiada|teruk|nampak|berlaku|dah|tak|weh|lelaki)([^\p{L}]|$)/iu;
+  // pas `betul` ni `memang` : l'indonesien les ecrit tous les jours.
+  /(^|[^\p{L}])(kerana|sahaja|cuba|esok|bilik|mahu|jom|tengok|macam|sikit|jugak|nak|tiada|teruk|nampak|berlaku|tak|weh|lelaki)([^\p{L}]|$)/iu;
 
 function malaisOuIndonesien(text: string): string | undefined {
   if (!MOTS_MALAIS_INDONESIENS.test(text)) return undefined;
@@ -1700,7 +1810,21 @@ function malaisOuIndonesien(text: string): string | undefined {
  * devenue muette alors que les deux disaient italien. Le test du banc latin sur
  * `sta giocando malissimo` l'a attrape.
  */
-function detectByExclusiveLetter(text: string): string | undefined {
+/**
+ * Ce que la table ne doit pas lire, retire avant de la consulter.
+ *
+ * L'etirement d'abord : `heyyy` et `okayyy` portaient le `yy` finnois, et un
+ * `yy` de trois lettres ou plus n'est jamais finnois, c'est un cri. Ramener la
+ * serie a une lettre garde le `yy` du finnois ecrit, qui n'en a jamais trois.
+ * Puis trois mots de chat anglais qui tombaient sur une terminaison : `wait` et
+ * `bait` sur le `-ait` francais, `lich` (World of Warcraft) sur le `-lich`
+ * allemand, qui n'existe jamais seul. Et `fight`, `night`, `goodnight`, que tout
+ * le chat emprunte et que le `-ght` anglais lisait anglais (`daj, pokazi boss fight`).
+ */
+const ANGLAIS_DE_CHAT = /(^|[^\p{L}])(wait|bait|lich|fight|night|goodnight)(?=[^\p{L}]|$)/giu;
+
+function detectByExclusiveLetter(raw: string): string | undefined {
+  const text = raw.replace(/(\p{L})\1{2,}/gu, '$1').replace(ANGLAIS_DE_CHAT, '$1 ');
   let vote: string | undefined;
   for (const [lettres, lang] of LETTRES_EXCLUSIVES) {
     if (!lettres.test(text)) continue;
@@ -1837,7 +1961,8 @@ const LETTRES_JAWI = /[ڠڤڬڽݢۏ]/u;
  */
 const MOTS_JAWI = /(^|[^\p{L}])(ساي|تيدق|كامو)([^\p{L}]|$)/u;
 
-const MOTS_PERSANS = /(^|[^\p{L}])(است|را|از|او|بود|هر)([^\p{L}]|$)/u;
+// pas `او` : c'est aussi le `ou` arabe ecrit sans hamza.
+const MOTS_PERSANS = /(^|[^\p{L}])(است|را|از|بود|هر)([^\p{L}]|$)/u;
 
 /**
  * L'ARABE DOIT SE NOMMER LUI AUSSI, et c'est ce qui manquait ici.
@@ -1929,7 +2054,9 @@ function arabeDeChat(text: string): boolean {
 
 function arabeOuPersan(text: string): string | undefined {
   if (LETTRES_OURDOUES.test(text)) return undefined;
-  if (LETTRES_JAWI.test(text)) return 'ms';
+  // Le Golfe et le Maghreb ecrivent leur v avec `ڤ` (`ڤيديو حلو`) : un mot arabe
+  // de la ligne l'emporte sur la lettre jawi.
+  if (LETTRES_JAWI.test(text) && !MOTS_ARABES.test(text) && !MOTS_ARABES_CHAT.test(text)) return 'ms';
   if (MOTS_JAWI.test(text)) return 'ms';
   if (LETTRES_PERSANES.test(text)) return 'fa';
   if (MOTS_PERSANS.test(text)) return 'fa';
@@ -2000,13 +2127,19 @@ const LETTRES_UKRAINIENNES = /[іїєґ]/iu;
 // DEHORS : `треба`, qui est du serbe, et `добре` que le bulgare ecrit aussi,
 // deux lignes bulgares contre une ukrainienne, ce qui est le mauvais sens.
 // `знаю` est russe autant qu'ukrainien.
-const MOTS_UKRAINIENS = /(^|[^\p{L}])(це|дуже|щоб)([^\p{L}]|$)/iu;
+// ця, цей, знову, зараз : sans lettre propre, ni russes (эта, этот, снова, сейчас)
+// ni bulgares (тази, този, пак, сега), коли (когда, кога). `ця мапа проклята` sortait bg.
+const MOTS_UKRAINIENS = /(^|[^\p{L}])(це|дуже|щоб|ця|цей|знову|зараз|коли)([^\p{L}]|$)/iu;
 const LETTRES_RUSSES = /[ыэё]/iu;
 const ER_BULGARE = /ъ/iu;
 /** L'article defini suffixe, que ni le russe ni l'ukrainien n'ont. */
 const ARTICLE_BULGARE = /(ът|ата|ята)([^\p{L}]|$)/iu;
 /** L'infinitif russe. Le bulgare n'en a pas, celui de l'ukrainien est -ти. */
-const INFINITIF_RUSSE = /ть([^\p{L}]|$)/iu;
+// Pas -ють, qu'aucun infinitif russe ne porte, ni -плять : c'est le pluriel
+// ukrainien (`знають`, `сплять`, `будуть`). -ить et -ять restent, bien que la
+// troisieme personne ukrainienne les ecrive (`мама робить`) : les exclure rendait
+// 9 lignes russes muettes et 5 fausses sur le chemin brut, ou franc les reprend.
+const INFINITIF_RUSSE = /(?<!ю|пля|буду)ть([^\p{L}]|$)/iu;
 
 /**
  * Les mots russes, symetriques de MOTS_BULGARES, et choisis par CONTRASTE.
@@ -2043,8 +2176,9 @@ const INFINITIF_RUSSE = /ть([^\p{L}]|$)/iu;
  * ecran de ce genre doit imprimer la source de son regex et echouer si elle ne
  * contient pas ce qu'elle doit contenir.
  */
+// Pas `давай` : l'ukrainien l'ecrit lettre pour lettre (`давай давай` sortait ru).
 const MOTS_RUSSES =
-  /(^|[^\p{L}])(кто|нет|они|его|он|она|вчера|можно|это|очень|сейчас|только|когда|хорошо|меня|тебя|ничего|нужно|давай|сколько|пока|больше|спасибо|привет|тоже|где|почему|здесь|сегодня|какой|вообще|лучше|понятно|молодец|смотрю|смотреть|происходит|отлично|отличная|вы|мы|всё|себя)([^\p{L}]|$)/iu;
+  /(^|[^\p{L}])(кто|нет|они|его|он|она|вчера|можно|это|очень|сейчас|только|когда|хорошо|меня|тебя|ничего|нужно|сколько|пока|больше|спасибо|привет|тоже|где|почему|здесь|сегодня|какой|вообще|лучше|понятно|молодец|смотрю|смотреть|происходит|отлично|отличная|вы|мы|всё|себя)([^\p{L}]|$)/iu;
 
 /**
  * La terminaison d'adjectif masculin russe. L'ukrainien ecrit -ий et le bulgare
@@ -2052,8 +2186,14 @@ const MOTS_RUSSES =
  * autres. Son jumeau -ий est DEHORS, il prend vingt lignes ukrainiennes.
  */
 const ADJECTIF_RUSSE = /ый([^\p{L}]|$)/iu;
+// `ще` et `го` sont sortis de la liste. `ще` est aussi ukrainien, ou il est
+// partout (давай ще одну), et `го` est le go du chat russe (го катку) bien
+// avant d'etre le pronom bulgare. Seuls, ils nommaient bg sur ces deux lignes.
+// Une ligne bulgare qui les porte porte presque toujours un autre marqueur.
+const UKRAINIEN_OU_BULGARE = /(^|[^\p{L}])ще([^\p{L}]|$)/iu;
 const MOTS_BULGARES =
-  /(^|[^\p{L}])(съм|си|сме|сте|са|какво|кой|кога|къде|защо|много|добре|това|няма|ще|аз|мога|гледа|гледам|искам|този|започва|благодаря|страхотен|поздрави|дошли|се|го|има|нещо|тя|моля)([^\p{L}]|$)/iu;
+  // pas `много` : le russe l'ecrit pareil (`много денег`).
+  /(^|[^\p{L}])(съм|си|сме|сте|са|какво|кой|кога|къде|защо|добре|това|няма|аз|мога|гледа|гледам|искам|този|започва|благодаря|страхотен|поздрави|дошли|се|има|нещо|тя|моля)([^\p{L}]|$)/iu;
 
 /**
  * Le repli `ru` etait une DEVINETTE posee sur le chemin sans devinette.
@@ -2114,6 +2254,9 @@ function cyrilliqueQuelleLangue(text: string): string | undefined {
   ) {
     return 'bg';
   }
+  // Sans autre marqueur, `ще` laisse le choix entre ukrainien et bulgare, et le
+  // russe ne l'ecrit pas : pas de reponse plutot que `ru` par `давай`.
+  if (UKRAINIEN_OU_BULGARE.test(text)) return undefined;
   if (
     LETTRES_RUSSES.test(text) ||
     INFINITIF_RUSSE.test(text) ||
@@ -2291,7 +2434,7 @@ function cantonaisOuChinois(text: string): string | undefined {
 /** Unicode script → language mapping. More reliable than franc on short texts. */
 // A name or a link says nothing about the language of the sentence around it: a Chinese
 // line that addresses a viewer whose name is in kana was read as Japanese.
-const MENTION_OR_URL = /[@\uff20][^\s,.!?\uff0c\u3002\uff01\uff1f]{1,40}|https?:\/\/\S+/g;
+const MENTION_OR_URL = /[@＠][^\s,.!?，。！？]{1,40}|https?:\/\/\S+/g;
 
 /** Kana LETTERS. The middle dot, the long-vowel mark and the combining marks are not letters of Japanese alone. */
 function isKanaLetter(c: number): boolean {
@@ -2412,6 +2555,42 @@ function detectByScript(input: string): string | undefined {
  * the chat-word lexicon, and the Unicode script check. Everything here is a lookup,
  * so a hit is a fact about the text, not a probability.
  */
+/**
+ * Le hindi tape en lettres latines, que le chat indien ecrit couramment.
+ *
+ * Il ne nomme aucune langue ici, il en empeche une : `yaar`, `saal` et `baat`
+ * tombaient sur les terminaisons neerlandaises `-aar` et `-aal`, et quatre
+ * lignes de hinglish sur vingt-six partaient avec sl=nl. Deux mots distincts
+ * de la liste, jamais un seul, parce que `hai` est aussi italien et
+ * vietnamien. Les mots trop courts ou trop communs ailleurs sont dehors : se,
+ * ko, ka, ki, wo, ye, tha, bas, kar, raha.
+ */
+const MOTS_HINGLISH = new Set([
+  'yaar', 'yar', 'bhai', 'kya', 'kyu', 'kyun', 'nahi', 'nahin', 'hai', 'hain',
+  'kitne', 'kitna', 'baat', 'saal', 'kamaal', 'kamal', 'accha', 'acha', 'achha',
+  'bahut', 'bohot', 'matlab', 'mujhe', 'tujhe', 'abhi', 'arre', 'arey', 'haan',
+  'dekho', 'chalo', 'bhi', 'toh', 'kuch', 'kaise', 'kaisa', 'sahi', 'bilkul',
+  'mera', 'meri', 'tera', 'teri',
+  // Verbes et mots de tous les jours : `sab kuch haar gaya` n'avait que kuch et
+  // sortait nl par `-aar`. Seuls ils ne decident rien, il en faut deux.
+  'gaya', 'gayi', 'raha', 'rahi', 'dekh', 'baar', 'phir', 'maza', 'haar', 'pehli',
+  'sab', 'ko', 'fir', 'kal', 'aana', 'sabko', 'bhaiya', 'wala', 'wali',
+  'karne', 'karna', 'baad',
+]);
+
+// Trois mots qu'aucune langue latine du produit n'ecrit, assez forts seuls :
+// `yaar` au milieu d'une phrase anglaise sortait encore `nl`.
+const MOTS_HINGLISH_FORTS = new Set(['yaar', 'bhai', 'kya']);
+
+function estHinglish(text: string): boolean {
+  const vus = new Set<string>();
+  for (const jeton of text.toLowerCase().split(/[^\p{L}]+/u)) {
+    if (MOTS_HINGLISH_FORTS.has(jeton)) return true;
+    if (MOTS_HINGLISH.has(jeton)) vus.add(jeton);
+  }
+  return vus.size >= 2;
+}
+
 function detectByLookup(trimmed: string): string | undefined {
   // ASCII short message: probably English chat-speak
   const lower = trimmed.toLowerCase();
@@ -2421,6 +2600,12 @@ function detectByLookup(trimmed: string): string | undefined {
       return 'en';
     }
   }
+
+  // Une langue qui n'est pas latine, tapee en lettres latines : aucune table
+  // latine ci-dessous n'a le droit d'y repondre. Sinon `arigatou` sortait `pt`
+  // par `-tou` et `zashto` `sl`. Le veto ne nomme rien : la ligne part sans
+  // langue source, et `detectLanguage` donne toujours la sienne aux filtres.
+  if (romanisedLanguage(trimmed) || estHinglish(trimmed)) return detectByScript(sansRire(trimmed));
 
   // Une lettre propre a une seule langue, a toute longueur, et AVANT le lexique.
   //
@@ -2461,7 +2646,13 @@ function detectByLookup(trimmed: string): string | undefined {
 
   // Unicode script pre-check: more reliable than franc on short texts.
   // CJK, Arabic, Cyrillic etc. are unambiguous from their script alone.
-  return detectByScript(trimmed);
+  return detectByScript(sansRire(trimmed));
+}
+
+/** Le rire d'une autre ecriture ne nomme pas la langue des mots qu'il suit :
+ * `que golazo ㅋㅋㅋ` sortait ko. Seul, il garde son ecriture. */
+function sansRire(text: string): string {
+  return text.split(/\s+/).filter((t) => !isLaughter(t)).join(' ') || text;
 }
 
 /**
@@ -2496,6 +2687,7 @@ export function confidentLanguage(text: string): string | undefined {
 const MEMO_MAX = 512;
 const LOOKUP_MEMO = new Map<string, string | undefined>();
 const DETECT_MEMO = new Map<string, string | undefined>();
+const BROWSER_MEMO = new Map<string, string | undefined>();
 
 function memo(
   table: Map<string, string | undefined>,
@@ -2509,9 +2701,61 @@ function memo(
   return value;
 }
 
+/**
+ * Des formes que deux langues voisines ecrivent, sorties du chemin sur par la
+ * revue linguiste (2026-11-04) et rendues au seul chemin brut, comme le rire :
+ * la plus frequente des deux y devine mieux que franc. Sans elles, les lignes
+ * devenues muettes retombaient sur franc et le brut prenait 19 fausses Tatoeba.
+ */
+const PENCHANTS: ReadonlyArray<readonly [RegExp, string]> = [
+  [/(^|[^\p{L}])taas([^\p{L}]|$)/iu, 'fi'],
+  [/(^|[^\p{L}])ele([^\p{L}]|$)/iu, 'pt'],
+  [/(knya|nmu|anku)([^\p{L}]|$)/iu, 'id'],
+  [/ným([^\p{L}]|$)/iu, 'sk'],
+];
+
+function detectByPenchant(text: string): string | undefined {
+  const langues = new Set(PENCHANTS.filter(([forme]) => forme.test(text)).map(([, l]) => l));
+  return langues.size === 1 ? [...langues][0] : undefined;
+}
+
 export function detectLanguage(text: string): string | undefined {
   const trimmed = text.trim();
   return trimmed.length === 0 ? undefined : memo(DETECT_MEMO, trimmed, detectUncached);
+}
+
+/**
+ * The raw answer, checked against the browser's own detector (`i18n.detectLanguage`,
+ * built into Chrome and Firefox, no bytes to ship). What it reliably names wins; a
+ * guess of ours stands only if its first choice agrees; otherwise no answer. A
+ * table answer is never second-guessed, and without the API nothing changes.
+ *
+ * Rule fixed on the real bench's dev half, then read on heldout (700 lines,
+ * right / silent / wrong): today 428 / 156 / 116, Chrome 409 / 276 / 15, Firefox
+ * 506 / 168 / 26. Tatoeba (5040): 4135 / 397 / 508, 4084 / 886 / 70, 4563 / 318 / 159.
+ * The price is on Chrome: more silence, so a reader with a source allowlist loses
+ * the lines it no longer names. Measured on dev, English lines named English go
+ * from 41 of 91 to 34 on Chrome and 49 on Firefox; foreign lines the English skip
+ * would take go from 6 of 620 to 1 and to 11.
+ */
+export async function detectLanguageWithBrowser(text: string): Promise<string | undefined> {
+  const guess = detectLanguage(text);
+  if (confidentLanguage(text) || !globalThis.chrome?.i18n?.detectLanguage) return guess;
+  // The same line comes round again (copypasta), and each ask is a trip to the
+  // browser process that also delays the line's paint by a task.
+  if (BROWSER_MEMO.has(text)) return BROWSER_MEMO.get(text);
+  let answer: chrome.i18n.LanguageDetectionResult;
+  try {
+    answer = await chrome.i18n.detectLanguage(text);
+  } catch {
+    return guess;
+  }
+  const first = answer.languages[0]?.language;
+  const browser = first ? normalizeLang(first) : undefined;
+  const verdict = answer.isReliable && browser && isSupportedLang(browser) ? browser : guess === browser ? guess : undefined;
+  if (BROWSER_MEMO.size >= MEMO_MAX) BROWSER_MEMO.delete(BROWSER_MEMO.keys().next().value!);
+  BROWSER_MEMO.set(text, verdict);
+  return verdict;
 }
 
 function detectUncached(trimmed: string): string | undefined {
@@ -2537,6 +2781,17 @@ function detectUncached(trimmed: string): string | undefined {
 
   if (isArabizi(trimmed)) return 'ar';
   if (arabeDeChat(trimmed)) return 'ar';
+
+  // Le rire qui ne nomme plus la source sure nourrit encore le drapeau et les
+  // filtres : dans un vrai chat `kkkk mano` est bresilien bien plus souvent que
+  // `kkkk was zum` n'est allemand, et franc devine moins bien que lui.
+  if (trimmed.length <= SHORT_TEXT_MAX) {
+    const rire = detectByShortWords(trimmed, true);
+    if (rire) return rire;
+  }
+
+  const penche = detectByPenchant(trimmed);
+  if (penche) return penche;
 
   const francCode = franc(trimmed, { minLength: 3 });
   if (francCode === 'und') {

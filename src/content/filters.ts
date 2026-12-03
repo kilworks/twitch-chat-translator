@@ -1,6 +1,10 @@
+import { COMMAND } from './botCommand';
 import { COMMON_BOTS } from '~/shared/bots';
+import { isSupportedLang } from '~/shared/languages';
 import { foldCase } from '~/shared/normalize';
+import { NON_LATIN_TARGETS } from '~/shared/transliterationGuard';
 import type { Settings } from '~/shared/settings';
+import { familyOf, type Family } from './streamPrior';
 
 export interface MessageMeta {
   username: string;
@@ -106,7 +110,7 @@ export function hasNonEnglishLetter(text: string): boolean {
 
 /**
  * Same language as the target? Compares base languages so regional variants count
- * as a match (pt ≡ pt-BR, zh ≡ zh-TW), no point translating a message that's
+ * as a match (pt ≡ pt-BR, zh ≡ zh-TW): no point translating a message that's
  * already in the reader's language.
  */
 export function isSameLanguageAsTarget(detected: string | undefined, target: string): boolean {
@@ -123,6 +127,30 @@ export function isSameLanguageAsTarget(detected: string | undefined, target: str
 export function trustedVerdict(verdict: string | undefined, text: string): string | undefined {
   if (verdict && baseLang(verdict) === 'en' && hasNonEnglishLetter(text)) return undefined;
   return verdict;
+}
+
+/**
+ * A few words in the channel's own alphabet that no detector names, and the engine picks a third
+ * language: nearly always chat of the channel misread ("ja" on a German channel as Estonian,
+ * "banida" on a Brazilian one as Hausa) and translated into something nobody wrote. Of 129 such
+ * lines on French, Spanish, German and Portuguese channels, 8 were really foreign. English
+ * channels hold every language: there, only a language outside our list is doubted.
+ */
+export function isDoubtfulVerdict(verdict: string, text: string, channelLang: string): boolean {
+  const said = baseLang(verdict);
+  const home = baseLang(channelLang);
+  if (said === 'auto' || said === 'en' || said === home || text.trim().split(/\s+/).length > 3) return false;
+  if (home === 'en' && isSupportedLang(verdict)) return false;
+  if (CYRILLIC.has(home)) return /^(\P{L}|\p{Script=Cyrillic})+$/u.test(text);
+  return !NON_LATIN_TARGETS.has(home) && /^(\P{L}|\p{Script=Latin})+$/u.test(text);
+}
+const CYRILLIC = new Set(['ru', 'uk', 'bg']);
+
+/** Case, accents, spacing and stretched letters aside, the reader would read the same line twice. */
+export function readsTheSame(translated: string, original: string): boolean {
+  const bare = (s: string) =>
+    s.normalize('NFD').toLowerCase().replace(/[\u0300-\u036f]|[^\p{L}\p{M}\p{N}]/gu, '').replace(/(\p{L})\1{2,}/gu, '$1');
+  return /^[\s.…]*$/u.test(translated) || translated.trim() === original.trim() || (bare(translated) !== '' && bare(translated) === bare(original));
 }
 
 /** Gate 1: a confident local answer naming the reader's language ends the line before any request. */
@@ -143,7 +171,6 @@ const EMOJI_OR_SYMBOL = /[\p{Emoji_Presentation}\p{Extended_Pictographic}\p{P}\p
  * Cheap to skip and avoids garbage translations like "WWWW" -> "wwww".
  */
 import { isLaughter } from '~/shared/laughter';
-import { familyOf, type Family } from './streamPrior';
 
 /**
  * Une promenade sur une rangee du clavier, pas un mot.
@@ -198,25 +225,77 @@ export function isKeyboardSmash(text: string): boolean {
   if (distinctes < 6 && !groupeRepete) return false;
 
   let memeRangee = 0;
+  let voisines = 0;
   for (let i = 0; i < lettres.length - 1; i++) {
     const a = RANGEES_CLAVIER.findIndex((r) => r.includes(lettres[i]!));
     const b = RANGEES_CLAVIER.findIndex((r) => r.includes(lettres[i + 1]!));
-    if (a >= 0 && a === b) memeRangee++;
+    if (a >= 0 && a === b) {
+      memeRangee++;
+      const r = RANGEES_CLAVIER[a]!;
+      if (Math.abs(r.indexOf(lettres[i]!) - r.indexOf(lettres[i + 1]!)) === 1) voisines++;
+    }
   }
-  return memeRangee / (lettres.length - 1) >= MARTELEMENT_PROPORTION;
+  if (memeRangee / (lettres.length - 1) < MARTELEMENT_PROPORTION) return false;
+
+  // La rangee seule ne suffit pas : celle du haut porte e, u, i, o, y, assez
+  // pour ecrire des mots. Mesure le 2026-10-17 sur les 27 297 mots Tatoeba du
+  // banc (langCorpus.ts) : 62 vrais mots passaient pour du martelement, dont
+  // `quiero`, `porque`, `primeiro`, `europa`, `airport`, et sur le vrai chat
+  // `portugal`, `inshallah`, `DENTROOOOO`. Un message fait de ce seul mot etait
+  // jete comme du bruit.
+  //
+  // Ce qui les separe, mesure contre 17 martelements attestes et ces 68 mots :
+  // un martelement a peu de voyelles (moins d'un quart, allongements aplatis
+  // pour que `predictionnnnn` ne soit pas dilue), ou bien en a un peu plus mais
+  // repete un groupe de trois lettres (`dksaj...dksaj`), ou bien suit les touches
+  // voisines (`qwertyuiop`). 17 sur 17 gardes, 0 mot sur 68 avale. Les mots
+  // nordiques a 25 pour cent de voyelles (`skjorter`, `triskart`) ne repetent
+  // aucun groupe, c'est ce qui les sauve. Seuils regles sur ces jeux memes :
+  // un nouveau faux positif se corrige en l'ajoutant aux temoins du test.
+  if (groupeRepete || voisines / (lettres.length - 1) >= 0.8) return true;
+  const plat = lettres.replace(/(.)\1+/g, '$1');
+  const voyelles = (plat.match(/[aeiou]/g) ?? []).length / plat.length;
+  return voyelles < 0.25 || (voyelles < 0.3 && /(...).*\1/.test(lettres));
+}
+
+/**
+ * A Han character or a Hangul syllable is a word, and a one-word answer is the
+ * commonest reply in East Asian chat: 好, 对, 是, 네, 헐, and doubled, 对对对, 好好,
+ * 네네, 嗯嗯. The repeated-character rule below took every one of them as noise.
+ * Hangul jamo (ㅋ ㅎ ㅠ ㅜ ㅇ) are letters, not syllables, so they stay noise, and so
+ * do the few syllables that are laughter on their own.
+ */
+const SYLLABE_QUI_EST_UN_MOT = /^[\p{Script=Han}가-힣]$/u;
+// Laughter and crying written with one syllable: 呜呜呜 slipped through the first
+// version of the exemption on a fresh set and is why the crying marks are here.
+const SYLLABES_DE_RIRE = new Set(['草', '哈', '呵', '笑', '艹', '呜', '嗚', '嘻', '嘿']);
+
+/**
+ * Length as the minimum-length setting means it: a Han, kana or Hangul
+ * character counts as two, the width convention for those scripts, so 好
+ * passes the default of 2 and a reader who set 5 still skips 你好.
+ * shortcut: a width rule, not a measured one; revisit with a real capture.
+ */
+export function chatLength(text: string): number {
+  // UTF-16 length as before, so an emoji still counts two and is skipped as noise
+  // rather than as too short; one more for each Han, kana or Hangul character.
+  return text.length + (text.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}가-힣]/gu)?.length ?? 0);
 }
 
 export function isNoise(text: string): boolean {
   const t = text.trim();
   if (!t) return true;
 
-  // strip emoji/symbols/punct/space, if nothing meaningful remains, it's noise
+  // strip emoji/symbols/punct/space: if nothing meaningful remains, it's noise
   const stripped = [...t].filter((ch) => !EMOJI_OR_SYMBOL.test(ch)).join('');
   if (stripped.length === 0) return true;
 
   const lower = stripped.toLowerCase();
-  // single character repeated (wwww, ーーー, 草草草, !!!)
-  if (/^(.)\1*$/u.test(lower)) return true;
+  // single character repeated (wwww, ーーー, 草草草, !!!), unless that character
+  // is a word on its own
+  const first = [...lower][0] ?? '';
+  const isWord = SYLLABE_QUI_EST_UN_MOT.test(first) && !SYLLABES_DE_RIRE.has(first);
+  if (/^(.)\1*$/u.test(lower) && !isWord) return true;
   // Le rire vit dans `~/shared/laughter`, une table par langue avec ses
   // sources, plutot qu'une alternation grossie a la main ici. Elle sert deux
   // fois : reconnaitre un message qui n'est que du rire, et dire de quelle
@@ -227,11 +306,16 @@ export function isNoise(text: string): boolean {
   // la version sans espaces, "hahaha ha que risa" devient un mot de quinze
   // lettres majoritairement sur la rangee du milieu, donc du martelement.
   if (isKeyboardSmash(t)) return true;
-  // digits / punctuation only
-  if (/^[\d\s.,!?'"()-]+$/u.test(t)) return true;
+  // digits / punctuation only, scores and ratings included (3:1, 8/10)
+  if (/^[\d\s.,:/!?'"()-]+$/u.test(t)) return true;
+  // the o7 salute and match formats (1v5, 2v2), alone or repeated
+  if (/^(?:o7|\d+v\d+)(?:\s+(?:o7|\d+v\d+))*$/iu.test(t)) return true;
 
   return false;
 }
+
+/** A link a chatter typed, with or without a scheme: never a word to flatten. */
+const LIEN = /^(?:https?:\/\/|www\.)|\.[a-z]{2,}(?:\/|$)/i;
 
 /**
  * Flatten stretched characters, for a second attempt at a line the engine refused.
@@ -250,15 +334,144 @@ export function isNoise(text: string): boolean {
  * carries meaning, and stripping it turns コーヒー into コヒ, ラーメン into ラメン and
  * スーパー into スパ. Elongation of the おーわーりー kind is therefore not handled,
  * because no rule tested here separates it from a real word without a dictionary.
+ *
+ * Laughter and links are left whole. Flattened, `kkkkk mano` became `k mano`,
+ * `ㅋㅋㅋ 진짜` became `ㅋ 진짜` and `www.youtube.com` became `w.youtube.com`: the
+ * retry asked the engine about text nobody typed.
  */
 export function normalizeElongation(text: string): string {
   return text
-    // Three or more of the same letter is not a word in any language we target.
-    .replace(/(\p{L})\1{2,}/gu, '$1')
-    // Repeated prolongation marks; a single one is left in place.
-    .replace(/ー{2,}/gu, 'ー')
-    .replace(/([!?！？])\1{2,}/gu, '$1$1')
+    .split(/(\s+)/)
+    .map((tok) =>
+      isLaughter(tok.replace(/^\p{P}+|\p{P}+$/gu, '')) || LIEN.test(tok)
+        ? tok
+        : tok
+            // Three or more of the same letter is not a word in any language we target.
+            .replace(/(\p{L})\1{2,}/gu, '$1')
+            // Repeated prolongation marks; a single one is left in place.
+            .replace(/ー{2,}/gu, 'ー')
+            .replace(/([!?！？])\1{2,}/gu, '$1$1'),
+    )
+    .join('')
     .trim();
+}
+
+// ── What is worth paying to translate inside a line ─────────────────────────
+//
+// Measured on 15,155 live Kick lines in 31 languages (test/e2e/capture-chat.mjs),
+// after every filter above had run: a phrase pasted over and over in one message
+// was 4.3 percent of all the characters sent to the engine, laughter or emoji at
+// either end of a real sentence 1.7, bare bot commands 0.5, emoji runs 0.2. The
+// original line stays on screen untouched; only what goes to the engine shrinks.
+
+const EMO = String.raw`\p{Extended_Pictographic}(?:\p{Emoji_Modifier}|\uFE0F|\u200D\p{Extended_Pictographic})*`;
+const EMOJI_RUN = new RegExp(String.raw`(${EMO})(?:\s*${EMO})+`, 'gu');
+const EMOJI_ONLY = new RegExp(`^(?:${EMO})+$`, 'u');
+const EMOJI_EDGE = new RegExp(String.raw`^(?:${EMO}|\s)+|(?:${EMO}|\s)+$`, 'gu');
+
+/** "SEM TP SEM TP SEM TP SEM T" -> "SEM TP": three copies or more, a cut-off last one allowed. */
+function collapseRepeat(t: string): string {
+  // "FUGA FUGA FUGAAAAAA FUGAA FUGA": the stretched copies are not equal, so the
+  // pattern below misses them. Same word once flattened, three times or more.
+  const toks = t.split(/\s+/);
+  const flat = (w: string): string => w.toLowerCase().replace(/(\p{L})\1+/gu, '$1');
+  if (toks.length >= 3 && toks[0]!.length >= 3 && toks.every((w) => flat(w) === flat(toks[0]!))) return toks[0]!;
+  // The copy has to end on a word boundary, or "Oye hoye hoye hoye" repeats
+  // "oye h" and collapses to "Oye h". Scripts written without spaces have no
+  // such boundary, so there any character ends a copy.
+  const m = t.match(
+    /^(.{2,}?(?:(?<=\P{L})|(?=\P{L}|$)|(?<=[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}])))(?:\s*\1){2,}\s*(.*)$/isu,
+  );
+  // Three characters minimum: "jajaja" -> "ja" would turn laughter into the
+  // German for yes, and "lalala" -> "la" into an article.
+  if (!m || !/\p{L}/u.test(m[1]!) || m[1]!.trim().length < 3) return t;
+  return m[1]!.toLowerCase().startsWith(m[2]!.toLowerCase()) ? m[1]!.trim() : t;
+}
+
+/**
+ * Laughter, keyboard smash or emoji at either end of a line with real words in
+ * it. Punctuation stays (`????` and `))` carry meaning), so do digits (`10 ضغط`),
+ * and so does a line that is nothing but noise: isNoise owns that one.
+ */
+function trimEdgeNoise(t: string): string {
+  const toks = t.split(/\s+/);
+  const noise = (w: string): boolean => {
+    const core = w.replace(/^\p{P}+|\p{P}+$/gu, '');
+    // No isKeyboardSmash here: it calls "equipo" a smash (every letter on the
+    // top row), and at the edge of a sentence that deletes a real word.
+    return core.length >= 2 && (isLaughter(core.toLowerCase()) || EMOJI_ONLY.test(core));
+  };
+  let a = 0;
+  let b = toks.length - 1;
+  while (a <= b && noise(toks[a]!)) a++;
+  while (b >= a && noise(toks[b]!)) b--;
+  if (a > b) return t;
+  // Rejoined only when something was cut: a clean line keeps its own spaces,
+  // the French no-break space before "?" and the ideographic one included.
+  const words = a === 0 && b === toks.length - 1 ? t : toks.slice(a, b + 1).join(' ');
+  // Emoji glued to a word ("GATA ONLY🔥") is not a token of its own.
+  const kept = words.replace(EMOJI_EDGE, '');
+  return /\p{L}/u.test(kept) ? kept : words;
+}
+
+/**
+ * A long line that is mostly the same few words over again, copies that are
+ * not equal: "yo quiero remiix yo quiero yo quiero remiix...", "CON TOS
+ * VOY CONTOSVOY CON TOSVOY...". It goes out as its distinct words, in order.
+ *
+ * Only when two words in three or more are repeats, over eight words or more.
+ * Measured: at that floor the 8 lines touched in the 15,155-line capture are all
+ * spam (0.34 percent of the characters sent), and no Tatoeba sentence is. At
+ * half instead of a third it starts dropping the second "nie" of a Polish
+ * sentence, which turns its meaning around.
+ */
+function dedupeWords(t: string): string {
+  const toks = t.split(/\s+/).filter(Boolean);
+  if (toks.length < 8) return t;
+  const seen = new Set<string>();
+  const keep: string[] = [];
+  for (const w of toks) {
+    const k = w.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '').replace(/(.)\1+/gu, '$1');
+    if (!k || seen.has(k)) continue;
+    seen.add(k);
+    keep.push(w);
+  }
+  return keep.length / toks.length <= 0.35 ? keep.join(' ') : t;
+}
+
+const BYPASS_SUFFIX = new RegExp(String.raw`^(.*\p{L}.*?(?:${EMO}))\s+(\p{L}+)$`, 'u');
+const HAS_EMOJI = /\p{Extended_Pictographic}/u;
+
+/**
+ * "fala pro salve kosky krlh 👺 qqqq", then "👺 q", "👺 qaqa", "👺 aaaa": the
+ * same line resent with junk after an emoji to get past Kick's duplicate check.
+ * Every variant is a different text, so each one missed the cache and was paid
+ * for: 14 of 148 lines sent on a live Brazilian channel (2026-10-17).
+ *
+ * Only the last word after the last emoji, and only junk: at most two different
+ * letters, one letter or three and more. Two-letter words ("no", "si", "ok")
+ * and real words ("te amo ❤️ mucho") stay.
+ */
+function trimBypassSuffix(t: string): string {
+  // The pattern backtracks quadratically on a long line without an emoji, and
+  // needs one to match at all.
+  if (!HAS_EMOJI.test(t)) return t;
+  const m = t.match(BYPASS_SUFFIX);
+  if (!m) return t;
+  const junk = m[2]!;
+  const ok = new Set(junk.toLowerCase()).size <= 2 && (junk.length === 1 || junk.length >= 3);
+  return ok ? m[1]!.trim() : t;
+}
+
+/** The part of a chat line sent to the engine. Bare commands are the caller's to skip. */
+export function trimForEngine(text: string): string {
+  // A line that is all noise is isNoise's to skip whole; trimming it first could
+  // leave a fragment that no longer looks like noise.
+  if (isNoise(text)) return text.trim();
+  let t = text.trim().replace(COMMAND, '').trim();
+  t = t.replace(EMOJI_RUN, '$1');
+  t = dedupeWords(collapseRepeat(trimBypassSuffix(t)));
+  return trimEdgeNoise(t);
 }
 
 const HAN_ONLY = /^[\p{Script=Han}\s0-9\p{P}]+$/u;

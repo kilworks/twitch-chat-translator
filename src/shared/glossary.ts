@@ -25,11 +25,22 @@ function tokenize(text: string): string[] {
     .filter(Boolean);
 }
 
+/**
+ * A slang token as chat stretches it: `poggg`, `sheeeesh`, `kekwww`. Folded for
+ * this membership test only; the text sent to the engine is never changed,
+ * because flattening before translation was measured to make lines worse.
+ */
+function isSlangToken(t: string): boolean {
+  return (
+    SLANG.has(t) || SLANG.has(t.replace(/(\p{L})\1{2,}/gu, '$1$1')) || SLANG.has(t.replace(/(\p{L})\1{2,}/gu, '$1'))
+  );
+}
+
 /** True when every token is streaming slang → no point translating. */
 export function isSlangOnly(text: string): boolean {
   const tokens = tokenize(text);
   if (tokens.length === 0) return false;
-  return tokens.every((t) => SLANG.has(t));
+  return tokens.every(isSlangToken);
 }
 
 // U+2192 is not on most keyboards, so the typed arrows count too. A lone `=`
@@ -75,4 +86,46 @@ export function applyUserGlossary(text: string, entries: string[]): string {
     }
   }
   return out;
+}
+
+/**
+ * Names the engines translate when they should not, each entered on a measured
+ * miss: on the real bench (2026-11-04) Google gave the match platform `faceit`
+ * as Portuguese "encarar". Written as it is shown back.
+ *
+ * The engine gets a placeholder in its place. `⟦n⟧` kept its place in 98 of 100
+ * bench lines through Google, one line short of the best form (`[n]`, 99), and a
+ * chat never types it, where a literal `[1]` would be taken for a placeholder.
+ * Through MyMemory it does worse than `[n]`, 61 of 100 against 93: the name is then
+ * dropped, the bench's reason to keep measuring it.
+ */
+const KEEP_AS_IS = ['FACEIT'];
+const KEEP_RE = new RegExp(String.raw`(?<![\p{L}\p{N}])(${KEEP_AS_IS.join('|')})(?![\p{L}\p{N}])`, 'giu');
+
+const BRACKET = /[⟦⟧]/;
+const PLACEHOLDERS = /⟦\d+⟧/g;
+
+/** The text for the engine, each kept name swapped for its placeholder. */
+export function protectNames(text: string): string {
+  // A line with brackets of its own keeps its names as typed: restoreNames
+  // would take the reader's brackets for the engine's and remove them.
+  if (BRACKET.test(text)) return text;
+  return text.replace(KEEP_RE, (m) => `⟦${KEEP_AS_IS.findIndex((n) => n.toLowerCase() === m.toLowerCase()) + 1}⟧`);
+}
+
+/**
+ * The names back in place, in the translation of `sent` (what protectNames gave
+ * the engine). A placeholder the engine dropped stays dropped; one it mangled is
+ * removed, never shown. When no placeholder went out, any bracket is the reader's.
+ *
+ * shortcut: a line whose only brackets are typed as well-formed placeholders
+ * ("⟦1⟧") reads as protected; upgrade by passing protectNames' verdict along
+ * if anyone ever types that.
+ */
+export function restoreNames(translated: string, sent: string): string {
+  if (!sent.match(PLACEHOLDERS) || BRACKET.test(sent.replace(PLACEHOLDERS, ''))) return translated;
+  return translated
+    .replace(/⟦\s*(\d+)\s*⟧/g, (_, n: string) => KEEP_AS_IS[Number(n) - 1] ?? '')
+    // MyMemory pulls the two brackets apart around other words (34 of 100 bench lines), so the pair above misses them.
+    .replace(/⟦\s*\d*\s*|\s*⟧/g, '');
 }

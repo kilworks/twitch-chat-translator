@@ -12,10 +12,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The anonymous statistics no longer send the same day several times.** When a busy chat woke the background worker on a new day, every line in flight read the finished day from storage on its own and sent it: eight lines, eight copies of the same day. The day is now read once and sent once.
 - **The skipped-lines count no longer includes translated lines.** Every line about to be translated cleared the reason left on its row and was counted as skipped, and so was every line of a paused or hidden tab. Only a line left alone counts now.
 - **Commands for a chat bot are no longer translated.** `!lurk`, `!uptime` or `!gamble all` went to the translation service and came back as noise. A command carrying a sentence (`!tts` and three words or more) is still translated, as in Kick Chat Translator.
+- **"100" and "1000" no longer share a translation.** Numbers were shortened like stretched letters when a translation was looked up, so one could be shown for the other.
+- **A few words in the channel's language are no longer translated as if they were another one.** Google took "ja" on a German channel for Estonian, "banida" on a Brazilian one for Hausa, and translated accordingly. Such a line is now asked again in the channel's language, or left alone when that is the language you read. On 2,900 real lines the detector could not name, from channels in the reader's own language, 598 used to get a translation and 310 do now.
+- **A translation that says the same thing is not shown.** "mérité" under "merité", "DOPA-DOWN" under "DOPA DOWN", a stretched word with one letter more, or an empty answer.
+- **One refused line no longer costs the others.** When Google left a line of a group blank and then refused it alone, up to forty finished translations were thrown away and Google was put on hold. That line now goes to the next service by itself, and the chat stays with the service that was answering instead of following it there for a minute.
+- **The original text comes back when Twitch or 7TV redraws a line** and drops its translation. In the replace layout the line could stay empty.
+- **Twitch pages with no chat are left alone.** Home, browse and search no longer get the stylesheet or a search for the chat bar, and a hidden, paused tab stops reading the chat until you come back.
 
 ### Changed
 
 - **The statistics say why a line was skipped.** A second daily event carries five counts: already in your language, answered unchanged by the engine, filtered (duplicates, commands, length, emoji or slang), left out by your own rules, and no on-device model. `PRIVACY.md` lists them.
+- **Language detection and slang are now the same as in Kick Chat Translator.** On 46,935 labelled Twitch lines, confident wrong answers went from 375 to 313. Bare links, FACEIT placeholders and repeated phrases are taken out before a line is sent, and a line the on-device model hands back unchanged goes to the cloud.
 
 ## [1.2.0] - 2026-11-26
 

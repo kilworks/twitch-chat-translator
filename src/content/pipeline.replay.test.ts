@@ -1,0 +1,32 @@
+import { expect, it, vi } from 'vitest';
+
+const { sendMock } = vi.hoisted(() => ({ sendMock: vi.fn() }));
+vi.mock('~/shared/messages', () => ({ send: sendMock }));
+
+import { TranslationPipeline } from './pipeline';
+import { defaultSettings } from '~/shared/settings';
+
+// A clip loops and Twitch rebuilds its whole list each time (RECON: 0/20 markers kept), so
+// the same lines come back; skipping them as repeats left 42 of 45 clip lines untranslated
+// (e2e clip, 2026-10-23).
+it.each([
+  ['vod-message', true],
+  ['chat-line__message', false],
+])('a line repeated by its author in a %s row is asked again: %s', async (className, again) => {
+  sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: false, error: { code: 'x', message: 'x' } } });
+  const pipeline = new TranslationPipeline({ ...defaultSettings(), enabled: true, targetLang: 'fr', pauseWhenHidden: false });
+  const line = async (id: string) => {
+    const rowElement = document.createElement('div');
+    rowElement.className = className;
+    const injectionTarget = rowElement.appendChild(document.createElement('div'));
+    const words = injectionTarget.appendChild(document.createElement('span'));
+    words.setAttribute('data-a-target', 'chat-message-text');
+    words.textContent = 'これはテストメッセージです';
+    document.body.append(rowElement);
+    await pipeline.onDomMessage({ rowElement, injectionTarget, id, text: 'これはテストメッセージです', channel: 'chan', username: 'ana', isBot: false });
+  };
+  await line('a');
+  sendMock.mockClear();
+  await line('b');
+  expect(sendMock.mock.calls.some((c) => c[0]?.type === 'translate')).toBe(again);
+});

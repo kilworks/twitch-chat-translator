@@ -109,7 +109,9 @@ describe('le chinois passe par franc, pas par la table', () => {
 
   // Le prix du renvoi a franc : sous trois caracteres han, plus personne ne
   // repond. Deux caracteres est une phrase entiere en chinois.
-  it('et se tait sous trois caracteres', () => {
-    expect(detectLanguage('稳了')).toBe('zh'); // 稳 is Simplified only, so two characters name the script
+  it('et se tait sous trois caracteres sans caractere propre a une ecriture', () => {
+    expect(detectLanguage('好的')).toBeUndefined();
+    // 稳 is Simplified only, so two characters are enough to name the script
+    expect(detectLanguage('稳了')).toBe('zh');
   });
 });
