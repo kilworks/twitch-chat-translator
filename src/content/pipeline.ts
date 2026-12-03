@@ -1,6 +1,7 @@
 import type { Settings } from '~/shared/settings';
 import type { Decision } from '~/shared/messages';
 import type { ProviderId, TranslationOutcome, TranslationResult } from '~/shared/types';
+import type { SkipCounter } from '~/shared/usage';
 import { CLOUD_ANSWER_DEADLINE_MS, MAX_TEXT_LENGTH } from '~/shared/constants';
 import { rootLogger } from '~/shared/logger';
 import { send } from '~/shared/messages';
@@ -56,6 +57,13 @@ interface Prepared {
   /** `confidentLanguage` of the line as written, for the engine's `sl`. */
   hint: string | undefined;
 }
+
+/** A line left alone: the reason it shows, and its statistics group (none for a paused or hidden tab). */
+interface Skip {
+  reason: string;
+  group?: SkipCounter;
+}
+const leave = (reason: string, group?: SkipCounter): Skip => ({ reason, group });
 
 interface RawResult {
   translatedText: string;
@@ -174,9 +182,14 @@ export class TranslationPipeline {
    * line, which every message about to be translated does, so a recycled row
    * never keeps the explanation of the message that used it before.
    */
-  private skip(msg: IncomingDomMessage, reason: string): void {
+  private skip(msg: IncomingDomMessage, reason: string, group?: SkipCounter): void {
     markSkipped(msg.injectionTarget, reason);
-    countUsage('skipped');
+    // Only a line left alone counts. The empty reason that clears a recycled row runs for every
+    // line about to be translated, and counting it made the report say 83 % of chat was skipped.
+    if (group) {
+      countUsage('skipped');
+      countUsage(group);
+    }
     if (reason) {
       this.note(msg.text, reason);
       // The Debug tab shows the last 50 one by one, which answers "why was THIS
@@ -247,17 +260,17 @@ export class TranslationPipeline {
     rawText: string,
     meta: { username: string; channel: string; isBot: boolean },
     opts: { dedup: boolean } = { dedup: true },
-  ): Prepared | string {
+  ): Prepared | Skip {
     // An empty reason means "skipped, but there is nothing worth telling this
     // line about": the two gates below are about the whole tab, not the message.
-    if (!this.settings.enabled) return '';
+    if (!this.settings.enabled) return leave('');
     // Live visibility gate, read document.hidden each message so a backgrounded
     // tab never translates (no quota burn), with no stuck-paused state.
     if (this.settings.pauseWhenHidden && typeof document !== 'undefined' && document.hidden) {
-      return '';
+      return leave('');
     }
     const dropped = shouldDropByUserOrChannel(meta, this.settings);
-    if (dropped) return dropReasons()[dropped] ?? dropped;
+    if (dropped) return leave(dropReasons()[dropped] ?? dropped, 'skip_rule');
 
     // Per-user dedup: if this user just sent the exact same message, skip it.
     // Common in chat spam, saves a provider call + avoids duplicate translations.
@@ -268,17 +281,17 @@ export class TranslationPipeline {
       const seen = `${(meta as { id?: string }).id ?? ''} ${rawText}`;
       const last = dedupKey ? this.userDedup.get(dedupKey) : undefined;
       if (last !== undefined && last !== seen && last.slice(last.indexOf(' ') + 1) === rawText)
-        return localised('skipDuplicate', 'the same user just sent this');
+        return leave(localised('skipDuplicate', 'the same user just sent this'), 'skip_filter');
       if (dedupKey) this.userDedup.set(dedupKey, seen);
     }
 
     const { realText } = parseChatContent(rawText);
     if (realText.length < this.settings.minTextLength) {
-      return `it is shorter than your ${this.settings.minTextLength} character minimum`;
+      return leave(`it is shorter than your ${this.settings.minTextLength} character minimum`, 'skip_filter');
     }
-    if (realText.length > MAX_TEXT_LENGTH) return localised('skipTooLong', 'it is longer than the size limit');
-    if (isNoise(realText)) return localised('skipNoise', 'it is only emoji, symbols or laughter'); // kkkk / rsrs / xd / digits
-    if (isSlangOnly(realText)) return localised('skipSlang', 'it is only chat slang'); // poggers / copium / kekw …
+    if (realText.length > MAX_TEXT_LENGTH) return leave(localised('skipTooLong', 'it is longer than the size limit'), 'skip_filter');
+    if (isNoise(realText)) return leave(localised('skipNoise', 'it is only emoji, symbols or laughter'), 'skip_filter'); // kkkk / rsrs / xd / digits
+    if (isSlangOnly(realText)) return leave(localised('skipSlang', 'it is only chat slang'), 'skip_filter'); // poggers / copium / kekw …
 
     const detected = detectLanguage(realText);
     // Three exits can end a line for "already readable", and they are not the
@@ -286,7 +299,7 @@ export class TranslationPipeline {
     // the service answering after the call was made. Each says which it is, or
     // the Debug tab shows two verdicts for what looks like one case.
     if (this.settings.ignoreEnglish && this.effTarget === 'en' && detected === 'en' && !hasNonEnglishLetter(realText)) {
-      return localised('skipEnglish', 'it looks like English and you asked to skip English');
+      return leave(localised('skipEnglish', 'it looks like English and you asked to skip English'), 'skip_lang');
     }
     // This one deletes the line. It gets the looked-up answer, never the guessed
     // one, and that is the whole difference between a message the reader skips
@@ -325,10 +338,10 @@ export class TranslationPipeline {
     const hint = confidentLanguage(realText);
     this.prior.observe(hint);
     if (skipOnHintForStream(hint, this.effTarget, realText, this.prior.family(), this.prior.cantonese())) {
-      return localised('skipSameLang', 'it is already in your language');
+      return leave(localised('skipSameLang', 'it is already in your language'), 'skip_lang');
     }
     const byLang = shouldDropBySourceLang(detected, this.settings);
-    if (byLang) return dropReasons()[byLang] ?? byLang;
+    if (byLang) return leave(dropReasons()[byLang] ?? byLang, 'skip_rule');
 
     // "ngl", "idc", "lmk" reach a reader in another language as they are, or as
     // something else. Spelled out, the engine translates what was said. Same
@@ -367,13 +380,13 @@ export class TranslationPipeline {
     const prepared = this.prepare(msg.text, msg, { dedup: !msg.rowElement.matches(REPLAY_ROW_SELECTOR) });
     // Both drops are the allowlist's doing: lang_unknown only fires when one is set.
     // Looked up only for a line that was dropped: a translated line, the common one, builds nothing.
-    const reasons = typeof prepared === 'string' ? dropReasons() : undefined;
-    const byLang = reasons !== undefined && (prepared === reasons.lang_not_allowed || prepared === reasons.lang_unknown);
-    if (byLang || (typeof prepared !== 'string' && this.settings.sourceLangAllowlist.length > 0)) {
+    const reasons = 'reason' in prepared ? dropReasons() : undefined;
+    const byLang = reasons !== undefined && 'reason' in prepared && (prepared.reason === reasons.lang_not_allowed || prepared.reason === reasons.lang_unknown);
+    if (byLang || (!('reason' in prepared) && this.settings.sourceLangAllowlist.length > 0)) {
       this.langMark(msg.channel, byLang);
     }
-    if (typeof prepared === 'string') {
-      this.skip(msg, prepared);
+    if ('reason' in prepared) {
+      this.skip(msg, prepared.reason, prepared.group);
       return;
     }
     // This line is going to be translated, so drop any reason left on it by the
@@ -432,14 +445,14 @@ export class TranslationPipeline {
           log.debug('local translate failed, falling back', err);
         }
       } else if (this.settings.engineMode === 'local-only') {
-        this.skip(msg, localised('skipNoModel', 'there is no on device model for its language yet'));
+        this.skip(msg, localised('skipNoModel', 'there is no on device model for its language yet'), 'skip_no_model');
         removeAllArtifacts(msg.injectionTarget);
         return;
       }
     }
 
     if (this.settings.engineMode === 'local-only') {
-      this.skip(msg, localised('skipNoModel', 'there is no on device model for its language yet'));
+      this.skip(msg, localised('skipNoModel', 'there is no on device model for its language yet'), 'skip_no_model');
       removeAllArtifacts(msg.injectionTarget);
       return;
     }
@@ -555,7 +568,7 @@ export class TranslationPipeline {
   private async retryNormalized(msg: IncomingDomMessage, flat: string): Promise<void> {
     const outcome = await this.requestCloud(flat, this.effTarget, msg.channel, '', true, confidentLanguage(flat));
     if (!outcome?.ok) {
-      this.skip(msg, localised('skipSame', 'the translation came back the same as the original'));
+      this.skip(msg, localised('skipSame', 'the translation came back the same as the original'), 'skip_engine_same');
       removeAllArtifacts(msg.injectionTarget);
       return;
     }
@@ -654,13 +667,13 @@ export class TranslationPipeline {
     result = { ...result, detectedLang: trustedVerdict(result.detectedLang, real) ?? 'auto' };
     const tt = applyUserGlossary(result.translatedText, this.settings.glossary);
     if (!tt) {
-      this.skip(msg, localised('skipGlossary', 'your glossary emptied the translation'));
+      this.skip(msg, localised('skipGlossary', 'your glossary emptied the translation'), 'skip_rule');
       removeAllArtifacts(msg.injectionTarget);
       return;
     }
     if (!opts.force) {
       if (skipOnVerdictForStream(result.detectedLang, this.effTarget, this.settings.ignoreEnglish, real, confidentLanguage(real), this.prior.family(), this.prior.cantonese())) {
-        this.skip(msg, localised('skipDetected', 'the translation service found it was already in your language'));
+        this.skip(msg, localised('skipDetected', 'the translation service found it was already in your language'), 'skip_engine_same');
         removeAllArtifacts(msg.injectionTarget);
         return;
       }
@@ -678,7 +691,7 @@ export class TranslationPipeline {
           void this.retryNormalized(msg, flat);
           return;
         }
-        this.skip(msg, localised('skipSame', 'the translation came back the same as the original'));
+        this.skip(msg, localised('skipSame', 'the translation came back the same as the original'), 'skip_engine_same');
         removeAllArtifacts(msg.injectionTarget);
         return;
       }
