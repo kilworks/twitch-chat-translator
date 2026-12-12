@@ -8,6 +8,7 @@ import type {
 import type { Settings } from './settings';
 import type { UpdateStatus } from './version';
 import type { UsageCounts, UsageEnv } from './usage';
+import type { LidPrediction } from './lid/model';
 
 /** One line the pipeline made up its mind about. Kept in memory only, never stored. */
 export interface Decision {
@@ -45,6 +46,8 @@ export type RuntimeMessage =
   | { type: 'lastlang.set'; slug: string; lang: string }
   | { type: 'hint.get' }
   | { type: 'hint.set'; value: number | boolean }
+  /** On-device language classification in the service worker (public/lid/st3all-lin.bin). */
+  | { type: 'lid.detect'; text: string }
   | { type: 'ping' };
 
 export type RuntimeResponse =
@@ -60,6 +63,7 @@ export type RuntimeResponse =
   | { type: 'i18n.chat'; payload?: Record<string, string> }
   | { type: 'lastlang'; lang?: string }
   | { type: 'hint'; value?: number | boolean }
+  | { type: 'lid.result'; payload?: LidPrediction }
   | { type: 'ack' }
   | { type: 'error'; payload: { message: string } };
 

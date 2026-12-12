@@ -17,6 +17,7 @@ import { emoteNamesFor, isRoomId } from './emotes';
 import { getHint, getLastLang, setHint, setLastLang } from './memo';
 import { CHAT_MESSAGES } from '~/content/i18n';
 import { addUsage, dropUsage, flushUsage, installUsage, recordProviderError, recordTranslation, syncUsageAlarm } from './usage';
+import { classifyLine } from './lid';
 import type { ProviderId, TranslationOutcome, TranslationRequest } from '~/shared/types';
 
 const log = rootLogger.child('sw');
@@ -269,6 +270,7 @@ const NEEDS_SETTINGS_ONLY = new Set<RuntimeMessage['type']>([
   'hint.get',
   'hint.set',
   'open.options',
+  'lid.detect',
   'ping',
 ]);
 watchSettings(applySettings);
@@ -296,6 +298,7 @@ const PAGE_MESSAGES = new Set<RuntimeMessage['type']>([
   'settings.set',
   'open.options',
   'compose.write',
+  'lid.detect',
   'ping',
 ]);
 const PAGE_SETTINGS = new Set<string>([
@@ -401,6 +404,7 @@ onMessage(async (msg, sender): Promise<RuntimeResponse | void> => {
     case 'update.status':
       return { type: 'update.info', payload: await getUpdateStatus(msg.force) };
     case 'compose.write': {
+      if (typeof msg.text !== 'string' || msg.text.length > MAX_TEXT_LENGTH) return NOT_ALLOWED;
       const tabId = sender.tab?.id;
       if (tabId === undefined) return { type: 'error', payload: { message: 'no tab' } };
       const [res] = await chrome.scripting.executeScript({
@@ -410,6 +414,10 @@ onMessage(async (msg, sender): Promise<RuntimeResponse | void> => {
         args: [msg.text],
       });
       return res?.result === true ? { type: 'ack' } : { type: 'error', payload: { message: 'no editor' } };
+    }
+    case 'lid.detect': {
+      if (typeof msg.text !== 'string' || msg.text.length > MAX_TEXT_LENGTH) return NOT_ALLOWED;
+      return { type: 'lid.result', payload: await classifyLine(msg.text) };
     }
     case 'ping':
       return { type: 'ack' };

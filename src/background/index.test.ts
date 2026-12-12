@@ -37,6 +37,9 @@ vi.mock('./updateChecker', () => ({
   installUpdateCheck: () => undefined,
   getUpdateStatus: async () => ({}),
 }));
+vi.mock('./lid', () => ({
+  classifyLine: async (text: string) => (text === 'bonjour le monde' ? { lang: 'fr', p: 0.99 } : undefined),
+}));
 vi.mock('./usage', () => ({
   installUsage: () => undefined,
   addUsage: async () => undefined,
@@ -348,6 +351,17 @@ describe('what a Twitch tab may ask the worker', () => {
     const res = await ask({ type: 'settings.get' }, OPTIONS_PAGE);
     expect((res as { payload: Settings }).payload.deeplApiKey).toBe('secret-key:fx');
     expect((await ask({ type: 'cache.clear' }, OPTIONS_PAGE)).type).toBe('ack');
+  });
+
+  it('answers lid.detect for valid strings and rejects oversized or non-string payloads', async () => {
+    const { ask } = await loadWorker(stored, key);
+    await settle();
+    expect(await ask({ type: 'lid.detect', text: 'bonjour le monde' }, TWITCH_TAB)).toEqual({
+      type: 'lid.result',
+      payload: { lang: 'fr', p: 0.99 },
+    });
+    expect((await ask({ type: 'lid.detect', text: 'x'.repeat(2001) }, TWITCH_TAB)).type).toBe('error');
+    expect((await ask({ type: 'lid.detect', text: 42 as unknown as string }, TWITCH_TAB)).type).toBe('error');
   });
 });
 
