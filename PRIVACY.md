@@ -32,7 +32,7 @@ If you accept, once a day the extension sends one request to Google Analytics
   short or too long, only emoji or slang), left out by your own rules (blocked
   users, bots or channels, language list, glossary), and no on-device model for
   the language;
-- how many compose previews were shown, inserted and dismissed;
+- how many compose sessions and previews were shown, inserted and dismissed;
 - the median and 95th percentile time a cloud translation took that day;
 - a random identifier generated on install, so a day is counted once per install.
 
@@ -55,9 +55,9 @@ your drafts go nowhere):
 | Provider | Endpoint | Sends |
 |---|---|---|
 | Google Translate | `translate.googleapis.com` | text only |
-| DeepL | `api-free.deepl.com` or `api.deepl.com` | text + the last few chat lines as context, each with its author's username + your DeepL API key |
-| MyMemory | `api.mymemory.translated.net` | text only |
-| Lingva (configurable) | `lingva.lunar.icu` (or your instance, https only) | text only |
+| DeepL | `api-free.deepl.com` or `api.deepl.com` | text + your DeepL API key |
+| MyMemory | `api.mymemory.translated.net` | text only (plus your optional contact email if you enter one) |
+| Lingva (optional, off by default) | your own `https://` instance | text only |
 
 With on-device translation, chat text goes to none of them. The default engine mode is cloud first: chat text goes to the first provider of your list, and on-device translation steps in only if the cloud fails. Choose "On-device only" in the options and chat text goes nowhere.
 
@@ -87,7 +87,7 @@ identifies you. Copies installed from a store skip it.
 
 ### Everything else
 
-Apart from the DeepL context, the optional statistics and the lookups above, we
+Apart from the optional statistics, the lookups above (and an optional MyMemory contact email if you enter one), we
 never send: usernames, badges, timestamps, your IP (beyond what the browser
 sends to any HTTP endpoint), or any other metadata.
 

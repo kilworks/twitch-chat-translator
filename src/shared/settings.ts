@@ -96,12 +96,9 @@ export const SettingsSchema = z.object({
   engineModeMoved: z.boolean().default(true),
   localEnabled: z.boolean().default(true),
 
-  providerOrder: ProviderOrderSchema.default(['google', 'mymemory', 'lingva']),
+  providerOrder: ProviderOrderSchema.default(['google', 'mymemory']),
   deeplApiKey: z.string().default(''),
   deeplPlan: z.enum(['free', 'pro']).default('free'),
-  // Stop using DeepL when monthly quota reaches this %, to spread it across the month.
-  // 0 = no limit (use until exhausted). Useful for Free-tier users (1M chars/month).
-  deeplBudgetPct: z.number().int().min(0).max(100).default(0),
   // Budget-aware routing: spend the limited DeepL quota only on the European pairs
   // where it measurably beats the free engines; for other targets (Asian/Indic/RTL,
   // where Google is as good) DeepL drops to a last resort. Stretches the Free tier.
@@ -220,6 +217,7 @@ export function withoutKey(s: Settings): Settings {
 }
 
 const ENGINE_MOVED_KEY = 'kt.engineMoved.v1';
+const LINGVA_CLEANED_KEY = 'kt.lingvaCleaned.v1';
 
 export async function loadSettings(): Promise<Settings> {
   const [synced, local] = await Promise.all([
@@ -241,8 +239,30 @@ export async function loadSettings(): Promise<Settings> {
   if (parsed?.success && (candidate as { engineModeMoved?: unknown }).engineModeMoved !== true) {
     const moved = (await chrome.storage.local.get(ENGINE_MOVED_KEY))[ENGINE_MOVED_KEY] === true;
     if (!moved && base.engineMode === 'local-first') base = { ...base, engineMode: 'cloud-first' };
-    await chrome.storage.sync.set({ [STORAGE_KEY_SETTINGS]: withoutKey(base) }).catch(() => undefined);
-    if (!moved) await chrome.storage.local.set({ [ENGINE_MOVED_KEY]: true }).catch(() => undefined);
+    const saved = await chrome.storage.sync
+      .set({ [STORAGE_KEY_SETTINGS]: withoutKey(base) })
+      .then(() => true, () => false);
+    if (saved && !moved) await chrome.storage.local.set({ [ENGINE_MOVED_KEY]: true }).catch(() => undefined);
+  }
+
+  // Drop the retired default Lingva entry once from installs still holding the old
+  // exact default chain without a custom Lingva server; anyone who adds Lingva back keeps it.
+  if (
+    parsed?.success &&
+    !base.lingvaInstance &&
+    base.providerOrder.length === 3 &&
+    base.providerOrder[0] === 'google' &&
+    base.providerOrder[1] === 'mymemory' &&
+    base.providerOrder[2] === 'lingva'
+  ) {
+    const cleaned = (await chrome.storage.local.get(LINGVA_CLEANED_KEY))[LINGVA_CLEANED_KEY] === true;
+    if (!cleaned) {
+      base = { ...base, providerOrder: ['google', 'mymemory'] };
+      const saved = await chrome.storage.sync
+        .set({ [STORAGE_KEY_SETTINGS]: withoutKey(base) })
+        .then(() => true, () => false);
+      if (saved) await chrome.storage.local.set({ [LINGVA_CLEANED_KEY]: true }).catch(() => undefined);
+    }
   }
 
   // "On-device only" with on-device switched off skipped every line. The mode is

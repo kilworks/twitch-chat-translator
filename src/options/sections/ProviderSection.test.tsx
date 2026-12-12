@@ -230,7 +230,7 @@ describe('one column for switches', () => {
 describe('the provider fields', () => {
   it('saves the Lingva address when the field is left, not while it is typed', () => {
     const patches: Partial<Settings>[] = [];
-    const el = mount({}, (p) => patches.push(p));
+    const el = mount({ providerOrder: ['google', 'mymemory', 'lingva'] }, (p) => patches.push(p));
     const input = el.querySelector<HTMLInputElement>('input[type="url"]')!;
     input.value = 'h';
     input.dispatchEvent(new Event('input', { bubbles: true }));
@@ -241,7 +241,7 @@ describe('the provider fields', () => {
   });
 
   it('ties each hint to its field and keeps the key out of password managers', () => {
-    const el = mount({ providerOrder: ['deepl', 'google'] });
+    const el = mount({ providerOrder: ['deepl', 'google', 'lingva'] });
     const key = el.querySelector<HTMLInputElement>('input[autocomplete="off"][type="password"]')!;
     const hint = key.getAttribute('aria-describedby')!;
     expect(el.querySelector(`[id="${hint}"]`)?.textContent).toContain(':fx');
@@ -251,11 +251,11 @@ describe('the provider fields', () => {
 
   // R-04b: committing the address with Enter re-created the field and focus fell to the page.
   it('keeps the field, and its focus, when the saved address changes under it', () => {
-    const el = mount({});
+    const el = mount({ providerOrder: ['google', 'mymemory', 'lingva'] });
     const input = el.querySelector<HTMLInputElement>('input[type="url"]')!;
     input.focus();
     input.value = 'https://lingva.example';
-    render(<ProviderSection settings={{ ...defaultSettings(), lingvaInstance: 'https://lingva.example' }} providers={[]} onPatch={() => {}} />, host!);
+    render(<ProviderSection settings={{ ...defaultSettings(), providerOrder: ['google', 'mymemory', 'lingva'], lingvaInstance: 'https://lingva.example' }} providers={[]} onPatch={() => {}} />, host!);
     expect(el.querySelector('input[type="url"]')).toBe(input);
     expect(document.activeElement).toBe(input);
   });

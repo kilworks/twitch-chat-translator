@@ -7,7 +7,7 @@ import { isSupportedLang, resolveTargetLang } from '~/shared/languages';
 import { TokenBucket } from './queue';
 import { StatsTracker } from './stats';
 import { TranslationCoalescer } from './coalescer';
-import { anyProviderReady, getProviderStatus, setDeeplUsagePct } from './translator';
+import { anyProviderReady, getProviderStatus } from './translator';
 import { armKeepalive, installKeepalive, listenKeepalive, onLastTabGone } from './keepalive';
 import { getUpdateStatus, installUpdateCheck } from './updateChecker';
 import { DEEPL_USAGE_FREE, DEEPL_USAGE_PRO, MAX_TEXT_LENGTH } from '~/shared/constants';
@@ -85,10 +85,10 @@ const wellFormed = (r: TranslationRequest | undefined): r is TranslationRequest 
   typeof r?.text === 'string' && r.text.length <= 2000 &&
   typeof r.targetLang === 'string' && r.targetLang.length <= 20 &&
   (r.channel === undefined || (typeof r.channel === 'string' && r.channel.length <= 80)) &&
-  (r.context === undefined || (typeof r.context === 'string' && r.context.length <= 4000)) &&
   typeof r.messageId === 'string' && r.messageId.length <= 80 &&
   (r.sourceLangHint === undefined || (typeof r.sourceLangHint === 'string' && r.sourceLangHint.length <= 20)) &&
   (r.noCache === undefined || typeof r.noCache === 'boolean') &&
+  (r.skipCacheWrite === undefined || typeof r.skipCacheWrite === 'boolean') &&
   (r.formal === undefined || typeof r.formal === 'boolean');
 
 async function handleTranslate(req: TranslationRequest): Promise<TranslationOutcome> {
@@ -206,21 +206,10 @@ async function fetchDeeplUsage(): Promise<DeeplUsage> {
       limit: j.character_limit ?? 0,
     };
     deeplUsageCache = { at: Date.now(), value };
-    // Feed the translator's budget pacing.
-    if (value.limit > 0) setDeeplUsagePct(Math.round((value.count / value.limit) * 100));
     return value;
   } catch {
     return { configured: true, count: 0, limit: 0 };
   }
-}
-
-// Auto-refresh DeepL usage every 5 min so budget pacing reacts in near-real-time.
-function scheduleDeeplUsageRefresh(): void {
-  setInterval(() => {
-    if (settings.deeplApiKey && settings.providerOrder.includes('deepl')) {
-      void fetchDeeplUsage();
-    }
-  }, 5 * 60_000);
 }
 
 const CACHE_PRUNE_ALARM = 'kt-cache-prune';
@@ -234,9 +223,6 @@ async function init(): Promise<void> {
   log.info('Service worker initialized');
   void installKeepalive();
   installUpdateCheck();
-  scheduleDeeplUsageRefresh();
-  // Seed the budget pacing on startup.
-  if (settings.deeplApiKey) void fetchDeeplUsage();
   // Daily, and never on this path: a large readwrite pass would hold up the first
   // cache reads after a start. Alarms do not survive an update, hence the check.
   if (!(await chrome.alarms.get(CACHE_PRUNE_ALARM).catch(() => undefined))) {
