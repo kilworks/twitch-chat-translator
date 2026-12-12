@@ -17,6 +17,13 @@ export const LASTLANG_MAX = 200;
 const SLUG = /^(videos\/)?[\w-]{1,40}$/;
 const LANG = /^[a-z]{2,3}(-[a-z0-9]{2,8})?$/i;
 
+/** Pairs, not an object: a login made of digits would be moved to the front by the engine. */
+type LastLangs = [slug: string, lang: string][];
+
+/** Earlier builds stored an object under the same key: still read. */
+const pairs = (raw: unknown): LastLangs =>
+  Array.isArray(raw) ? (raw as LastLangs) : Object.entries((raw ?? {}) as Record<string, string>);
+
 export async function getHint(): Promise<number | boolean | undefined> {
   const v = (await chrome.storage.local.get(HINT_KEY))[HINT_KEY] as unknown;
   return v === true || (typeof v === 'number' && Number.isInteger(v)) ? v : undefined;
@@ -33,8 +40,7 @@ export async function getLastLang(slug: unknown): Promise<string | undefined> {
   // The per-channel keys of earlier builds are read as a fallback, never written again.
   const legacy = `kt.lastlang.${slug}`;
   const got = await chrome.storage.local.get([LANGS_KEY, legacy]);
-  const map = got[LANGS_KEY] as Record<string, unknown> | undefined;
-  const v = Object.hasOwn(map ?? {}, slug) ? map?.[slug] : got[legacy];
+  const v: unknown = pairs(got[LANGS_KEY]).find((e) => e[0] === slug)?.[1] ?? got[legacy];
   return typeof v === 'string' && LANG.test(v) ? v : undefined;
 }
 
@@ -49,15 +55,11 @@ export function setLastLang(slug: unknown, lang: unknown): Promise<boolean> {
 
 async function writeLastLang(slug: unknown, lang: unknown): Promise<boolean> {
   if (typeof slug !== 'string' || !SLUG.test(slug) || typeof lang !== 'string' || !LANG.test(lang) || !isSupportedLang(lang)) return false;
-  const got = (await chrome.storage.local.get(LANGS_KEY))[LANGS_KEY] as Record<string, string> | undefined;
-  const entries = Object.entries(got ?? {});
+  const entries = pairs((await chrome.storage.local.get(LANGS_KEY))[LANGS_KEY]);
   // Sent on every channel load: the same answer as the newest one held needs no write.
   const last = entries.at(-1);
   if (last?.[0] === slug && last[1] === lang) return true;
-  const map = new Map(entries);
-  map.delete(slug);
-  map.set(slug, lang);
-  while (map.size > LASTLANG_MAX) map.delete(map.keys().next().value!);
-  await chrome.storage.local.set({ [LANGS_KEY]: Object.fromEntries(map) });
+  const list: LastLangs = [...entries.filter((e) => e[0] !== slug), [slug, lang]];
+  await chrome.storage.local.set({ [LANGS_KEY]: list.slice(-LASTLANG_MAX) });
   return true;
 }

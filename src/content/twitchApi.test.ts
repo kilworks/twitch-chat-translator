@@ -161,7 +161,7 @@ describe('channel metadata requests', () => {
     mockFetch(gqlUser('JA'));
     expect(await fetchChannelLangIso('kt-test-persist')).toBe('ja');
     await vi.waitFor(() => expect(stored['kt.lastlang.v2']).toBeDefined());
-    expect((stored['kt.lastlang.v2'] as Record<string, string>)['kt-test-persist']).toBe('ja');
+    expect(stored['kt.lastlang.v2']).toContainEqual(['kt-test-persist', 'ja']);
 
     mockFetch('', 500);
     expect(await fetchChannelLangIso('kt-test-persist-later')).toBeUndefined();
