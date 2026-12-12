@@ -371,12 +371,12 @@ onMessage(async (msg, sender): Promise<RuntimeResponse | void> => {
       if (msg.roomId !== undefined && !isRoomId(msg.roomId)) return NOT_ALLOWED;
       return { type: 'emotes', names: await emoteNamesFor(msg.roomId) };
     case 'settings.get':
-      return { type: 'settings', payload: fromPage ? withoutKey(settings) : settings };
+      return { type: 'settings', payload: fromPage ? { ...withoutKey(settings), myMemoryEmail: '' } : settings };
     case 'settings.set': {
       if (fromPage && !pageMayWrite(msg.payload)) return NOT_ALLOWED;
       const next = await saveSettings(msg.payload);
       applySettings(next);
-      return { type: 'settings', payload: fromPage ? withoutKey(next) : next };
+      return { type: 'settings', payload: fromPage ? { ...withoutKey(next), myMemoryEmail: '' } : next };
     }
     case 'settings.reset': {
       const fresh = await resetSettings();

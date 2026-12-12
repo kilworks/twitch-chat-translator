@@ -1,13 +1,7 @@
-Lines typed all in capitals are translated as sentences. Google reads capitals as titles and acronyms, so a shouted line came back garbled; judged blind on 170 real chat lines in six languages, the new way was better 104 times and worse 32.
+Language detection now runs on a small on-device classifier inside the extension's background worker, replacing the previous detector in the Twitch page. The page script is 40% smaller and detecting a line costs 43 to 58% less, measured on Brave, Chrome and Firefox. Nothing is sent anywhere for this step.
 
-Fast chats keep up. The per-channel budget was charged for every line although lines leave in groups, so a busy chat lost 173 of 818 lines to it. It now counts requests, as its label says.
+New in the Providers tab: an optional contact email for MyMemory, which raises its free limit from 5,000 to 50,000 words a day. It goes only to MyMemory, is never exported with your settings, and Twitch pages cannot read it.
 
-When Google is unavailable, the backup services no longer fill the chat with errors. MyMemory answered a line already in your language with a refusal that was read as a failure, which also paused MyMemory for the lines behind it: 137 of 399 lines of a French Twitch chat ended in an error. One line Google refuses no longer throws away the rest of its group either.
+The public Lingva server lingva.lunar.icu stopped answering and is removed, along with its permission. If you still had the old default order (Google, MyMemory, Lingva), it becomes Google then MyMemory; a Lingva server you entered yourself is kept.
 
-Better language detection, shared with Kick Chat Translator: on 46,935 labelled Twitch lines, confident wrong answers went from 375 to 313. A few words in the channel's own language are no longer translated as if they were another language, a translation that only repeats the original is hidden, and the "AU" badge is gone.
-
-Less noise: commands for a chat bot such as !lurk or !uptime are no longer translated, "100" and "1000" no longer share a translation, the original text comes back when Twitch or 7TV redraws a line, and Twitch pages without a chat are left alone.
-
-The anonymous statistics question now shows once under the chat bar after twenty translated lines on Chrome, Brave and Edge, with the same two answers. If you say yes, a second daily count says why lines were left untranslated; no message, name or channel is ever sent.
-
-Also in this version: arrow keys in the language grid follow the rows on screen, and the extension now needs Chrome 111 or later.
+Also in this version: fixes shared with Kick Chat Translator for the language menu of the floating bar, the translation cache and memory limits, and a page change during start-up.

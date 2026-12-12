@@ -288,15 +288,16 @@ describe('cache housekeeping', () => {
  * everything, clear the cache or point the chat at another server.
  */
 describe('what a Twitch tab may ask the worker', () => {
-  const stored = { [STORAGE_KEY_SETTINGS]: { providerOrder: ['deepl', 'google'] } };
+  const stored = { [STORAGE_KEY_SETTINGS]: { providerOrder: ['deepl', 'google'], myMemoryEmail: 'me@example.com' } };
   const key = { [STORAGE_KEY_DEEPL_KEY]: 'secret-key:fx' };
 
-  it('gets settings without the DeepL key', async () => {
+  it('gets settings without the DeepL key or the MyMemory email', async () => {
     const { ask } = await loadWorker(stored, key);
     await settle();
     const res = await ask({ type: 'settings.get' }, TWITCH_TAB);
     expect(res.type).toBe('settings');
     expect((res as { payload: Settings }).payload.deeplApiKey).toBe('');
+    expect((res as { payload: Settings }).payload.myMemoryEmail).toBe('');
   });
 
   it('takes the answer to the stats question once, then never again', async () => {
@@ -343,6 +344,7 @@ describe('what a Twitch tab may ask the worker', () => {
     const res = await ask({ type: 'settings.set', payload: { targetLang: 'de', pausedChannels: ['x'] } }, TWITCH_TAB);
     expect(res.type).toBe('settings');
     expect((res as { payload: Settings }).payload.deeplApiKey).toBe('');
+    expect((res as { payload: Settings }).payload.myMemoryEmail).toBe('');
   });
 
   it('leaves the options page every right, the key included', async () => {
@@ -350,6 +352,7 @@ describe('what a Twitch tab may ask the worker', () => {
     await settle();
     const res = await ask({ type: 'settings.get' }, OPTIONS_PAGE);
     expect((res as { payload: Settings }).payload.deeplApiKey).toBe('secret-key:fx');
+    expect((res as { payload: Settings }).payload.myMemoryEmail).toBe('me@example.com');
     expect((await ask({ type: 'cache.clear' }, OPTIONS_PAGE)).type).toBe('ack');
   });
 

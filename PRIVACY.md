@@ -127,7 +127,7 @@ them. Read theirs if you care:
 - DeepL: <https://www.deepl.com/privacy>
 - Google: <https://policies.google.com/privacy>
 - MyMemory: <https://mymemory.translated.net/doc/usagelimits.php>
-- Lingva: depends on the instance you pick (default is community-run).
+- Lingva: depends on the instance you enter (there is no default server).
 - Twitch: <https://www.twitch.tv/p/legal/privacy-notice/>
 - 7TV: <https://7tv.app/privacy>
 - BetterTTV: <https://betterttv.com/privacy>
