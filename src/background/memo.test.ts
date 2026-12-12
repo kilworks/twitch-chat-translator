@@ -51,3 +51,19 @@ describe('the channel language memory', () => {
     expect(await getLastLang({} as unknown as string)).toBeUndefined();
   });
 });
+
+describe('the channel language memory, logins made of digits', () => {
+  it('keeps the write order, which an object would not', async () => {
+    await setLastLang('abc', 'fr');
+    await setLastLang('12345', 'de');
+    expect(store['kt.lastlang.v2']).toEqual([['abc', 'fr'], ['12345', 'de']]);
+  });
+
+  it('still reads the object an earlier build stored, and carries it over', async () => {
+    store['kt.lastlang.v2'] = { '12345': 'ja', abc: 'fr' };
+    expect(await getLastLang('12345')).toBe('ja');
+    expect(await getLastLang('abc')).toBe('fr');
+    await setLastLang('new', 'de');
+    expect(store['kt.lastlang.v2']).toEqual([['12345', 'ja'], ['abc', 'fr'], ['new', 'de']]);
+  });
+});
