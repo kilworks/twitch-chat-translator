@@ -496,6 +496,8 @@ function findBar(): HTMLElement | null {
 
 /** Each bar's own painter for its language button, so an update redraws it the one way the mount does. */
 const langPainters = new WeakMap<HTMLElement, (code: string) => void>();
+/** Latest favourite languages per mounted bar, kept fresh by updateFloatingBar. */
+const langFavorites = new WeakMap<HTMLElement, string[]>();
 
 export interface FloatingBarHandlers {
   onToggle: (enabled: boolean) => void;
@@ -625,6 +627,7 @@ export function mountFloatingBar(container: Element, settings: Settings, h: Floa
   };
   paintLang(settings.targetLang);
   langPainters.set(bar, paintLang);
+  langFavorites.set(bar, settings.favoriteLangs);
 
   const closeLang = (): void => {
     const wasInside = langMenu.contains(document.activeElement);
@@ -637,7 +640,7 @@ export function mountFloatingBar(container: Element, settings: Settings, h: Floa
   const openLang = (): void => {
     fillLangMenu(
       langMenu,
-      { code: bar.dataset.lang ?? settings.targetLang, favorites: settings.favoriteLangs },
+      { code: bar.dataset.lang ?? settings.targetLang, favorites: langFavorites.get(bar) ?? settings.favoriteLangs },
       {
         onPick: (code) => {
           paintLang(code);
@@ -879,7 +882,10 @@ export function updateFloatingBar(settings: Settings, waiting = false): void {
   if (bar && label) setBarEnabled(bar, label, settings.enabled, settings.targetLang, blockedHere(settings));
   // The language button carries the code and its flag, so a change made
   // anywhere else (the options page, the chip) has to reach it too.
-  if (bar) langPainters.get(bar)?.(settings.targetLang);
+  if (bar) {
+    langFavorites.set(bar, settings.favoriteLangs);
+    langPainters.get(bar)?.(settings.targetLang);
+  }
   // Answered elsewhere (the popup, the options page, another tab): the question goes.
   if (settings.usageStatsAsked) {
     usageAnswer = undefined;

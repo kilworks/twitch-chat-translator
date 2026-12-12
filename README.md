@@ -54,7 +54,7 @@ translation only when it had nothing to finish. Ctrl/Cmd+Enter and a click alway
   www.twitch.tv, m.twitch.tv and dashboard.twitch.tv, with or without 7TV, BTTV and FFZ
 - **The extension speaks them too**: settings, popup and chat bar in all 43, picked from a menu with flags
 - **Free out of the box** with Google Translate. Add your own free DeepL key for better European languages;
-  MyMemory and Lingva take over when an engine fails or gives no answer within 8 seconds
+  MyMemory takes over when an engine fails or gives no answer within 8 seconds (and you can point Lingva at your own `https://` server)
 - **On-device translation** in Chrome and Edge where the browser offers it: no network, no quota, and
   the text never leaves your computer
 - **Filters**: skip bots, mute users or channels, hide lines containing a word, translate only the
@@ -127,8 +127,8 @@ When one provider fails, the next takes over. The order is yours to set.
 |---|---|---|
 | Google | none | the default, works out of the box |
 | DeepL | free | best on European languages, [free key](https://www.deepl.com/pro-api) for 1 million characters a month |
-| MyMemory | none | fallback |
-| Lingva | none | fallback, on the public instance lingva.lunar.icu unless you point it at your own (https only) |
+| MyMemory | none | fallback (add an optional contact email in Options to raise the free limit from 5,000 to 50,000 words/day) |
+| Lingva | none | optional fallback, off by default; add your own `https://` Lingva server in Options to enable it |
 
 Chromium's built-in translator needs no network and no quota. Chrome and Edge 138 and later can offer it, though
 not every copy does, and each language pair needs its model downloaded once, with one click from the bar. Firefox
@@ -143,7 +143,7 @@ does not have it. Wherever it is missing, the cloud chain takes over and nothing
 Click the gear on the chat bar, or right-click the extension icon and choose Options. The settings open on Display;
 every on/off setting is a switch that applies at once.
 
-- **Providers**: engine order, your DeepL key, and the mode: cloud first (the default), on-device first, or on-device only
+- **Providers**: engine order, your DeepL key, optional MyMemory contact email, custom Lingva server URL once Lingva is added, and the mode: cloud first (the default), on-device first, or on-device only
 - **Display**: target language, display style, original text and language badge, text size, line spacing,
   typeface, accent colour, chat theme, the compose preview, what clicking it does, and whether channels start on their own or on demand
 - **Filters**: bots, users, channels, keywords (matched as whole words), source languages (tick chips), and a
