@@ -48,7 +48,7 @@ The channel's emote names, so they are never translated. Names only, in memory;
 the request carries the channel id and nothing else.
 
 Host permissions: translate.googleapis.com, api.deepl.com, api-free.deepl.com,
-api.mymemory.translated.net, lingva.lunar.icu
+api.mymemory.translated.net
 The translation engines the user picks: only the text being translated goes to
 the engine selected at that moment.
 

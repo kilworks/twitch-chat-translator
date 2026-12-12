@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-12
+
+### Changed
+
+- **Language detection runs in the background worker with a small on-device classifier.** `st3all-lin`, a linear model of quantized weights (`public/lid/st3all-lin.bin`, 3.01 MB, checked against its FNV-1a checksum before use), replaces `franc-min` in the page. It is loaded once, lazily, by the service worker; the page asks it only for lines the fast rules did not settle, and remembers each answer. `content.js` is 40 % smaller, and the measured detection cost per line went down by 43 to 58 % on Brave, Chrome and Firefox. Mongolian Cyrillic, lines written only in Han characters and lines of fewer than two letters keep their own rules. No text leaves the browser for this step.
+- **MyMemory contact email.** The Providers tab has an optional contact email field for MyMemory, which raises its free limit from 5,000 to 50,000 words a day. It is sent only to MyMemory, is never exported with the settings, and Twitch pages cannot read it.
+- **The public Lingva server `lingva.lunar.icu` is gone**, with its host permission. It no longer answered. Installs that still had the old default chain (Google, MyMemory, Lingva) without a server of their own move once to Google then MyMemory; a Lingva server you entered yourself is kept.
+- **The unused DeepL budget setting (`deeplBudgetPct`) is removed.**
+
+### Fixed
+
+- Fixes shared with Kick Chat Translator: the language menu of the floating bar shows the right auto label, follows favourites changed elsewhere and no longer leaks its Escape listener; Norwegian and English use DeepL's premium list; the engine card lists the right common source languages; a channel-forced retry no longer overwrites the shared cache; a change of page during start-up no longer races; the statistics no longer collide with built-in object names; the translation memo and cache stay within their bounds.
+- **A line typed twice with different capitals asks the classifier once.** Its answer is kept under the lower-case text, the way the model reads it.
+
 ## [1.3.0] - 2026-12-03
 
 ### Fixed
