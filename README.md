@@ -358,6 +358,11 @@ report a vulnerability, see [SECURITY.md](SECURITY.md).
 
 Stack: Manifest V3, Vite 8, TypeScript 7, Preact 11, Tailwind 4, built and released on Node 26.
 
+A line no deterministic rule recognises is classified locally in the service worker by a small hashed linear model
+(`public/lid/st3all-lin.bin`, loaded lazily once on demand, 0.9 confidence threshold) before falling back to the
+browser's `i18n.detectLanguage` when uncertain. That replaces `franc-min` and keeps the weights out of the content
+script.
+
 </details>
 
 ## Related projects

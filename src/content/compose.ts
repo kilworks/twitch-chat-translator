@@ -16,7 +16,7 @@ import { detectExtensions } from './platform';
 import { countUsage } from './usage';
 import { createMetrics } from '~/shared/metrics';
 import { send } from '~/shared/messages';
-import { confidentLanguage, detectLanguage } from './langDetect';
+import { confidentLanguage, detectLanguageWithBrowser } from './langDetect';
 import { findComposer } from './selectors';
 import type { ChipHandlers, ChipState } from './langChip';
 import { mountLangChip, unmountLangChip, updateLangChip } from './langChip';
@@ -319,10 +319,10 @@ export class ComposeController {
     const trimmed = raw.trim();
     const words = sansEmotes(trimmed);
     const target = this.resolveTarget();
-    const detected = words ? detectLanguage(words) : undefined;
-    // Looked up rather than guessed. `detected` may carry franc's answer, which is
-    // measured at roughly a third correct on short text; this one is undefined
-    // unless the language was actually established.
+    const detected = words ? await detectLanguageWithBrowser(words) : undefined;
+    // Drop if the user kept typing while the service worker / browser detector answered.
+    if (!this.composer || readComposerText(this.composer).trim() !== trimmed) return;
+    // Looked up or classified above 0.9; undefined when uncertain so the engine detects for itself.
     const confident = words ? confidentLanguage(words) : undefined;
 
     const action = decideComposeAction(trimmed, this.lastSource, detected, target);
