@@ -1,4 +1,4 @@
-import { normalizeLang } from '~/shared/languages';
+import { isSupportedLang, normalizeLang } from '~/shared/languages';
 import { send } from '~/shared/messages';
 
 /**
@@ -59,7 +59,7 @@ function queryFor(slug: string): { query: string; variables: Record<string, stri
 
 async function fetchChannelMeta(slug: string): Promise<ChannelMeta> {
   const cached = metaCache.get(slug);
-  if (cached && Date.now() - cached.at < META_TTL_MS && cached.langIso) return cached;
+  if (cached && Date.now() - cached.at < META_TTL_MS && cached.roomId) return cached;
   const pending = inflight.get(slug);
   if (pending) return pending;
 
@@ -76,9 +76,11 @@ async function fetchChannelMeta(slug: string): Promise<ChannelMeta> {
       const data = (await res.json()) as GqlResponse;
       const user = data.data?.user ?? data.data?.video?.owner ?? undefined;
       const rawLang = user?.broadcastSettings?.language;
+      const lang = rawLang ? normalizeLang(rawLang) : undefined;
       const meta: CachedMeta = {
         roomId: user?.id ?? cached?.roomId,
-        langIso: rawLang ? normalizeLang(rawLang.toLowerCase()) : cached?.langIso,
+        // Twitch also says OTHER and ASL: no engine translates to those, the last real one serves.
+        langIso: lang && isSupportedLang(lang) ? lang : cached?.langIso,
         at: Date.now(),
       };
       metaCache.set(slug, meta);
@@ -113,7 +115,7 @@ export async function fetchChannelLangIso(slug: string): Promise<string | undefi
   if (live) return live;
   try {
     const res = await send({ type: 'lastlang.get', slug });
-    return res.type === 'lastlang' ? res.lang : undefined;
+    return res.type === 'lastlang' && res.lang && isSupportedLang(res.lang) ? res.lang : undefined;
   } catch {
     return undefined;
   }

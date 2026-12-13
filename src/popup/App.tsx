@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { Settings } from '~/shared/settings';
 import { defaultSettings } from '~/shared/settings';
 import { sortedLanguages } from '~/shared/languages';
-import { send } from '~/shared/messages';
+import { send, type RuntimeMessage } from '~/shared/messages';
 import { channelFromPath } from '~/content/platform/twitch';
 import { LANG_BLOCKED_ASK, START_ASK, START_SET, channelBlockedBy } from '~/content/filters';
 import { memoriserLangueChaine, vueDeChaine } from '~/shared/channelLang';
@@ -60,7 +60,7 @@ export function App() {
   const t = useMemo(() => makeT(locale), [locale]);
 
   useEffect(() => {
-    void refresh().catch(() => setProblem('load'));
+    refresh();
     void chrome.tabs
       .query({ active: true, currentWindow: true })
       .then(([tab]) => {
@@ -94,21 +94,20 @@ export function App() {
     document.documentElement.dir = isRtlLocale(locale) ? 'rtl' : 'ltr';
   }, [locale]);
 
-  async function refresh() {
-    // Together: deepl.usage and update.status can each wait on the network, and in series
-    // they made the card that depends on neither wait for both. Each lands as it answers.
-    const [settingsRes] = await Promise.all([
-      send({ type: 'settings.get' }).then((res) => {
-        if (res.type === 'settings') setSettings(res.payload);
-        return res;
-      }),
-      send({ type: 'stats.get' }).then((res) => res.type === 'stats' && setStats(res.payload)),
-      send({ type: 'providers.status' }).then((res) => res.type === 'providers' && setProviders(res.payload)),
-      send({ type: 'deepl.usage' }).then((res) => res.type === 'deepl.usage' && setDeepl(res.payload)),
-      send({ type: 'update.status' }).then((res) => res.type === 'update.info' && setUpdate(res.payload)),
-    ]);
-    // Without settings the toggles show defaults, not the reader's state: say so.
-    if (settingsRes.type !== 'settings') setProblem('load');
+  // Five questions to the worker, asked together and each painted as it lands:
+  // deepl.usage and update.status can wait on the network, and one that fails
+  // says nothing about the others.
+  function refresh(): void {
+    const ask = (m: RuntimeMessage) => send(m).catch(() => undefined);
+    void ask({ type: 'settings.get' }).then((r) => {
+      if (r?.type === 'settings') setSettings(r.payload);
+      // Without settings the toggles show defaults, not the reader's state: say so.
+      else setProblem('load');
+    });
+    void ask({ type: 'stats.get' }).then((r) => r?.type === 'stats' && setStats(r.payload));
+    void ask({ type: 'providers.status' }).then((r) => r?.type === 'providers' && setProviders(r.payload));
+    void ask({ type: 'deepl.usage' }).then((r) => r?.type === 'deepl.usage' && setDeepl(r.payload));
+    void ask({ type: 'update.status' }).then((r) => r?.type === 'update.info' && setUpdate(r.payload));
   }
 
   async function patch<K extends keyof Settings>(key: K, value: Settings[K]) {

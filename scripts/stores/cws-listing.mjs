@@ -41,7 +41,7 @@ function readPort() {
 }
 // The publisher ID stays outside the repository, in the file cws.mjs reads.
 const publisher = () => process.env.CWS_PUBLISHER_ID || JSON.parse(fs.readFileSync(path.join(os.homedir(), '.config', 'kick-chat-translator', 'cws.json'), 'utf8')).publisherId;
-const ITEM = process.env.CWS_ITEM_ID; // no listing yet (PLAN K04); never the Kick one
+const ITEM = process.env.CWS_ITEM_ID; // set by the caller, no default: never the Kick one
 // CWS_EDIT_URL points the script at a stand-in page for its own test.
 export const EDIT_URL = process.env.CWS_EDIT_URL ?? `https://chrome.google.com/webstore/devconsole/${publisher()}/${ITEM}/edit`;
 const BROWSERS = [

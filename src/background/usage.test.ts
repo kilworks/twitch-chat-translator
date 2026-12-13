@@ -89,7 +89,8 @@ describe('the worker side of the counts', () => {
     });
     const settings = { ...defaultSettings(), usageStats: opts.consent };
     const usage = await import('./usage');
-    usage.installUsage(() => settings, () => undefined);
+    usage.installUsage(() => settings, () => undefined, Promise.resolve());
+    await usage.syncUsageAlarm(); // the worker does it as soon as the settings are read
     await vi.advanceTimersByTimeAsync(10);
     return { usage, writes, alarms, getAll };
   }
@@ -103,6 +104,15 @@ describe('the worker side of the counts', () => {
     expect(writes).toHaveLength(0);
     await vi.advanceTimersByTimeAsync(2000);
     expect(writes).toHaveLength(1);
+  });
+
+  it('does not write back a day that was just dropped', async () => {
+    const { usage, writes } = await boot({ consent: true });
+    await usage.recordTranslation('google', false, 40);
+    await usage.dropUsage();
+    writes.length = 0;
+    await usage.flushUsage();
+    expect(writes).toHaveLength(0);
   });
 
   it('has the hourly alarm only while consent is given', async () => {
@@ -139,9 +149,10 @@ describe('the finished day', () => {
     vi.resetModules();
   });
 
-  it('is sent once when a burst of lines wakes the worker on a new day', async () => {
+  async function wake() {
     vi.resetModules();
     vi.useFakeTimers();
+    let onAlarm: ((a: { name: string }) => void) | undefined;
     const stored: Day = { day: '2026-10-14', counts: { tr_google: 3 }, lat: [], seen: 0 };
     vi.stubGlobal('chrome', {
       runtime: { getURL: () => 'chrome-extension://x/', getManifest: () => ({ version: '1' }) },
@@ -154,15 +165,33 @@ describe('the finished day', () => {
           remove: async () => undefined,
         },
       },
-      alarms: { get: async () => undefined, create: async () => undefined, clear: async () => undefined, onAlarm: { addListener: () => undefined } },
+      alarms: { get: async () => undefined, create: async () => undefined, clear: async () => undefined, onAlarm: { addListener: (l: typeof onAlarm) => void (onAlarm = l) } },
     });
     const sent = vi.fn(async (_url: string, _init: RequestInit) => new Response(null, { status: 204 }));
     vi.stubGlobal('fetch', sent);
-    const m = await import('./usage');
-    m.installUsage(() => ({ ...defaultSettings(), usageStats: true }), () => undefined);
+    return { sent, m: await import('./usage'), fire: (name: string) => onAlarm?.({ name }) };
+  }
+
+  it('is sent once when a burst of lines wakes the worker on a new day', async () => {
+    const { sent, m } = await wake();
+    m.installUsage(() => ({ ...defaultSettings(), usageStats: true }), () => undefined, Promise.resolve());
     await Promise.all(Array.from({ length: 8 }, () => m.recordTranslation('google', false, 100)));
     expect(sent).toHaveBeenCalledTimes(1);
     const body = JSON.parse(sent.mock.calls[0]?.[1].body as string) as { events: { name: string }[] };
     expect(body.events.map((e) => e.name)).toEqual(['daily_usage', 'daily_skips']);
+  });
+
+  // The hourly alarm is what wakes an idle worker: judged on the defaults (no consent), the day was dropped.
+  it('waits for the stored settings before it is closed', async () => {
+    const { sent, m, fire } = await wake();
+    let s = defaultSettings();
+    let loaded: () => void = () => undefined;
+    m.installUsage(() => s, () => undefined, new Promise<void>((r) => (loaded = r)));
+    fire('kt-usage');
+    await vi.advanceTimersByTimeAsync(10);
+    s = { ...s, usageStats: true };
+    loaded();
+    await vi.advanceTimersByTimeAsync(10);
+    expect(sent).toHaveBeenCalledTimes(1);
   });
 });

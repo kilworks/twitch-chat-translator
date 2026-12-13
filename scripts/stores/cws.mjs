@@ -21,8 +21,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { endpoint } from './endpoint.mjs';
 
-// No default: this product has no Chrome listing yet (PLAN K04), and the id this script was
-// copied with is the Kick extension's. An upload sent there would replace another product.
+// No default: the id this script was copied with is the Kick extension's, and an upload sent
+// there would replace another product. The caller names the listing.
 const ITEM_ID = process.env.CWS_ITEM_ID;
 const CONF = path.join(os.homedir(), '.config', 'twitch-chat-translator');
 const KEY_FILE = process.env.CWS_SA_KEY ?? path.join(CONF, 'cws-service-account.json');

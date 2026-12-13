@@ -61,6 +61,23 @@ describe('emoteNamesFor', () => {
     expect(got).not.toContain('catJAM');
   });
 
+  it('keeps the names it knew through a refusal, and asks again a minute later', async () => {
+    const real = globalThis.fetch as unknown as (u: string) => Promise<Response>;
+    let t = 0;
+    await emoteNamesFor('42', () => t);
+    globalThis.fetch = vi.fn(async (url: string) => (calls.push(url), new Response('{}', { status: 429 }))) as unknown as typeof fetch;
+    t = 301_000;
+    expect(await emoteNamesFor('42', () => t)).toContain('catJAM');
+    const refused = calls.length;
+    t += 30_000;
+    expect(await emoteNamesFor('42', () => t)).toContain('catJAM');
+    expect(calls.length).toBe(refused); // not hammered while it refuses
+    globalThis.fetch = vi.fn(real) as unknown as typeof fetch;
+    t += 31_000;
+    await emoteNamesFor('42', () => t);
+    expect(calls.length).toBeGreaterThan(refused);
+  });
+
   it('never puts a room id that is not digits in a provider URL', async () => {
     const got = await emoteNamesFor('../../x?y=');
     expect(calls.every((u) => !u.includes('x?y='))).toBe(true);

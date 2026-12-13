@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **The MyMemory contact email stays on this device**, as its field says. 1.4.0 saved it with the synced settings, so it travelled to every browser signed into the same account. It is now kept beside the DeepL key, and an email already synced is moved over once.
+- **Two emotes typed in a row keep the space between them** when the composer inserts a translation. They came out glued together, which is no emote at all.
+- **The composer's translation comes back after a change of channel.** Leaving a page while a check for the message box was pending blocked every later check in that tab.
+- **The anonymous statistics of a finished day are sent when the browser was idle at midnight.** The hourly alarm woke the worker and looked at your choice before it was read from storage, took it for a no and threw the day away.
+- A channel named with digits only is no longer the first one forgotten by the remembered languages, and one named like a built-in property no longer gets a broken reading language.
+- The arrow of the lists in the options no longer sits on the text in right-to-left languages.
+- Twitch pages no longer receive the address of your own Lingva server, which can hold a token.
+- **A channel whose language is "Other" or sign language** no longer makes the composer translate into a language that does not exist: the last real language seen on the channel serves.
+- **7TV, BTTV and FFZ emotes are kept when their service refuses or breaks down.** A 429 or a server error was remembered as "this channel has no emotes" for minutes, and their names were translated as words. The last known names stay in use and the service is asked again after a minute; one that never answers is given up after 20 seconds.
+- The popup no longer shows an error when only the update check or the DeepL quota fails to answer.
+- A settings export no longer carries your choice about the anonymous statistics.
+
 ## [1.4.0] - 2026-12-12
 
 ### Changed

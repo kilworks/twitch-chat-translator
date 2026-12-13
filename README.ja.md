@@ -105,7 +105,7 @@ Kick も見ていますか？ [Kick Chat Translator](https://github.com/kilworks
 | Google | 不要 | 既定、すぐに使えます |
 | DeepL | 無料 | ヨーロッパ言語で最良、[無料キー](https://www.deepl.com/pro-api)で月 100 万文字 |
 | MyMemory | 不要 | 予備 |
-| Lingva | 不要 | 予備、自分のインスタンス（https のみ）を指定しない限り公開インスタンス lingva.lunar.icu |
+| Lingva | 不要 | 任意の予備、既定ではオフ。使うにはオプションで自分の `https://` Lingva サーバーを追加します |
 
 Chromium 内蔵の翻訳機は、ネットワークもクォータも使いません。Chrome と Edge 138 以降で使える場合がありますが、すべての環境で使えるわけではなく、言語ペアごとにバーからワンクリックでモデルを一度ダウンロードする必要があります。Firefox にはありません。使えない環境ではクラウドの連鎖が引き継ぎ、何も壊れません。
 
