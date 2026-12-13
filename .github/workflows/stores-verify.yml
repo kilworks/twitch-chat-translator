@@ -15,6 +15,9 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    env:
+      # the public id of the Chrome listing (same as the README badge); both scripts need it, without it every Chrome URL ends in "undefined"
+      CWS_ITEM_ID: cbfmiinjkceibkpdodaegnmpbeiempib
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -24,6 +27,3 @@ jobs:
           node-version: 26
       - run: node scripts/stores/rank.mjs
       - run: node scripts/stores/verify.mjs
-        env:
-          # the public id of the Chrome listing (same as the README badge); without it every Chrome URL ends in "undefined"
-          CWS_ITEM_ID: cbfmiinjkceibkpdodaegnmpbeiempib

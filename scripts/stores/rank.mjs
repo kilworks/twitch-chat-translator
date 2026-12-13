@@ -16,7 +16,8 @@ import { fileURLToPath } from 'node:url';
 import { LISTINGS, apiLocale, chromeCode } from './languages.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const ITEM = process.env.CWS_ITEM_ID; // no listing yet (PLAN K04); never the Kick one
+const ITEM = process.env.CWS_ITEM_ID; // set by the caller, no default: never the Kick one
+if (!ITEM) console.error('CWS_ITEM_ID is not set: the Chrome ranks and users below mean nothing');
 const SLUG = 'twitch-chat-translator-pkkls'; // AMO slug; the Chrome URL only needs the item id
 const KEYWORDS = JSON.parse(fs.readFileSync(path.join(ROOT, 'store/keywords.json'), 'utf8'));
 const UA = {

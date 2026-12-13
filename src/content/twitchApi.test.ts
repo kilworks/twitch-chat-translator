@@ -87,6 +87,14 @@ describe('fetchChannelLangIso', () => {
     expect(JSON.parse(init.body as string).variables).toEqual({ v: '777' });
   });
 
+  it('never answers a language no engine translates to, and does not ask again for it', async () => {
+    const spy = vi.fn(async () => new Response(JSON.stringify(gqlUser('OTHER')), { status: 200 }));
+    globalThis.fetch = spy as unknown as typeof fetch;
+    expect(await fetchChannelLangIso('kt-test-other')).toBeUndefined();
+    expect(await fetchChannelLangIso('kt-test-other')).toBeUndefined();
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+
   it('returns undefined when the channel has no language', async () => {
     mockFetch(gqlUser(null));
     expect(await fetchChannelLangIso('kt-test-none')).toBeUndefined();

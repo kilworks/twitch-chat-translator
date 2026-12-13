@@ -62,9 +62,10 @@ function save(): void {
 
 /** Write the day now (the last chat tab closed). */
 export function flushUsage(): Promise<void> {
+  // Nothing waiting, nothing to write: a day just dropped must not come back.
+  if (!saveTimer || !state) return writing;
   clearTimeout(saveTimer);
   saveTimer = undefined;
-  if (!state) return writing;
   const snapshot = state;
   writing = writing.then(() => chrome.storage.local.set({ [STORAGE_KEY_USAGE]: snapshot })).catch(() => undefined);
   return writing;
@@ -214,8 +215,11 @@ async function send(d: Day): Promise<void> {
  * On Firefox the browser's consent is the source of truth, granted in the
  * install prompt or later; `setConsent` mirrors it into the setting so the
  * page counts, the options page shows it, and the popup never asks twice.
+ *
+ * Both wait for `ready`, the stored settings: the hourly alarm wakes the worker, and
+ * read on the defaults (no consent) the finished day was thrown away instead of sent.
  */
-export function installUsage(settings: () => Settings, setConsent: (on: boolean) => void): void {
+export function installUsage(settings: () => Settings, setConsent: (on: boolean) => void, ready: Promise<unknown>): void {
   getSettings = settings;
   if (isFirefox()) {
     const sync = (): void => {
@@ -224,19 +228,18 @@ export function installUsage(settings: () => Settings, setConsent: (on: boolean)
         if (on !== getSettings().usageStats || !getSettings().usageStatsAsked) setConsent(on);
       });
     };
-    sync();
+    void ready.then(sync);
     chrome.permissions.onAdded.addListener(sync);
     chrome.permissions.onRemoved.addListener(sync);
   }
   chrome.alarms.onAlarm.addListener((a) => {
-    if (a.name === ALARM) void rollover();
+    if (a.name === ALARM) void ready.then(rollover);
   });
-  void syncUsageAlarm();
 }
 
 /**
  * The hourly alarm exists only while consent is given: it woke the worker 24 times a day
- * to do nothing for everyone who never opted in. Called at start and when consent changes.
+ * to do nothing for everyone who never opted in. Called once the settings are read, and when they change.
  */
 export async function syncUsageAlarm(): Promise<void> {
   const on = await usageAllowed(getSettings());
@@ -250,5 +253,7 @@ export async function dropUsage(): Promise<void> {
   clearTimeout(saveTimer);
   saveTimer = undefined;
   state = empty();
-  await chrome.storage.local.remove(STORAGE_KEY_USAGE);
+  // Behind the writes already on their way, or one of them lands after and brings the day back.
+  writing = writing.then(() => chrome.storage.local.remove(STORAGE_KEY_USAGE)).catch(() => undefined);
+  await writing;
 }

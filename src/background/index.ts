@@ -69,9 +69,8 @@ function announceSettings(): void {
 function applySettings(next: Settings, announce = true): void {
   // Consent withdrawn: the day counted so far goes with it.
   if (settings.usageStats && !next.usageStats) void dropUsage();
-  const consentChanged = settings.usageStats !== next.usageStats;
   settings = next;
-  if (consentChanged) void syncUsageAlarm().catch(() => undefined);
+  void syncUsageAlarm().catch(() => undefined);
   cache.setConfig(next.cacheMaxEntries, next.cacheTtlHours * 3_600_000);
   for (const b of channelBuckets.values()) {
     b.setRate(next.perChannelBudgetPerMin, next.perChannelBudgetPerMin);
@@ -215,6 +214,10 @@ async function fetchDeeplUsage(): Promise<DeeplUsage> {
 
 const CACHE_PRUNE_ALARM = 'kt-cache-prune';
 
+let settingsLoaded: () => void = () => undefined;
+/** Settled once the settings are read: enough for the messages that touch nothing else. */
+const settingsReady = new Promise<void>((resolve) => (settingsLoaded = resolve));
+
 async function init(): Promise<void> {
   settings = await loadSettings();
   applySettings(settings, false);
@@ -234,10 +237,13 @@ async function init(): Promise<void> {
 // Top level, before anything awaits: see listenKeepalive.
 restrictStorageAccess();
 listenKeepalive();
-onLastTabGone(() => {
+// Firefox suspends its page with onSuspend; Chrome stops an idle worker without a word, hence the last tab too.
+const flushPending = (): void => {
   void stats.flush();
   void flushUsage();
-});
+};
+chrome.runtime.onSuspend?.addListener(flushPending);
+onLastTabGone(flushPending);
 chrome.alarms.onAlarm.addListener((alarm) => {
   // Pruning before init would apply the default size and lifetime, not the reader's.
   if (alarm.name === CACHE_PRUNE_ALARM) void ready.then(() => cache.prune());
@@ -245,6 +251,7 @@ chrome.alarms.onAlarm.addListener((alarm) => {
 installUsage(
   () => settings,
   (on) => void saveSettings({ usageStats: on, usageStatsAsked: true }).then(applySettings),
+  settingsReady,
 );
 // Dev builds only, see the content side in content/index.ts.
 if (__KT_DEV__) {
@@ -254,9 +261,6 @@ if (__KT_DEV__) {
 }
 // An event can wake the worker and arrive before init() has read storage:
 // every handler waits for it, or it would act on the defaults.
-let settingsLoaded: () => void = () => undefined;
-/** Settled once the settings are read: enough for the messages that touch nothing else. */
-const settingsReady = new Promise<void>((resolve) => (settingsLoaded = resolve));
 const ready = init()
   .catch((e: unknown) => log.error('init failed', e))
   .finally(() => settingsLoaded());
@@ -311,6 +315,8 @@ const PAGE_SETTINGS = new Set<string>([
 ]);
 /** The stats question the chat asks once: a page may answer it while it is open, never change the answer. */
 const ASKED_ONCE = new Set<string>(['usageStats', 'usageStatsAsked']);
+/** What a Twitch tab reads: no DeepL key, no MyMemory contact email, no Lingva address (a compromised page must not harvest them). */
+const forPage = (s: Settings): Settings => ({ ...withoutKey(s), lingvaInstance: '' });
 const pageMayWrite = (patch: Partial<Settings>): boolean =>
   Object.keys(patch).every(
     (k) =>
@@ -371,12 +377,12 @@ onMessage(async (msg, sender): Promise<RuntimeResponse | void> => {
       if (msg.roomId !== undefined && !isRoomId(msg.roomId)) return NOT_ALLOWED;
       return { type: 'emotes', names: await emoteNamesFor(msg.roomId) };
     case 'settings.get':
-      return { type: 'settings', payload: fromPage ? { ...withoutKey(settings), myMemoryEmail: '' } : settings };
+      return { type: 'settings', payload: fromPage ? forPage(settings) : settings };
     case 'settings.set': {
       if (fromPage && !pageMayWrite(msg.payload)) return NOT_ALLOWED;
       const next = await saveSettings(msg.payload);
       applySettings(next);
-      return { type: 'settings', payload: fromPage ? { ...withoutKey(next), myMemoryEmail: '' } : next };
+      return { type: 'settings', payload: fromPage ? forPage(next) : next };
     }
     case 'settings.reset': {
       const fresh = await resetSettings();

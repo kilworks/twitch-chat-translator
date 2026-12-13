@@ -5,7 +5,6 @@ Language: English, with the localised listings above pasted into their own
   language tab
 Privacy policy URL: https://github.com/kilworks/twitch-chat-translator/blob/master/PRIVACY.md
 Support / homepage URL: https://github.com/kilworks/twitch-chat-translator
-  (provisional, the repository does not exist yet)
 Screenshots: five 1280x800 PNGs from test/e2e/store-fixture/en/,
   produced by store-shots-fixture.mjs. They are taken on a fabricated chat
   with invented handles and a locally answered engine, so no third party's

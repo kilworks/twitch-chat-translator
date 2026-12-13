@@ -288,7 +288,7 @@ describe('cache housekeeping', () => {
  * everything, clear the cache or point the chat at another server.
  */
 describe('what a Twitch tab may ask the worker', () => {
-  const stored = { [STORAGE_KEY_SETTINGS]: { providerOrder: ['deepl', 'google'], myMemoryEmail: 'me@example.com' } };
+  const stored = { [STORAGE_KEY_SETTINGS]: { providerOrder: ['deepl', 'google'], myMemoryEmail: 'me@example.com', lingvaInstance: 'https://lingva.example/secret-token' } };
   const key = { [STORAGE_KEY_DEEPL_KEY]: 'secret-key:fx' };
 
   it('gets settings without the DeepL key or the MyMemory email', async () => {
@@ -313,6 +313,14 @@ describe('what a Twitch tab may ask the worker', () => {
     await settle();
     expect((await ask({ type: 'settings.reset' }, TWITCH_TAB)).type).toBe('error');
     expect((await ask({ type: 'cache.clear' }, TWITCH_TAB)).type).toBe('error');
+  });
+
+  it('never reads the address of your own Lingva server', async () => {
+    const { ask } = await loadWorker(stored, key);
+    await settle();
+    for (const m of [{ type: 'settings.get' }, { type: 'settings.set', payload: { targetLang: 'de' } }] as const) {
+      expect(JSON.stringify(await ask(m, TWITCH_TAB))).not.toContain('secret-token');
+    }
   });
 
   it('cannot write the key, the engines or the Lingva server', async () => {
@@ -353,6 +361,7 @@ describe('what a Twitch tab may ask the worker', () => {
     const res = await ask({ type: 'settings.get' }, OPTIONS_PAGE);
     expect((res as { payload: Settings }).payload.deeplApiKey).toBe('secret-key:fx');
     expect((res as { payload: Settings }).payload.myMemoryEmail).toBe('me@example.com');
+    expect((res as { payload: Settings }).payload.lingvaInstance).toBe('https://lingva.example/secret-token');
     expect((await ask({ type: 'cache.clear' }, OPTIONS_PAGE)).type).toBe('ack');
   });
 

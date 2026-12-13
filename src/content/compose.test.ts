@@ -136,3 +136,16 @@ describe('clicks in the window', () => {
     expect(ui.reads).toBeGreaterThan(0);
   });
 });
+
+// A stop that landed on a pending check left its timer set, and the guard then skipped every later one.
+describe('a stop while the composer is being looked for', () => {
+  it('still binds the next channel composer', async () => {
+    document.body.append(document.createElement('i'));
+    await Promise.resolve();
+    controller!.stop();
+    controller!.start();
+    document.body.innerHTML = '<div id="composer" contenteditable="true"></div>';
+    await vi.advanceTimersByTimeAsync(2_000);
+    await previewFor(composer(), 'hola amigo como estas');
+  });
+});

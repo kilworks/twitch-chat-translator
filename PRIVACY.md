@@ -1,6 +1,6 @@
 # Privacy Policy: Twitch Chat Translator
 
-_Last updated: 2026-10-22_
+_Last updated: 2026-12-13_
 
 Twitch Chat Translator is an independent project. It is not affiliated with or endorsed by Twitch.
 
@@ -100,13 +100,15 @@ These pieces of data live in your browser's extension storage:
   channel). They sit in the browser's synced extension storage: if you turned
   on your browser's sync, the browser itself (Google or Mozilla) copies them to
   your other devices. We never see them.
-- Your DeepL API key, if you add one. It stays on this device, is never
-  synced, and a settings export never contains it. In Chrome and Edge the
-  extension also closes its storage to the scripts it runs inside Twitch pages,
-  so a page cannot read it; Firefox has no such control, and there the key is
-  protected by the extension's own message checks only. Neither does an export hold
-  your MyMemory e-mail, your Lingva server or the channels you watched; the
-  lists you wrote yourself (blocked words, blocked users, glossary) are in it.
+- Your DeepL API key and your MyMemory contact e-mail, if you add them. They stay
+  on this device, are never synced, and a settings export never contains them.
+  (Version 1.4.0 kept the e-mail with the synced settings; later versions move it
+  out of them.) In Chrome and Edge the extension also closes its storage to the
+  scripts it runs inside Twitch pages, so a page cannot read them; Firefox has no
+  such control, and there they are protected by the extension's own message checks
+  only. Neither does an export hold your Lingva server or the channels you
+  watched; the lists you wrote yourself (blocked words, blocked users, glossary)
+  are in it.
 - A cache of recent translations (text + translation pair), keyed by text, on
   this device. Entries are deleted after the age and count set in the options
   (72 hours and 15,000 entries by default), checked once a day.
