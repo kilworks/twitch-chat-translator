@@ -1,7 +1,11 @@
-Language detection now runs on a small on-device classifier inside the extension's background worker, replacing the previous detector in the Twitch page. The page script is 40% smaller and detecting a line costs 43 to 58% less, measured on Brave, Chrome and Firefox. Nothing is sent anywhere for this step.
+Fixes only. The translation preview of a draft now stays above the message box when a menu or window is open elsewhere on the page, instead of jumping to the top of the chat.
 
-New in the Providers tab: an optional contact email for MyMemory, which raises its free limit from 5,000 to 50,000 words a day. It goes only to MyMemory, is never exported with your settings, and Twitch pages cannot read it.
+The MyMemory contact email now stays on this device, as its field says. Version 1.4.0 saved it with the synced settings, so it travelled to every browser signed into the same account. It is now kept beside the DeepL key, and an email already synced is moved over once. Twitch pages no longer receive the address of your own Lingva server either, and a settings export no longer carries your choice about the anonymous statistics.
 
-The public Lingva server lingva.lunar.icu stopped answering and is removed, along with its permission. If you still had the old default order (Google, MyMemory, Lingva), it becomes Google then MyMemory; a Lingva server you entered yourself is kept.
+The composer is more reliable. Two emotes typed in a row keep the space between them when a translation is inserted, the composer's translation comes back after a change of channel, and a channel whose language is "Other" or sign language no longer makes it translate into a language that does not exist.
 
-Also in this version: fixes shared with Kick Chat Translator for the language menu of the floating bar, the translation cache and memory limits, and a page change during start-up.
+The anonymous statistics of a finished day are now sent even when the browser was idle at midnight.
+
+7TV, BTTV and FFZ emotes are kept when their service refuses or breaks down. Before, a busy or failing service made the extension think a channel had no emotes for a few minutes, and their names were translated as words. The last known names stay in use and the service is asked again after a minute.
+
+Smaller fixes: the language just chosen on a channel named with digits only is no longer forgotten at once when the memory is full, the arrow of the lists in the options no longer sits on the text in right-to-left languages, and the popup no longer shows an error when only the update check or the DeepL quota fails to answer.

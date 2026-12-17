@@ -271,12 +271,15 @@ No. It is an independent open-source project, not affiliated with Twitch.
 
 ## What's new
 
-In 1.4.0, language detection moves out of the Twitch page:
+In 1.4.1, fixes:
 
-- **On-device classifier in the background worker.** `st3all-lin`, a linear model of quantized int8 weights (`public/lid/st3all-lin.bin`, 3.01 MB, FNV-1a checksum verified before use), replaces `franc-min`. The service worker loads it once, lazily; the page asks it only for lines the fast rules did not settle and remembers the answer under the lower-case text. `content.js` is 40 % smaller and the measured detection cost per line is 43 to 58 % lower on Brave, Chrome and Firefox. No text leaves the browser for this step.
-- **MyMemory contact email.** An optional field in the Providers tab raises MyMemory's free limit from 5,000 to 50,000 words a day. It goes only to MyMemory, is blanked in exports, and the worker blanks it, like the DeepL key, in every settings answer to a Twitch page.
-- **`lingva.lunar.icu` removed.** The public Lingva server stopped answering; its host permission is gone. The old default order (Google, MyMemory, Lingva) without a server of your own moves once to Google then MyMemory; a Lingva server you entered yourself is kept. The unused `deeplBudgetPct` setting is removed too.
-- **Fixes shared with Kick Chat Translator**: floating bar language menu, DeepL premium languages, cache and memo bounds, a start-up route race.
+- **The MyMemory contact email stays on this device**, as its field says. 1.4.0 synced it with the settings; it now sits beside the DeepL key and an email already synced is moved over once. Twitch pages no longer receive your own Lingva server's address, and a settings export no longer carries the statistics choice.
+- **Composer.** The draft preview stays above the message box when a menu or window is open elsewhere, two emotes typed in a row keep their space, the translation comes back after a change of channel, and a channel set to "Other" or sign language no longer yields a nonexistent target language.
+- **7TV, BTTV and FFZ emotes are kept when their service refuses or breaks down** (a 429 or a server error was remembered as "no emotes" for minutes); the last known names stay in use and the service is asked again after a minute, and one that never answers is given up after 20 seconds.
+- **The anonymous statistics of a finished day are sent** when the browser was idle at midnight.
+- Smaller: channels named with digits only or like a built-in property, the list arrows in right-to-left languages, and the popup error when only the update check or the DeepL quota fails.
+
+In 1.4.0, language detection moved out of the Twitch page into the background worker as a small on-device classifier (`st3all-lin`, replacing `franc-min`), alongside an optional MyMemory contact email and the removal of the dead `lingva.lunar.icu` server.
 
 In 1.3.0: lines in capitals translated as sentences, a per-channel budget that counts requests instead of lines, fallback engines without false errors, detection and slang shared with Kick Chat Translator (confident wrong answers down from 375 to 313 on 46,935 labelled lines), bot commands left alone, the statistics question under the chat bar, and Node 26, Tailwind 4, Preact 11 and TypeScript 7 (Chrome 111 or later).
 

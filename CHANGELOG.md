@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-17
+
 ### Fixed
 
 - The translation preview of a draft stays above the message box when a menu or window is open elsewhere on the page. It jumped to the top of the chat.
@@ -14,7 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Two emotes typed in a row keep the space between them** when the composer inserts a translation. They came out glued together, which is no emote at all.
 - **The composer's translation comes back after a change of channel.** Leaving a page while a check for the message box was pending blocked every later check in that tab.
 - **The anonymous statistics of a finished day are sent when the browser was idle at midnight.** The hourly alarm woke the worker and looked at your choice before it was read from storage, took it for a no and threw the day away.
-- A channel named with digits only is no longer the first one forgotten by the remembered languages, and one named like a built-in property no longer gets a broken reading language.
+- The language just chosen on a channel named with digits only is no longer forgotten at once when the memory is full, and one named like a built-in property no longer gets a broken reading language.
 - The arrow of the lists in the options no longer sits on the text in right-to-left languages.
 - Twitch pages no longer receive the address of your own Lingva server, which can hold a token.
 - **A channel whose language is "Other" or sign language** no longer makes the composer translate into a language that does not exist: the last real language seen on the channel serves.
