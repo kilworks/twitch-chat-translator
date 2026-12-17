@@ -22,6 +22,8 @@ Free, no account, nothing to set up. 43 languages, in the chat and in the extens
 
 Watching Kick too? [Kick Chat Translator](https://github.com/kilworks/kick-chat-translator) does the same there.
 
+Know GitHub Actions, InstaBox or Modal well? [The problems my projects are stuck on](https://discord.gg/jXSfz4sp9c) are listed with the exact errors, and anyone can answer.
+
 <details>
 <summary>Read this page in another language</summary>
 <br>
