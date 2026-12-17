@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-17
+
 ### Fixed
 
 - The translation preview of a draft stays above the message box when a menu or window is open elsewhere on the page. It jumped to the top of the chat.
