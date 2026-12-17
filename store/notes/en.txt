@@ -8,4 +8,4 @@ The anonymous statistics of a finished day are now sent even when the browser wa
 
 7TV, BTTV and FFZ emotes are kept when their service refuses or breaks down. Before, a busy or failing service made the extension think a channel had no emotes for a few minutes, and their names were translated as words. The last known names stay in use and the service is asked again after a minute.
 
-Smaller fixes: a channel named with digits only is no longer the first one forgotten by the remembered languages, the arrow of the lists in the options no longer sits on the text in right-to-left languages, and the popup no longer shows an error when only the update check or the DeepL quota fails to answer.
+Smaller fixes: the language just chosen on a channel named with digits only is no longer forgotten at once when the memory is full, the arrow of the lists in the options no longer sits on the text in right-to-left languages, and the popup no longer shows an error when only the update check or the DeepL quota fails to answer.
