@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The translation preview of a draft stays above the message box when a menu or window is open elsewhere on the page. It jumped to the top of the chat.
 - **The MyMemory contact email stays on this device**, as its field says. 1.4.0 saved it with the synced settings, so it travelled to every browser signed into the same account. It is now kept beside the DeepL key, and an email already synced is moved over once.
 - **Two emotes typed in a row keep the space between them** when the composer inserts a translation. They came out glued together, which is no emote at all.
 - **The composer's translation comes back after a change of channel.** Leaving a page while a check for the message box was pending blocked every later check in that tab.

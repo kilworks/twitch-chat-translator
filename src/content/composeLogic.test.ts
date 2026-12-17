@@ -5,6 +5,7 @@ import {
   RateLimiter,
   Sequencer,
   computePanelGeom,
+  overlayCoversPanel,
   decideComposeAction,
   isLinkOrMentionOnly,
   maskProtected,
@@ -270,5 +271,29 @@ describe('toucheEchange', () => {
     for (const k of ['a', ' ', 'Escape', 'ArrowDown', 'Backspace']) {
       expect(toucheEchange(frappe(k), 'tab-and-enter')).toBe(false);
     }
+  });
+});
+
+describe('overlayCoversPanel', () => {
+  // Measured on kick.com, 2026-12-17.
+  const composer = { left: 1565, top: 770, width: 293 };
+  const covers = (left: number, top: number, width: number, height: number) =>
+    overlayCoversPanel({ left, top, right: left + width, bottom: top + height }, composer, 728);
+
+  it('is true for a popup standing on the composer', () => {
+    expect(covers(1520, 360, 380, 404)).toBe(true);
+  });
+
+  it('is false for our language menu at the top of the chat', () => {
+    expect(covers(1443, 130, 396, 359)).toBe(false);
+  });
+
+  it('is false for a dialog beside the chat, however low it ends', () => {
+    expect(covers(960, 76, 410, 690)).toBe(false);
+  });
+
+  it('is false for what opens below the composer or over it', () => {
+    expect(covers(1565, 780, 293, 60)).toBe(false);
+    expect(covers(1500, 48, 400, 856)).toBe(false);
   });
 });
