@@ -26,6 +26,6 @@ Tidak ada akun dan tidak ada server milikku. Analitik mati kecuali kamu setuju m
 
 Untuk apa tiap izin: storage untuk pengaturan dan cache terjemahanmu; akses ke twitch.tv, dan ke stream manager di dashboard.twitch.tv, untuk menampilkan terjemahan di chat; akses ke pencarian bahasa Twitch dan daftar emote 7TV, BetterTTV, dan FrankerFaceZ, supaya nama emote tidak diterjemahkan; akses ke mesin yang bisa dipanggilnya (Google, DeepL, MyMemory, dan Lingva); timer pembangun supaya penerjemah tetap siap selagi kamu menonton; hak untuk memuat ulang skripnya sendiri ke tab Twitch yang sudah terbuka saat dipasang atau diperbarui, supaya tetap menerjemahkan tanpa perlu refresh; dan menjalankan satu fungsinya sendiri di halaman Twitch untuk menulis terjemahan ke kotak pesan saat kamu menyisipkannya. Pada salinan yang dipasang manual, ia juga membaca halaman rilis GitHub untuk memberi tahu kalau ada versi lebih baru, tanpa mengirim apa pun bersama permintaan itu.
 
-GRATIS DAN OPEN SOURCE
+GRATIS, KODE SUMBER TERSEDIA
 
-Kodenya terbuka untuk umum dengan lisensi MIT di github.com/kilworks/twitch-chat-translator. Laporkan bug atau minta bahasa baru di sana; perubahan di setiap versi ada di halaman rilis. Twitch Chat Translator adalah proyek independen, tidak berafiliasi dengan Twitch.
+Kodenya terbuka untuk umum dengan lisensi MITNC-1.0 di github.com/kilworks/twitch-chat-translator. Laporkan bug atau minta bahasa baru di sana; perubahan di setiap versi ada di halaman rilis. Twitch Chat Translator adalah proyek independen, tidak berafiliasi dengan Twitch.

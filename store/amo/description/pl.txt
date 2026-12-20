@@ -26,6 +26,6 @@ CO OPUSZCZA TWOJĄ PRZEGLĄDARKĘ
 
 Tekst czatu trafia tylko do wybranego przez ciebie silnika, podobnie jak twój szkic, gdy podgląd odpowiedzi jest włączony. W przypadku Google, MyMemory i Lingva to tekst każdej wiadomości, bez kanału i bez nazwy autora. W przypadku DeepL razem z nim idzie kilka ostatnich linijek czatu jako kontekst, wraz z nazwami osób, które je napisały, żeby tłumaczenie pasowało do rozmowy. Do tego odnosi się wiersz „zawartość witryn” w uprawnieniach powyżej. Nie ma konta ani mojego serwera. Poza wybranym silnikiem rozszerzenie łączy się z Twitchem, żeby zapytać o język i id kanału; z 7TV, BetterTTV i FrankerFaceZ, żeby zapytać o nazwy emotek kanału, co ujawnia im id kanału i nic więcej; oraz, w kopii zainstalowanej ręcznie, ze stroną wydań na GitHubie, żeby dać ci znać o nowszej wersji, bez wysyłania czegokolwiek. Jeśli zaznaczysz opcjonalny wybór "dane techniczne i dane o interakcjach", wysyła też do Google Analytics codzienne anonimowe zliczenie użytych silników, błędów i szybkości, nigdy twoich wiadomości, nazw ani kanałów.
 
-ZA DARMO I Z OTWARTYM KODEM
+ZA DARMO I Z DOSTĘPNYM KODEM ŹRÓDŁOWYM
 
-Kod jest publiczny na licencji MIT pod adresem github.com/kilworks/twitch-chat-translator. Błędy i prośby o nowe języki zgłaszaj tam. Twitch Chat Translator to niezależny projekt, niepowiązany z Twitchem.
+Kod jest publiczny na licencji MITNC-1.0 pod adresem github.com/kilworks/twitch-chat-translator. Błędy i prośby o nowe języki zgłaszaj tam. Twitch Chat Translator to niezależny projekt, niepowiązany z Twitchem.

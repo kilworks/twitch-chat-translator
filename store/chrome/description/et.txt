@@ -26,6 +26,6 @@ Kontot ei ole ja minu serverit ei ole. Analüütika püsib väljas, kui sa just 
 
 Milleks iga luba on: salvestusruum sinu seadetele ja tõlkevahemälule; twitch.tv ja voo haldur aadressil dashboard.twitch.tv, et näidata tõlkeid chatis; Twitchi keelepäring ning 7TV, BetterTTV ja FrankerFaceZ emotikoonide loendid, et emotikoninimesid ei tõlgitaks kunagi; mootorid, mida laiendus võib kutsuda (Google, DeepL, MyMemory ja Lingva); ärkamistaimer, et tõlkija püsiks valmis, kui vaatad; oma skripti uuesti laadimine juba avatud Twitchi lehtedele paigaldamisel või uuendamisel, et need tõlgiksid edasi ilma lehte värskendamata; ning oma funktsioon Twitchi lehel, mis kirjutab tõlke sõnumiväljale, kui sa selle sisestad. Käsitsi paigaldatud koopias loeb laiendus ka GitHubi väljalaskelehte, et anda teada uuema versiooni olemasolust, saatmata selle päringuga midagi kaasa.
 
-TASUTA JA AVATUD LÄHTEKOODIGA
+TASUTA JA SAADAOLEVA LÄHTEKOODIGA
 
-Kood on avalik MIT-litsentsi all aadressil github.com/kilworks/twitch-chat-translator. Seal saad teatada vigadest või paluda keelt; väljalaskelehel on kirjas, mis igas versioonis muutus. Twitch Chat Translator on sõltumatu projekt, mis ei ole Twitchiga seotud.
+Kood on avalik MITNC-1.0-litsentsi all aadressil github.com/kilworks/twitch-chat-translator. Seal saad teatada vigadest või paluda keelt; väljalaskelehel on kirjas, mis igas versioonis muutus. Twitch Chat Translator on sõltumatu projekt, mis ei ole Twitchiga seotud.

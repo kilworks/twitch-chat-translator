@@ -26,6 +26,6 @@ KAJ ZAPUSTI VAŠ BRSKALNIK
 
 Besedilo chata gre samo v prevajalski pogon, ki ste ga izbrali, in prav tako vaš osnutek, dokler je predogled odgovora vklopljen. Pri Googlu, MyMemory ali Lingva je to besedilo vsakega sporočila, brez kanala in brez imena avtorja. Pri DeepL gre kot kontekst zraven tudi nekaj zadnjih vrstic chata z imeni tistih, ki so jih napisali, da se prevod prilega pogovoru. Na to se nanaša vrstica „vsebina spletnih mest“ med dovoljenji zgoraj. Računa ni in mojega strežnika tudi ne. Poleg pogona, ki ste ga izbrali, razširitev komunicira s Twitchem, da vpraša po jeziku in id kanala; s 7TV, BetterTTV in FrankerFaceZ, da vpraša po imenih čustvenčkov kanala, s čimer jim sporoči id kanala in nič več; in v ročno nameščeni kopiji s stranjo z izdajami na GitHubu, da vam sporoči, če obstaja novejša različica, pri tej zahtevi pa ne pošlje ničesar. Če označite izbirno možnost "tehnični podatki in podatki o interakciji", Google Analytics pošlje tudi dnevno anonimno štetje uporabljenih pogonov, napak in hitrosti, nikoli vaših sporočil, imen ali kanalov.
 
-BREZPLAČNO IN ODPRTOKODNO
+BREZPLAČNO IN Z DOSTOPNO IZVORNO KODO
 
-Koda je javna pod licenco MIT na github.com/kilworks/twitch-chat-translator. Napake in želje po novih jezikih prijavite tam. Twitch Chat Translator je neodvisen projekt, ki s Twitchem ni povezan.
+Koda je javna pod licenco MITNC-1.0 na github.com/kilworks/twitch-chat-translator. Napake in želje po novih jezikih prijavite tam. Twitch Chat Translator je neodvisen projekt, ki s Twitchem ni povezan.

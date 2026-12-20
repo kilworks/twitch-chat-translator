@@ -26,6 +26,6 @@ Nėra nei paskyros, nei mano serverio. Analitika išjungta, kol pats jos neįjun
 
 Kam skirtas kiekvienas leidimas: saugykla tavo nustatymams ir vertimų talpyklai; twitch.tv ir transliacijos valdymo skydas adresu dashboard.twitch.tv, kad pokalbyje būtų rodomi vertimai; Twitch kalbos užklausa ir 7TV, BetterTTV bei FrankerFaceZ emote'ų sąrašai, kad emote'ų pavadinimai niekada nebūtų verčiami; varikliai, kuriuos plėtinys gali kviesti (Google, DeepL, MyMemory ir Lingva); pažadinimo laikmatis, kad vertėjas išliktų pasirengęs, kol žiūri; savo skripto įkėlimas iš naujo į Twitch korteles, kurios jau atidarytos diegiant ar atnaujinant, kad jos toliau versty be perkrovimo; ir vienos savos funkcijos paleidimas Twitch puslapyje, kad vertimas būtų įrašytas į pranešimo laukelį, kai jį įterpi. Ranka įdiegta kopija taip pat skaito GitHub leidimų puslapį, kad praneštų apie naujesnę versiją, su ta užklausa nieko nesiųsdama.
 
-NEMOKAMA IR ATVIRO KODO
+NEMOKAMA IR PRIEINAMO PIRMINIO KODO
 
-Kodas viešas pagal MIT licenciją adresu github.com/kilworks/twitch-chat-translator. Apie klaidas ir norimas kalbas rašyk ten; leidimų puslapyje matyti, kas pasikeitė kiekvienoje versijoje. Twitch Chat Translator yra nepriklausomas projektas, nesusijęs su Twitch.
+Kodas viešas pagal MITNC-1.0 licenciją adresu github.com/kilworks/twitch-chat-translator. Apie klaidas ir norimas kalbas rašyk ten; leidimų puslapyje matyti, kas pasikeitė kiekvienoje versijoje. Twitch Chat Translator yra nepriklausomas projektas, nesusijęs su Twitch.

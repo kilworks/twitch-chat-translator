@@ -26,6 +26,6 @@ VAD SOM LÄMNAR DIN WEBBLÄSARE
 
 Chattext går bara till den översättningsmotor du valt, och det gör ditt utkast också så länge förhandsvisningen medan du skriver är på. Med Google, MyMemory eller Lingva är det texten i varje meddelande, utan kanalen och utan namnet på den som skrev. Med DeepL skickas de senaste chattraderna med som sammanhang, tillsammans med namnen på dem som skrev, så att översättningen passar samtalet. Det är vad raden "webbplatsinnehåll" i behörigheterna ovan syftar på. Det finns inget konto och ingen server av mig. Utöver den motor du valt pratar tillägget med Twitch, för att fråga efter kanalens språk och id; med 7TV, BetterTTV och FrankerFaceZ, för att fråga efter kanalens emotenamn, vilket låter dem se kanalens id och inget mer; och, i en kopia som installerats för hand, med GitHubs releasesida för att tala om när en nyare version finns, utan att skicka något med den förfrågan. Om du kryssar i det valfria "teknisk data och interaktionsdata" skickar tillägget också en daglig anonym räkning av använda motorer, fel och hastighet till Google Analytics, aldrig dina meddelanden, namn eller kanaler.
 
-GRATIS OCH ÖPPEN KÄLLKOD
+GRATIS MED TILLGÄNGLIG KÄLLKOD
 
-Koden är öppen under MIT-licensen på github.com/kilworks/twitch-chat-translator. Rapportera fel eller be om ett språk där. Twitch Chat Translator är ett oberoende projekt, utan koppling till Twitch.
+Koden är tillgänglig under MITNC-1.0-licensen på github.com/kilworks/twitch-chat-translator. Rapportera fel eller be om ett språk där. Twitch Chat Translator är ett oberoende projekt, utan koppling till Twitch.

@@ -26,6 +26,6 @@ No hay cuenta ni servidor mío. Las analíticas están desactivadas salvo que ac
 
 Para qué sirve cada permiso: almacenamiento, para tus ajustes y la caché de traducciones; twitch.tv, y el gestor del stream en dashboard.twitch.tv, para mostrar las traducciones en el chat; la consulta de idioma de Twitch y las listas de emotes de 7TV, BetterTTV y FrankerFaceZ, para que los nombres de emotes nunca se traduzcan; los motores a los que puede llamar (Google, DeepL, MyMemory y Lingva); un temporizador de activación, para que el traductor siga listo mientras miras; recargar su propio script en las pestañas de Twitch ya abiertas cuando la instalas o actualizas, para que sigan traduciendo sin recargar la página; y ejecutar una función propia en la página de Twitch, para escribir una traducción en la caja de mensajes cuando la insertas. Una copia instalada a mano también lee la página de versiones de GitHub para avisarte de que existe una más nueva, y no envía nada con esa petición.
 
-GRATIS Y DE CÓDIGO ABIERTO
+GRATIS Y CON EL CÓDIGO DISPONIBLE
 
-El código es público, con licencia MIT, en github.com/kilworks/twitch-chat-translator. Allí puedes informar de errores o pedir un idioma; la página de versiones recoge lo que cambió en cada una. Twitch Chat Translator es un proyecto independiente, sin relación con Twitch.
+El código es público, con licencia MITNC-1.0, en github.com/kilworks/twitch-chat-translator. Allí puedes informar de errores o pedir un idioma; la página de versiones recoge lo que cambió en cada una. Twitch Chat Translator es un proyecto independiente, sin relación con Twitch.

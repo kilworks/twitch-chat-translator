@@ -26,6 +26,6 @@ CO OPOUŠTÍ VÁŠ PROHLÍŽEČ
 
 Text z chatu jde jen do překladového enginu, který jste zvolili, stejně jako váš koncept, dokud je zapnutý náhled odpovědi. U Googlu, MyMemory nebo Lingvy je to text každé zprávy, bez kanálu a bez jména autora. U DeepL jde jako kontext i několik posledních řádků chatu se jmény těch, kdo je napsali, aby překlad seděl do konverzace. Právě to znamená řádek „obsah webu“ v oprávněních výše. Neexistuje žádný účet ani můj server. Kromě enginu, který jste zvolili, rozšíření komunikuje s Twitchem, aby se zeptalo na jazyk a id kanálu; s 7TV, BetterTTV a FrankerFaceZ, aby se zeptalo na názvy emotikon kanálu, čímž jim sdělí id kanálu a nic víc; a v ručně nainstalované kopii se stránkou vydání na GitHubu, aby vám oznámilo novější verzi, přičemž s tímto požadavkem neposílá nic. Pokud zaškrtnete volitelnou položku "technická data a data o interakcích", posílá navíc do Google Analytics denní anonymní počet použitých enginů, chyb a rychlosti, nikdy vaše zprávy, jména ani kanály.
 
-ZDARMA A S OTEVŘENÝM KÓDEM
+ZDARMA A S DOSTUPNÝM ZDROJOVÝM KÓDEM
 
-Kód je veřejný pod licencí MIT na github.com/kilworks/twitch-chat-translator. Chyby a žádosti o nové jazyky hlaste tam. Twitch Chat Translator je nezávislý projekt, který s Twitchem nijak nesouvisí.
+Kód je veřejný pod licencí MITNC-1.0 na github.com/kilworks/twitch-chat-translator. Chyby a žádosti o nové jazyky hlaste tam. Twitch Chat Translator je nezávislý projekt, který s Twitchem nijak nesouvisí.

@@ -16,7 +16,7 @@ Free, no account, nothing to set up. 43 languages, in the chat and in the extens
 [![Firefox Add-on](https://img.shields.io/amo/v/twitch-chat-translator-pkkls?label=Firefox%20Add-on&color=9146ff)](https://addons.mozilla.org/firefox/addon/twitch-chat-translator-pkkls/)
 [![CI](https://github.com/kilworks/twitch-chat-translator/actions/workflows/ci.yml/badge.svg)](https://github.com/kilworks/twitch-chat-translator/actions/workflows/ci.yml)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/kilworks/twitch-chat-translator/badge)](https://scorecard.dev/viewer/?uri=github.com/kilworks/twitch-chat-translator)
-[![MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![MITNC-1.0](https://img.shields.io/badge/license-MITNC--1.0-blue.svg)](LICENSE)
 
 <img src="screenshots/demo.gif" alt="Spanish chat messages arrive one by one, each with its English translation underneath; then an English reply is typed, a Spanish preview appears above the chat box, and Tab swaps it in" width="360">
 
@@ -267,7 +267,7 @@ and it gets patched.
 <summary><b>Is this made by Twitch?</b></summary>
 <br>
 
-No. It is an independent open-source project, not affiliated with Twitch.
+No. It is an independent, source-available project, not affiliated with Twitch.
 
 </details>
 
@@ -384,4 +384,4 @@ Updated every day. Store totals count everyone who installed the extension; the 
 
 ## License
 
-MIT. Not affiliated with Twitch.
+[MITNC-1.0](LICENSE): the MIT terms for everyone except Anthropic, PBC, which gets no rights. Source available, not OSI open source. Not affiliated with Twitch.

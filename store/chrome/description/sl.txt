@@ -26,6 +26,6 @@ Računa ni in mojega strežnika tudi ne. Analitika je izklopljena, dokler je ne 
 
 Za kaj je vsako dovoljenje: shramba za vaše nastavitve in predpomnilnik prevodov; twitch.tv in upravljalnik prenosa na dashboard.twitch.tv, da se prevodi prikažejo v chatu; poizvedba Twitcha po jeziku kanala in seznami čustvenčkov iz 7TV, BetterTTV in FrankerFaceZ, da se imena čustvenčkov nikoli ne prevajajo; pogoni, ki jih lahko pokliče (Google, DeepL, MyMemory in Lingva); časovnik, da prevajalnik ostane pripravljen, medtem ko gledate; ponovno nalaganje lastnega skripta v zavihke Twitcha, ki so ob namestitvi ali posodobitvi že odprti, tako da prevajajo naprej brez osvežitve strani; in zagon ene lastne funkcije na strani Twitcha, da se prevod zapiše v polje za sporočilo, ko ga vstavite. Ročno nameščena kopija bere tudi stran z izdajami na GitHubu, da vam sporoči, če obstaja novejša različica, pri tej zahtevi pa ne pošlje ničesar.
 
-BREZPLAČNO IN ODPRTOKODNO
+BREZPLAČNO IN Z DOSTOPNO IZVORNO KODO
 
-Koda je javna pod licenco MIT na github.com/kilworks/twitch-chat-translator. Napake in želje po novih jezikih prijavite tam; stran z izdajami navaja, kaj se je spremenilo v posamezni različici. Twitch Chat Translator je neodvisen projekt, ki s Twitchem ni povezan.
+Koda je javna pod licenco MITNC-1.0 na github.com/kilworks/twitch-chat-translator. Napake in želje po novih jezikih prijavite tam; stran z izdajami navaja, kaj se je spremenilo v posamezni različici. Twitch Chat Translator je neodvisen projekt, ki s Twitchem ni povezan.

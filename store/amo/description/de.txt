@@ -26,6 +26,6 @@ WAS DEINEN BROWSER VERLÄSST
 
 Der Chattext geht nur an die Übersetzungs-Engine, die du gewählt hast, ebenso dein Entwurf, solange die Vorschau beim Schreiben an ist. Bei Google, MyMemory oder Lingva ist das der Text jeder Nachricht, ohne den Kanal und ohne den Namen des Schreibenden. Bei DeepL gehen die letzten Chatzeilen als Kontext mit, samt den Namen der Schreibenden, damit die Übersetzung zum Gespräch passt. Darauf bezieht sich die Zeile "Website-Inhalte" in den Berechtigungen oben. Es gibt kein Konto und keinen Server von mir. Außer mit der Engine, die du gewählt hast, spricht die Erweiterung mit Twitch, um Sprache und ID des Kanals zu erfragen; mit 7TV, BetterTTV und FrankerFaceZ, um die Emote-Namen des Kanals zu erfragen, was ihnen die ID des Kanals verrät und sonst nichts; und, in einer von Hand installierten Kopie, mit der GitHub-Releases-Seite, um dir zu sagen, wenn es eine neuere Version gibt, wobei sie bei dieser Anfrage nichts mitsendet. Wenn du die optionale Auswahl "Technische und Interaktionsdaten" ankreuzt, sendet sie außerdem einmal täglich eine anonyme Zählung von genutzten Engines, Fehlern und Geschwindigkeit an Google Analytics, nie deine Nachrichten, Namen oder Kanäle.
 
-KOSTENLOS UND OPEN SOURCE
+KOSTENLOS, QUELLCODE EINSEHBAR
 
-Der Code ist öffentlich, unter der MIT-Lizenz, auf github.com/kilworks/twitch-chat-translator. Dort kannst du Fehler melden oder um eine Sprache bitten. Twitch Chat Translator ist ein unabhängiges Projekt und steht in keiner Verbindung zu Twitch.
+Der Code ist öffentlich, unter der MITNC-1.0-Lizenz, auf github.com/kilworks/twitch-chat-translator. Dort kannst du Fehler melden oder um eine Sprache bitten. Twitch Chat Translator ist ein unabhängiges Projekt und steht in keiner Verbindung zu Twitch.
