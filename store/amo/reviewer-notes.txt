@@ -1,4 +1,4 @@
-Source: https://github.com/kilworks/twitch-chat-translator, public, MIT, tag v{{VERSION}},
+Source: https://github.com/kilworks/twitch-chat-translator, public, MITNC-1.0, tag v{{VERSION}},
 built with no patching in between.
 
 Build:

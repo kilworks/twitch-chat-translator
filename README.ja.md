@@ -16,7 +16,7 @@
 [![Firefox Add-on](https://img.shields.io/amo/v/twitch-chat-translator-pkkls?label=Firefox%20Add-on&color=9146ff)](https://addons.mozilla.org/firefox/addon/twitch-chat-translator-pkkls/)
 [![CI](https://github.com/kilworks/twitch-chat-translator/actions/workflows/ci.yml/badge.svg)](https://github.com/kilworks/twitch-chat-translator/actions/workflows/ci.yml)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/kilworks/twitch-chat-translator/badge)](https://scorecard.dev/viewer/?uri=github.com/kilworks/twitch-chat-translator)
-[![MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![MITNC-1.0](https://img.shields.io/badge/license-MITNC--1.0-blue.svg)](LICENSE)
 
 <img src="screenshots/demo.gif" alt="スペイン語のチャットメッセージが一つずつ届き、それぞれの下に英語の訳が表示されます。続いて英語の返信を入力すると、チャット欄の上にスペイン語のプレビューが現れ、Tab を押すとそれに置き換わります" width="360">
 
@@ -224,7 +224,7 @@ Twitch はときどきチャットの構造を変えます。[issue](https://git
 <summary><b>Twitch の公式？</b></summary>
 <br>
 
-いいえ。Twitch とは関係のない、独立したオープンソースのプロジェクトです。
+いいえ。Twitch とは関係のない、独立した、ソースコード公開のプロジェクトです。
 
 </details>
 
@@ -323,4 +323,4 @@ node test/e2e/store-shots-fixture.mjs --gif             # English store screensh
 
 ## ライセンス
 
-MIT。Twitch とは関係ありません。
+[MITNC-1.0](LICENSE)。Twitch とは関係ありません。

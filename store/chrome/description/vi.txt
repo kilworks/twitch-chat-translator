@@ -26,6 +26,6 @@ Không có tài khoản và không có máy chủ của tôi. Phân tích luôn 
 
 Mỗi quyền dùng để làm gì: storage cho cài đặt và bộ nhớ đệm bản dịch; quyền truy cập twitch.tv, và trình quản lý stream trên dashboard.twitch.tv, để hiện bản dịch trong chat; quyền tra cứu ngôn ngữ của Twitch và truy cập danh sách emote của 7TV, BetterTTV và FrankerFaceZ, để tên emote không bao giờ bị dịch; quyền truy cập các công cụ dịch mà nó có thể gọi (Google, DeepL, MyMemory và Lingva); một bộ hẹn giờ đánh thức để trình dịch luôn sẵn sàng khi bạn xem; quyền nạp lại script của chính nó vào các tab Twitch đang mở khi bạn cài đặt hoặc cập nhật, để chúng tiếp tục dịch mà không cần tải lại trang; và quyền chạy một hàm của chính nó trong trang Twitch để ghi bản dịch vào ô soạn tin khi bạn chèn nó. Ở bản cài thủ công, nó cũng đọc trang GitHub releases để báo cho bạn khi có phiên bản mới, và không gửi gì kèm theo yêu cầu đó.
 
-MIỄN PHÍ VÀ MÃ NGUỒN MỞ
+MIỄN PHÍ VÀ CÓ SẴN MÃ NGUỒN
 
-Mã nguồn công khai theo giấy phép MIT tại github.com/kilworks/twitch-chat-translator. Báo lỗi hoặc yêu cầu thêm ngôn ngữ ở đó; thay đổi của từng phiên bản nằm ở trang releases. Twitch Chat Translator là dự án độc lập, không liên kết với Twitch.
+Mã nguồn công khai theo giấy phép MITNC-1.0 tại github.com/kilworks/twitch-chat-translator. Báo lỗi hoặc yêu cầu thêm ngôn ngữ ở đó; thay đổi của từng phiên bản nằm ở trang releases. Twitch Chat Translator là dự án độc lập, không liên kết với Twitch.

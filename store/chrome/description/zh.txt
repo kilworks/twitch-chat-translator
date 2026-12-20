@@ -26,6 +26,6 @@ Twitch Chat Translator 是一款免费的 Twitch 直播聊天翻译扩展。用�
 
 各项权限的用途：存储权限，用于保存你的设置和翻译缓存；访问 twitch.tv 以及 dashboard.twitch.tv 上的直播管理器，用于在聊天中显示译文；访问 Twitch 的语言查询以及 7TV、BetterTTV 和 FrankerFaceZ 的表情列表，这样表情名称就不会被翻译；访问它可能调用的引擎（Google、DeepL、MyMemory 和 Lingva）；一个唤醒定时器，让翻译器在你观看时保持就绪；在安装或更新时把自己的脚本重新载入已经打开的 Twitch 标签页，这样无需刷新就能继续翻译；以及在 Twitch 页面中运行它自己的一个函数，在你插入译文时把它写入消息框。手动安装的版本还会读取 GitHub 的发布页面，以便在有新版本时通知你，这个请求不携带任何内容。
 
-免费开源
+免费，源代码公开
 
-代码以 MIT 许可证公开：github.com/kilworks/twitch-chat-translator。错误报告和语言请求都可以在那里提交，发布页面列出了每个版本的更新内容。Twitch Chat Translator 是一个独立项目，与 Twitch 无关。
+代码以 MITNC-1.0 许可证公开：github.com/kilworks/twitch-chat-translator。错误报告和语言请求都可以在那里提交，发布页面列出了每个版本的更新内容。Twitch Chat Translator 是一个独立项目，与 Twitch 无关。

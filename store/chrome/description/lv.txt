@@ -26,6 +26,6 @@ Nav ne konta, ne mana servera. Analītika ir izslēgta, kamēr pats to neieslēd
 
 Kam domāta katra atļauja: krātuve taviem iestatījumiem un tulkojumu kešatmiņai; twitch.tv un straumes pārvaldnieks vietnē dashboard.twitch.tv, lai čatā parādītu tulkojumus; Twitch valodas vaicājums un 7TV, BetterTTV un FrankerFaceZ emocijzīmju saraksti, lai emocijzīmju nosaukumi netiktu tulkoti; dzinēji, ko paplašinājums var izsaukt (Google, DeepL, MyMemory un Lingva); modinātājs, lai tulkotājs paliktu gatavs, kamēr skaties; sava skripta atkārtota ielāde Twitch cilnēs, kas instalēšanas vai atjaunināšanas brīdī jau ir atvērtas, lai tās turpinātu tulkot bez atsvaidzināšanas; un vienas savas funkcijas palaišana Twitch lapā, lai tulkojumu ierakstītu ziņas laukā, kad to ievieto. Ar roku instalēta kopija arī nolasa GitHub laidienu lapu, lai paziņotu, ka pieejama jaunāka versija, un ar šo pieprasījumu nesūta neko.
 
-BEZMAKSAS UN AR ATVĒRTO KODU
+BEZMAKSAS UN AR PIEEJAMU PIRMKODU
 
-Kods ir publisks ar MIT licenci vietnē github.com/kilworks/twitch-chat-translator. Par kļūdām un jaunām valodām raksti tur; laidienu lapā var redzēt, kas mainījies katrā versijā. Twitch Chat Translator ir neatkarīgs projekts, kas nav saistīts ar Twitch.
+Kods ir publisks ar MITNC-1.0 licenci vietnē github.com/kilworks/twitch-chat-translator. Par kļūdām un jaunām valodām raksti tur; laidienu lapā var redzēt, kas mainījies katrā versijā. Twitch Chat Translator ir neatkarīgs projekts, kas nav saistīts ar Twitch.

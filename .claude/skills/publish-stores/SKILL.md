@@ -287,7 +287,7 @@ it came from carried the Kick item id, and a tag would have replaced the Kick ex
 
 **AMO, all by API.** `amo.mjs create <firefox.zip> <source.zip> <amo-notes.json> <amo-listing.json>`
 uploads and validates, then `POST /addons/addon/` creates the add-on with its first version
-(`categories: ['social-communication']`, `license: MIT`), attaches the source with a multipart
+(`categories: ['social-communication']`, `custom_license`: MITNC-1.0 read from `LICENSE`), attaches the source with a multipart
 PATCH, sets the notes; `listing` then 34/34. Traps: the obvious slug was another developer's
 (check `GET /addons/addon/<slug>/` first, 200 means taken); slugs take 30 characters at most
 (`twitch-chat-translator-by-pkkls` is 31, so `twitch-chat-translator-pkkls`); reviewer notes take

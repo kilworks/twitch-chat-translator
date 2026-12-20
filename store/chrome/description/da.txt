@@ -26,6 +26,6 @@ Der er ingen konto og ingen server fra min side. Analyse er slået fra, medmindr
 
 Hvad hver tilladelse bruges til: lager til dine indstillinger og oversættelsescachen; twitch.tv og stream manager på dashboard.twitch.tv, for at vise oversættelser i chatten; Twitchs sprogopslag og emote-listerne fra 7TV, BetterTTV og FrankerFaceZ, så emote-navne aldrig oversættes; de motorer, den kan kalde (Google, DeepL, MyMemory og Lingva); et vækkeur, så oversætteren er klar, mens du ser med; at genindlæse sit eget script i Twitch-faner, der allerede er åbne, ved installation eller opdatering, så de bliver ved med at oversætte uden at skulle opdateres; og en egen funktion på Twitch-siden, der skriver en oversættelse ind i beskedfeltet, når du indsætter den. I en kopi, der er installeret i hånden, læser udvidelsen også GitHub-udgivelsessiden for at sige til, når der findes en nyere version, og sender intet med den forespørgsel.
 
-GRATIS OG OPEN SOURCE
+GRATIS MED TILGÆNGELIG KILDEKODE
 
-Koden er offentlig under MIT-licensen på github.com/kilworks/twitch-chat-translator. Meld fejl eller bed om et sprog dér; udgivelsessiden viser, hvad der er ændret i hver version. Twitch Chat Translator er et uafhængigt projekt, uden tilknytning til Twitch.
+Koden er offentlig under MITNC-1.0-licensen på github.com/kilworks/twitch-chat-translator. Meld fejl eller bed om et sprog dér; udgivelsessiden viser, hvad der er ændret i hver version. Twitch Chat Translator er et uafhængigt projekt, uden tilknytning til Twitch.

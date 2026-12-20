@@ -26,6 +26,6 @@ Nincs fiók és nincs saját szerverem. Az analitika ki van kapcsolva, amíg be 
 
 Mire való az egyes engedély: tárhely a beállításaidhoz és a fordítási gyorsítótárhoz; a twitch.tv és a stream manager a dashboard.twitch.tv-n, hogy a fordítások megjelenjenek a chatben; a Twitch nyelvlekérdezése, valamint a 7TV, a BetterTTV és a FrankerFaceZ emote-listái, hogy az emote-neveket soha ne fordítsa le; a hívható motorok (Google, DeepL, MyMemory és Lingva); egy ébresztő időzítő, hogy a fordító kész maradjon, amíg nézel; saját szkriptjének újratöltése a telepítéskor vagy frissítéskor már nyitott Twitch lapokba, így frissítés nélkül is fordítanak tovább; végül egy saját függvény futtatása a Twitch oldalán, hogy a fordítást beírja az üzenetmezőbe, amikor beszúrod. A kézzel telepített példány a GitHub kiadási oldalát is olvassa, hogy jelezze, ha új verzió érhető el, és ezzel a kéréssel semmit nem küld.
 
-INGYENES ÉS NYÍLT FORRÁSKÓDÚ
+INGYENES ÉS ELÉRHETŐ FORRÁSKÓDÚ
 
-A kód nyilvános, MIT licenc alatt, a github.com/kilworks/twitch-chat-translator címen. Hibákat és nyelvi kéréseket ott jelezhetsz; a kiadások oldalán olvasható, mi változott az egyes verziókban. A Twitch Chat Translator független projekt, nem áll kapcsolatban a Twitchcsel.
+A kód nyilvános, MITNC-1.0 licenc alatt, a github.com/kilworks/twitch-chat-translator címen. Hibákat és nyelvi kéréseket ott jelezhetsz; a kiadások oldalán olvasható, mi változott az egyes verziókban. A Twitch Chat Translator független projekt, nem áll kapcsolatban a Twitchcsel.

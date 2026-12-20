@@ -26,6 +26,6 @@ Tiliä ei ole, eikä minulla ole palvelinta. Analytiikka pysyy pois päältä, e
 
 Mihin kukin käyttöoikeus on tarkoitettu: tallennustila asetuksillesi ja käännösvälimuistille; twitch.tv ja stream manager osoitteessa dashboard.twitch.tv, jotta käännökset näkyvät chatissa; Twitchin kielikysely sekä 7TV:n, BetterTTV:n ja FrankerFaceZ:n emote-luettelot, jotta emote-nimiä ei koskaan käännetä; moottorit, joita laajennus voi kutsua (Google, DeepL, MyMemory ja Lingva); herätysajastin, jotta kääntäjä pysyy valmiina katsoessasi; oman skriptin lataaminen uudelleen jo avoimiin Twitch-välilehtiin asennuksen tai päivityksen yhteydessä, jotta ne jatkavat kääntämistä ilman sivun päivitystä; ja oma toiminto Twitch-sivulla, joka kirjoittaa käännöksen viestikenttään, kun lisäät sen. Käsin asennetussa kopiossa laajennus lukee myös GitHubin julkaisusivua kertoakseen, kun uudempi versio on olemassa, eikä lähetä pyynnön mukana mitään.
 
-ILMAINEN JA AVOIN LÄHDEKOODI
+ILMAINEN JA LÄHDEKOODI SAATAVILLA
 
-Koodi on julkinen MIT-lisenssillä osoitteessa github.com/kilworks/twitch-chat-translator. Siellä voit ilmoittaa virheistä tai pyytää kieltä; julkaisusivulla näkyy, mitä kussakin versiossa on muuttunut. Twitch Chat Translator on itsenäinen projekti, jolla ei ole yhteyttä Twitchiin.
+Koodi on julkinen MITNC-1.0-lisenssillä osoitteessa github.com/kilworks/twitch-chat-translator. Siellä voit ilmoittaa virheistä tai pyytää kieltä; julkaisusivulla näkyy, mitä kussakin versiossa on muuttunut. Twitch Chat Translator on itsenäinen projekti, jolla ei ole yhteyttä Twitchiin.
