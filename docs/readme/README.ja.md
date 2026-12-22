@@ -67,7 +67,7 @@ GitHub Actions、InstaBox、Modal に詳しい方へ：[プロジェクトで行
 6. [翻訳エンジン・MQM 品質評価・プロバイダー障害モード](#6-翻訳エンジンmqm-品質評価プロバイダー障害モード)
 7. [ライブチャットの言語特性：短文・翻字・笑い表現・キーボードスマッシュ・エモートノイズ](#7-ライブチャットの言語特性短文翻字笑い表現キーボードスマッシュエモートノイズ)
 8. [実行時性能・ヒープ安定性・Twitch マルチサーフェス DOM 設計](#8-実行時性能ヒープ安定性twitch-マルチサーフェス-dom-設計)
-9. [バンドル設計・リリース年表（v1.0.0 から v1.4.1）・6 プラットフォーム姉妹拡張機能ファミリー](#9-バンドル設計リリース年表v100-から-v1416-プラットフォーム姉妹拡張機能ファミリー)
+9. [バンドル設計・リリース年表（v1.0.0 から v1.4.2）・6 プラットフォーム姉妹拡張機能ファミリー](#9-バンドル設計リリース年表v100-から-v1426-プラットフォーム姉妹拡張機能ファミリー)
 10. [プライバシー・セキュリティ攻撃面・秘密情報分離・サプライチェーン来歴](#10-プライバシーセキュリティ攻撃面秘密情報分離サプライチェーン来歴)
 11. [検証エンジニアリング：2,550 件超の単体テスト・43 個のオフラインブラウザゲート・実運用テレメトリ](#11-検証エンジニアリング2550-件超の単体テスト43-個のオフラインブラウザゲート実運用テレメトリ)
 12. [棄却仮説・行き止まり・赤証人により検出されたバグの全目録](#12-棄却仮説行き止まり赤証人により検出されたバグの全目録)
@@ -110,7 +110,7 @@ Twitch Chat Translator は [Kick Chat Translator](https://github.com/kilworks/ki
 
 ### 本番稼働状況と正直な制約事項
 
-`Twitch Chat Translator v1.4.1` は Chrome Web Store と Mozilla Add-ons の両方で公開中です（2026-12-19 時点でストア合計 `208` ユーザー、7 日間で `+48` ユーザー、7 日間のオプトイン翻訳行数は `47.6k` 行）。以下の計測値には 6 つの明示的な制約があります。
+`Twitch Chat Translator v1.4.2` は Chrome Web Store と Mozilla Add-ons の両方で公開中です（2026-12-19 時点でストア合計 `208` ユーザー、7 日間で `+48` ユーザー、7 日間のオプトイン翻訳行数は `47.6k` 行）。以下の計測値には 6 つの明示的な制約があります。
 
 1. **層化サンプルと自然言語分布の差異。** 主要な多言語チャットベンチマーク（`2,000` + `963` + `5,248` 行）は配信言語宣言ごとに層化抽出しています（可能な言語で `>= 30` 行）。言語別の精度と誤りコストを測るものであり、Twitch 全体の世界的な自然トラフィック比率ではありません。
 2. **モデル審査員・モデルアノテーターのみによる評価。** MQM 翻訳ペナルティとチャット言語の正解ラベルは 2 名の独立したブラインド LLM 審査員/アノテーターによるもので（言語 kappa `0.95 から 0.96`、MQM kappa `0.73 から 0.81`）、有償のネイティブ人間アノテーターではありません。Twitch/Kick のチャンネル言語メタデータ自体も、漢字のみの行では日本語の **11.0%**、中国語の **4.5%** でアノテーターと不一致でした。
@@ -442,7 +442,7 @@ Twitch の配信言語コードは中国語に対して単一の `zh` しか持�
 | **1 行あたり DOM コスト** | `row-cost.mjs`（`600` 行、DOM 上限 `60`、強制レイアウト） | **0.2 ms p50**、**0.3 ms p95**、**0.4 ms max**（全 4 四半期で平坦） | `16.7 ms`（60 Hz；**55 倍**の余裕、約 `5,000` 行/秒） |
 | **ウォームオフライン E2E 遅延** | `metrics-offline.mjs`（`n = 26`、ローカル疑似エンジン） | **44 ms p50**、**45 ms p95**、**82 ms max**（結合器待機 `41 ms` = コード約 `3-4 ms`） | - |
 | **結合器 `40 ms` ウィンドウ** | 3 件バーストのアブレーション（`24` 翻訳） | `40 ms` 削除で疎チャットは `44 ms` 短縮するが呼び出しが **6 -> 15（2.5 倍）** に増加 | 維持（`40 ms`） |
-| **高速チャット `"..."` 遅延（`25` msg/s）** | 並列計測（`20` & `25` msg/s、`v1.1.1`） | プレースホルダー **780 -> 145/分（-81.4%）**、拡張タスク **-30%**、レイアウト **-60%** | `master` でさらに `1 s` に調整 |
+| **高速チャット `"..."` 遅延（`25` msg/s）** | 並列計測（`20` & `25` msg/s、`v1.1.1`） | プレースホルダー **780 -> 145/分（-81.4%）**、拡張タスク **-30%**、レイアウト **-60%** | `v1.4.2` でさらに `1 s` に調整 |
 | **コールドスタート初回描画** | `cold-start.mjs`（新規プロファイル、`5` 回） | **278 ms p50**（`269-300 ms`）対 ウォーム対照 **47 ms**（初回起動 `+231 ms`） | `< 1,000 ms` |
 | **MV3 サービスワーカー強制終了** | `worker-eviction.mjs`（CDP `Target.closeTarget`、`5` 回） | 強制終了後 **81 ms** 対 ウォーム **46 ms**（復帰 **+35 ms**）、欠損 **0/5** | `< 250 ms`、欠損 `0` |
 | **起動競合（`document_idle`）** | `probe-startup-race.mjs`（`19` 件、`41 ms` 印前に `8` 件到着） | 欠損 **0/19** | 欠損 `0` |
@@ -464,7 +464,7 @@ Twitch のチャット画面では、Kick には存在しない 5 つのプラ�
 
 ---
 
-## 9. バンドル設計・リリース年表（v1.0.0 から v1.4.1）・6 プラットフォーム姉妹拡張機能ファミリー
+## 9. バンドル設計・リリース年表（v1.0.0 から v1.4.2）・6 プラットフォーム姉妹拡張機能ファミリー
 
 ![バンドル重量推移と姉妹整合性の成長（TCT v1.0.0 から v1.4.1）](../../figures/fig7_bundle_and_engineering_evolution.png)
 *図 7：(a) 2 回の構造削減により `popup.js` は `1,010.7 KB -> 162.9 KB`（`-84.0%`、`v1.1.2` 単一ロケール遅延読込）、`content.js` は `269.9 KB -> 161.0 KB`（`-40.4%`、`v1.4.0` SW 内 `st3all-lin`）へ縮小。(b) 単体テストファイル数は `90`（`v1.0.0`）から `143`（`v1.4.1` で `2,550+` 件通過）へ拡大。(c) `sister.txt` 収束により KCT と TCT 間で `325` パスをバイト同一に固定し、毎 PR で `.github/workflows/sister.yml` が検証。*
@@ -475,17 +475,18 @@ Twitch のチャット画面では、Kick には存在しない 5 つのプラ�
 
 | 公開リポジトリ（`kilworks/...`） | プラットフォーム | バージョン | ストア状況 | プラットフォーム固有設計 |
 |---|---|---|---|---|
-| **[twitch-chat-translator](https://github.com/kilworks/twitch-chat-translator)** *（本リポジトリ）* | Twitch（`www`/`m`/`dashboard.twitch.tv`） | **1.4.1** | [CWS](https://chromewebstore.google.com/detail/twitch-chat-translator/cbfmiinjkceibkpdodaegnmpbeiempib) & [AMO](https://addons.mozilla.org/firefox/addon/twitch-chat-translator-pkkls/) | 7 サーフェス（`all_frames: true`）；`gql.twitch.tv` + `7tv.io`/`BTTV`/`FFZ` API（429 キャッシュ保持）；モデレーター削除同期；7TV/BTTV に Tab 優先譲渡；`Alt+Shift+T`；Firefox `>= 121`；オプトイン GA4。 |
+| **[twitch-chat-translator](https://github.com/kilworks/twitch-chat-translator)** *（本リポジトリ）* | Twitch（`www`/`m`/`dashboard.twitch.tv`） | **1.4.2** | [CWS](https://chromewebstore.google.com/detail/twitch-chat-translator/cbfmiinjkceibkpdodaegnmpbeiempib) & [AMO](https://addons.mozilla.org/firefox/addon/twitch-chat-translator-pkkls/) | 7 サーフェス（`all_frames: true`）；`gql.twitch.tv` + `7tv.io`/`BTTV`/`FFZ` API（429 キャッシュ保持）；モデレーター削除同期；7TV/BTTV に Tab 優先譲渡；`Alt+Shift+T`；Firefox `>= 121`；オプトイン GA4。 |
 | **[kick-chat-translator](https://github.com/kilworks/kick-chat-translator)** | Kick（`kick.com`） | **3.9.2** | [CWS](https://chromewebstore.google.com/detail/kick-chat-translator/nkkjmbkmacbdkboijmnhjnblcaiclhni) & [AMO](https://addons.mozilla.org/firefox/addon/kick-chat-translator/) | ライブ・VOD リプレイ；TanStack Virtual `keepAtBottom` + `2 s` ガード；7TV エモート；`Alt+T` / `Alt+W`；`all_frames: false`；Firefox `>= 121`；オプトイン GA4。 |
 | **[douyin-chat-translator](https://github.com/kilworks/douyin-chat-translator)** | Douyin（`live.douyin.com`） | **1.0.0** | [CWS](https://chromewebstore.google.com/detail/douyin-chat-translator-by/djahhidpfdeeppcjcpmmbkjhfdkhjmia) / AMO 審査中 | 仮想リスト（約 `20` 行）；ハッシュ化クラス回避；ギフト・フォロー通知スキップ；中国語ルーム固定；`followBottom.ts`；テレメトリなし；Firefox `>= 128`。 |
 | **[bilibili-chat-translator](https://github.com/kilworks/bilibili-chat-translator)** | Bilibili（`live.bilibili.com`） | **1.0.0** | [CWS](https://chromewebstore.google.com/detail/bilibili-chat-translator/eafomclgcpopmplgmhkhfbdljffolmnf) / AMO 審査中 | 通常 `#chat-items` リスト（上限 `300` 行）；`.gift-item`/`.chat-emoticon` スキップ；中国語ルーム固定；`followBottom.ts`；テレメトリなし；Firefox `>= 128`。 |
 | **[soop-chat-translator](https://github.com/kilworks/soop-chat-translator)** | SOOP（`play.sooplive.com`） | **1.0.0** | [CWS](https://chromewebstore.google.com/detail/soop-chat-translator-by-k/gadeogiimembkjpkgdbnnokgcabfcohc) / AMO 審査中 | `#chat_area`（上限 `200` 行）；既定韓国語ルーム；`>60 px` 見切れ対策の `followBottom.ts`；SOOP 標準翻訳を無視；テレメトリなし；Firefox `>= 128`。 |
 | **[youtube-chat-translator](https://github.com/kilworks/youtube-chat-translator)** | YouTube（`youtube.com/live_chat*`） | **1.0.0** | 手動 zip リリース | Polymer ライト DOM（`yt-live-chat-text-message-renderer` とスーパーチャット）；`#chatframe` + ポップアウト（`all_frames: true`）；`followBottom.ts`；テレメトリなし；Firefox `>= 128`。 |
 
-### 9.2 リリース年表（`v1.0.0` から `v1.4.1`：274 コミット、11 リリース）
+### 9.2 リリース年表（`v1.0.0` から `v1.4.2`：288 コミット、12 リリース）
 
 | バージョン（日付） | 主要な構造変更と厳密な実測改善 |
 |---|---|
+| **1.4.2**（`2026-12-22`） | 共有上限（既定 `800` 行/分）を各チャンネルの予算の後に消費し、あるチャットで拒否された行が他のチャンネルを圧迫しないように変更；応答待ち中の重複行は再び無料；1 行ずつの問い合わせを Google が拒否した場合は `1.5 s` から `10 s` 休止；`"..."` 表示は `1,000 ms` 後；手動開始時のポップアップは「このチャンネルではまだ開始していません」と表示。 |
 | **1.4.1**（`2026-12-17`） | MyMemory 連絡先メールを `storage.sync` から端末限定 `storage.local` へ移動；Twitch ページへ Lingva URL を渡さないよう遮断；エクスポートから GA4 選択を除外；7TV/BTTV/FFZ `429`/`5xx` で既知エモート保持（`1 min` 再試行、`20 s` タイムアウト）；コンポーザー修正（隣接エモート、`"Other"`/手話チャンネルフォールバック、チャンネル切替、分離オーバーレイ）；深夜アイドル GA4 送信。 |
 | **1.4.0**（`2026-12-12`） | `franc-min` を置き換える SW 内 **`st3all-lin`**（`3.01 MB` int8、FNV-1a）を出荷：`test2` コスト **Brave -58% / Chrome -49% / Firefox -43%**、`content.js` **269,928 -> 160,989 B（-40.4%）**；大小文字正規化 LID キャッシュ；MyMemory 連絡先メール（日次 `5,000 -> 50,000` 語）；停止済み `lingva.lunar.icu` と未使用 `deeplBudgetPct` を削除。 |
 | **1.3.0**（`2026-12-03`） | 共有 `sister.txt` エンジン整合化（`320` ファイル）；ラベル付き Twitch `46,935` 行で高確信誤答が **375 -> 313（-16.5%）**；全大文字小文字化（**104 対 32**）；チャンネル別リクエスト予算；チャンネル言語再試行（**598 -> 310**）；MyMemory 同一言語修正（`137/399`）；ボットコマンドフィルター；**Node 26、Tailwind 4、Preact 11、TypeScript 7**（キャプチャ `12/14` ピクセル一致；Chrome `>= 111`、Firefox `121`）。 |

@@ -1,11 +1,9 @@
-Fixes only. The translation preview of a draft now stays above the message box when a menu or window is open elsewhere on the page, instead of jumping to the top of the chat.
+Fixes only.
 
-The MyMemory contact email now stays on this device, as its field says. Version 1.4.0 saved it with the synced settings, so it travelled to every browser signed into the same account. It is now kept beside the DeepL key, and an email already synced is moved over once. Twitch pages no longer receive the address of your own Lingva server either, and a settings export no longer carries your choice about the anonymous statistics.
+If you chose to start each channel yourself, the popup said "Paused on this channel" about a channel you had not started. It now says "Not started on this channel", with a Start button, in all 43 languages.
 
-The composer is more reliable. Two emotes typed in a row keep the space between them when a translation is inserted, the composer's translation comes back after a change of channel, and a channel whose language is "Other" or sign language no longer makes it translate into a language that does not exist.
+One very busy chat no longer uses up the requests of your other open channels (800 lines a minute for all of them by default), and a repeated message still waiting for its answer no longer counts against the channel.
 
-The anonymous statistics of a finished day are now sent even when the browser was idle at midnight.
+When Google starts refusing messages one by one, it is left alone for 1.5 to 10 seconds instead of being asked again at once.
 
-7TV, BTTV and FFZ emotes are kept when their service refuses or breaks down. Before, a busy or failing service made the extension think a channel had no emotes for a few minutes, and their names were translated as words. The last known names stay in use and the service is asked again after a minute.
-
-Smaller fixes: the language just chosen on a channel named with digits only is no longer forgotten at once when the memory is full, the arrow of the lists in the options no longer sits on the text in right-to-left languages, and the popup no longer shows an error when only the update check or the DeepL quota fails to answer.
+The "…" on a line waiting for its translation appears after one second instead of a quarter of a second: about ten times fewer of them, measured on a fast Kick chat with the same code.
