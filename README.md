@@ -685,7 +685,7 @@ node scripts/sister.mjs copy ../kick-chat-translator
 - `src/shared/`: shared types, `lid/model.ts` (`LID1` int8 decoder & FNV-1a hasher), `i18n/` (43 UI locales), `tailwind.css` (Tailwind 4 theme), `bots.ts`.
 - `src/popup/` & `src/options/`: Preact 11 + Tailwind 4 toolbar popup (`163 KB` lazy 1-locale) and 6-tab Options page.
 - `public/lid/st3all-lin.bin`: `3,014,974`-byte int8 language-identification weights (FNV-1a verified, lazy-loaded in SW).
-- `docs/`: [han-detection.md](docs/han-detection.md), [STREAM-LEXICON.md](docs/STREAM-LEXICON.md), [ROADMAP.md](docs/ROADMAP.md), [HANDOFF-lang-matrix.md](docs/HANDOFF-lang-matrix.md).
+- `docs/`: [PRODUCT.md](docs/PRODUCT.md) and [DESIGN.md](docs/DESIGN.md) (principles, read by [CLAUDE.md](CLAUDE.md)), [han-detection.md](docs/han-detection.md), [STREAM-LEXICON.md](docs/STREAM-LEXICON.md), [ROADMAP.md](docs/ROADMAP.md), [HANDOFF-lang-matrix.md](docs/HANDOFF-lang-matrix.md).
 - `figures/`: [data.json](figures/data.json), [make_figures.py](figures/make_figures.py), and all 11 rendered figures (`fig0` to `fig10`).
 - `screenshots/`: `demo.gif`, `chat.png`, `popup.png`, `compose.png`, `languages.png`.
 - `test/e2e/` & `test/audits/`: `43` offline gates, Twitch DOM/compose/live harnesses, static/a11y/RTL/weight audits.
