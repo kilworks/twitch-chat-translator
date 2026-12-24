@@ -141,6 +141,9 @@ const RESERVED = new Set([
  */
 export function channelFromPath(pathname: string): string | undefined {
   const parts = pathname.split('/').filter(Boolean).map((p) => p.toLowerCase());
+  // The dashboard and mod view pop out under their own prefix: /popout/u/<login>/stream-manager/...,
+  // /popout/moderator/<login>/... Read as /popout/<login>, every channel there was "u" or "moderator".
+  if (parts[0] === 'popout' && (parts[1] === 'u' || parts[1] === 'moderator') && parts[2] !== 'chat') parts.shift();
   const [first, second] = parts;
   if (!first) return undefined;
   if (first === 'popout' || first === 'embed' || first === 'moderator' || first === 'u') return second || undefined;
