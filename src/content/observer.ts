@@ -209,19 +209,19 @@ export class ChatObserver {
   /** Deleted lines kept on screen, when the reader asked for it. */
   private kept: KeptLines | undefined;
 
-  /** A row with nothing to translate (a lone emote, a deleted line): no message is handed on for it. */
-  private onWordless: ((row: Element, deleted: boolean) => void) | undefined;
+  /** A row no message is handed on for: nothing to translate (a lone emote, a deleted line), or read again unchanged. */
+  private onUntold: ((row: Element, deleted: boolean) => void) | undefined;
 
   constructor(
     cb: Callback,
     attachWhenHidden: () => boolean = () => false,
     kept?: KeptLines,
-    onWordless?: (row: Element, deleted: boolean) => void,
+    onUntold?: (row: Element, deleted: boolean) => void,
   ) {
     this.cb = cb;
     this.attachWhenHidden = attachWhenHidden;
     this.kept = kept;
-    this.onWordless = onWordless;
+    this.onUntold = onUntold;
   }
 
   start(): void {
@@ -391,7 +391,7 @@ export class ChatObserver {
       this.kept?.keepHere(row, target, extractUsername(row));
       removeAllArtifacts(target);
       row.setAttribute(PROCESSED_MARK, `${INSTANCE}:deleted`);
-      this.onWordless?.(row, true);
+      this.onUntold?.(row, true);
       return;
     }
     this.watchDeletion(row);
@@ -404,7 +404,7 @@ export class ChatObserver {
       // is exactly what a Kick markup change looks like from in here.
       if (__KT_METRICS__) metrics.count('dom.row.textEmpty');
       if (this.kept?.enabled) this.kept.forget(row, pickInjectionTarget(row));
-      this.onWordless?.(row, false);
+      this.onUntold?.(row, false);
       return;
     }
     const username = extractUsername(row) ?? '';
@@ -417,6 +417,8 @@ export class ChatObserver {
     if (prev === mark) {
       // On screen before the option was turned on: known from now on, so its deletion can keep it.
       this.kept?.rememberAgain(row, text, username);
+      // Its emotes are not in the mark: one drawn after the words may be blocked.
+      this.onUntold?.(row, false);
       return;
     }
     // An id already seen on a node that carries no mark is the same message drawn again in a
