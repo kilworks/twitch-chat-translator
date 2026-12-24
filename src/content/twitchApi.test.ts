@@ -32,6 +32,13 @@ describe('channelFromPath', () => {
     expect(channelFromPath('/u/somechannel/stream-manager')).toBe('somechannel');
   });
 
+  it('reads the pop-outs of the stream manager and the mod view', () => {
+    expect(channelFromPath('/popout/u/SomeChannel/stream-manager/chat')).toBe('somechannel');
+    expect(channelFromPath('/popout/moderator/somechannel/chat')).toBe('somechannel');
+    // Still a channel's own pop-out, whatever the channel is called.
+    expect(channelFromPath('/popout/moderator/chat')).toBe('moderator');
+  });
+
   it('keys a VOD by its id', () => {
     expect(channelFromPath('/videos/123456')).toBe('videos/123456');
   });
