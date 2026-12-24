@@ -48,7 +48,7 @@ nothing is ever sent there.
 
 To translate a chat message, its **text content** (after the extension sets
 aside emotes, URLs, and `@mentions`) is sent to the online engines in your
-settings, in the order you set: when one fails, the next one gets the line. The same goes for the message you are typing while the compose
+settings: when one fails, the next one gets the line. The same goes for the message you are typing while the compose
 preview is on (it is on by default; turn it off in the popup or with Alt+W and
 your drafts go nowhere):
 
@@ -59,7 +59,7 @@ your drafts go nowhere):
 | MyMemory | `api.mymemory.translated.net` | text only (plus your optional contact email if you enter one) |
 | Lingva (optional, off by default) | your own `https://` instance | text only |
 
-The default engine mode is cloud first: chat text goes to the first engine of your list, the next one when it fails, and on-device translation steps in only if they all fail. Choose "On-device only" in the options and the chat you read is translated on your computer; your drafts in the compose preview, a line you translate again with its button, and a few lines the device hands back untranslated still go to the online engines in your settings.
+The default engine mode is cloud first: chat text goes to the online engines in your settings, and on-device translation steps in only if they all fail. Choose "On-device only" in the options and the chat you read is translated on your computer; your drafts in the compose preview, a line you translate again with its button, and a few lines the device hands back untranslated still go to the online engines in your settings.
 
 ### The channel, to Twitch and to three emote services
 
