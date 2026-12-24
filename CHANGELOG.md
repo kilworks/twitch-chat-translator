@@ -51,6 +51,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A message written again after a moderator deleted its first copy is translated. It was taken for a repeat.
 - The newest message stays in view when its translation arrives. On a slow chat the translated line slid under the edge of the chat and stayed there until someone else wrote. That includes a translation that lands while the tab is hidden, or just after a pinned message closes.
 - A translation you double-click to copy no longer stays pale.
+- In a translation into Arabic, Hebrew or Persian, the @name a reply starts with keeps its place at the start of the sentence, on the right, and the punctuation goes to the correct end. The name used to turn the whole sentence left to right. The same goes for the writing preview and for deleted messages you keep.
+- Options say what three settings really do. "On-device only" covers the chat you read: what you type, and a line you translate again, still go online. Saving DeepL depends on the language you translate into, not on the one of the chat. Lines clearly in your language are skipped even with "Skip messages already in target language" off.
 - The invitation to report goes away with the bar.
 - The counter of the bar no longer falls back to zero when the site redraws the chat.
 - A message made only of emoji is never sent to be translated. Those built from several signs (a heart on fire, a flag with a symbol, a keycap digit) were taken for words: under emoji spam they used up requests meant for real sentences.

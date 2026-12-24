@@ -163,7 +163,8 @@ Run down this list:
 ## Privacy
 
 - No account and **no server on our side**.
-- On-device mode: nothing leaves your computer.
+- "On-device only" strategy: the chat you read is translated on your computer. What you type,
+  and a line you translate again with its button, still go to the cloud translator.
 - Cloud mode: a message's text goes **only** to the translator you chose, only to translate it.
 - Anonymous daily usage counts are **off** unless you say yes when asked.
 
