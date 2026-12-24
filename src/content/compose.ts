@@ -169,6 +169,7 @@ export class ComposeController {
     if (next.composeEnabled && next.composeTargetLang !== prevTarget) {
       setComposeTargetLang(this.resolveTarget());
       this.lastSource = undefined;
+      this.seq.next(); // an answer on its way is in the language left behind
       void this.evaluate();
     }
     this.syncChip();
@@ -185,6 +186,7 @@ export class ComposeController {
     if (this.running && this.settings.composeTargetLang === 'auto') {
       setComposeTargetLang(this.resolveTarget());
       this.lastSource = undefined;
+      this.seq.next(); // an answer on its way is in the language left behind
       void this.evaluate();
     }
     this.syncChip();
@@ -324,6 +326,8 @@ export class ComposeController {
     const detected = words ? await detectLanguageWithBrowser(words) : undefined;
     // Drop if the user kept typing while the service worker / browser detector answered.
     if (!this.composer || readComposerText(this.composer).trim() !== trimmed) return;
+    // The language changed during the detection: its own run is on the way.
+    if (target !== this.resolveTarget()) return;
     // Looked up or classified above 0.9; undefined when uncertain so the engine detects for itself.
     const confident = words ? confidentLanguage(words) : undefined;
 
