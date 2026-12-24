@@ -10,6 +10,7 @@ import {
   CHAT_PANEL_SELECTOR as PANEL,
   COMPOSE_SELECTORS as COMPOSERS,
   DELETED_SELECTOR,
+  EMOTE_SELECTOR,
   INJECTION_TARGETS,
   LIST_SELECTORS,
   REPLAY_ROW_SELECTOR,
@@ -18,6 +19,7 @@ import {
   USERNAME_ATTRS,
   USERNAME_SELECTORS,
 } from './platform';
+import { asRead } from '~/shared/normalize';
 
 export const SELECTORS = {
   containers: LIST_SELECTORS,
@@ -140,11 +142,12 @@ export function extractMessageText(row: Element): string {
     }
     return true;
   });
-  return parts
-    .map((e) => e.textContent ?? '')
-    .join(' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+  return asRead(parts.map((e) => e.textContent ?? '').join(' '));
+}
+
+/** The emotes of the message, by name: a picture whose `alt` says it. */
+export function extractEmoteNames(row: Element): string[] {
+  return Array.from(row.querySelectorAll(EMOTE_SELECTOR), (img) => img.getAttribute('alt')?.trim() ?? '').filter(Boolean);
 }
 
 /** The author, lowercased: the login when the row carries it, else the display name. */
