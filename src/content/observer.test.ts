@@ -463,7 +463,7 @@ describe('a list at its bottom', () => {
   }
 
   /** The list as Twitch lays it out: a 600 px scroller around a list as tall as every row. */
-  function attach(total: number, scrollTop: number) {
+  function attach(total: number, scrollTop: number, rounding = 0) {
     live = 0;
     vi.stubGlobal('ResizeObserver', FakeResize);
     document.body.innerHTML = `<div id="scroller" style="overflow-y: scroll"><div>${nativeChat(nativeRow('hola amigos', 'bob'))}</div></div>`;
@@ -476,7 +476,8 @@ describe('a list at its bottom', () => {
     Object.defineProperty(list, 'clientHeight', { get: () => 600 });
     // A browser never scrolls past the end; jsdom keeps whatever it is given.
     let top = scrollTop;
-    Object.defineProperty(list, 'scrollTop', { get: () => top, set: (v: number) => void (top = Math.min(v, height - 600)) });
+    const end = () => height - 600 - rounding;
+    Object.defineProperty(list, 'scrollTop', { get: () => top, set: (v: number) => void (top = Math.min(v, end())) });
     vi.spyOn(list, 'matches').mockImplementation((sel: string) => sel === ':hover' && hovered);
     const observer = new ChatObserver(() => undefined);
     observer.start();
@@ -484,7 +485,8 @@ describe('a list at its bottom', () => {
     return {
       list,
       observer,
-      grow: (to: number) => ((height = to), resized()),
+      grow: (to: number) => ((height = to), (top = Math.min(top, end())), resized()),
+      arrive: () => list.querySelector('[role="log"]')!.append(document.createElement('div')),
       scroll: (to: number) => ((list.scrollTop = to), list.dispatchEvent(new Event('scroll'))),
       hover: (on: boolean) => ((hovered = on), on || list.dispatchEvent(new MouseEvent('mouseleave'))),
     };
@@ -550,6 +552,71 @@ describe('a list at its bottom', () => {
     vi.advanceTimersByTime(100);
     expect(sizes).toHaveBeenCalledTimes(1);
     vi.useRealTimers();
+  });
+
+  it('still follows after a line was taken out and the list got shorter', () => {
+    const { list, grow } = attach(5000, 4400);
+    grow(4950);
+    list.dispatchEvent(new Event('scroll'));
+    grow(4973);
+    expect(list.scrollTop).toBe(4373);
+  });
+
+  it('does not take a line removed under the pointer for the reader going up', () => {
+    const { list, grow, hover, scroll } = attach(5000, 4400);
+    vi.useFakeTimers();
+    hover(true);
+    grow(5050);
+    grow(5030);
+    scroll(4380);
+    vi.advanceTimersByTime(100);
+    hover(false);
+    expect(list.scrollTop).toBe(4430);
+    vi.useRealTimers();
+  });
+
+  it('knows the bottom of a zoomed page, where the sizes do not add up', () => {
+    const { list, grow, scroll } = attach(5000, 4398.6, 1.4);
+    grow(5023);
+    expect(list.scrollTop).toBe(4421.6);
+    scroll(4420.6);
+    grow(5046);
+    expect(list.scrollTop).toBe(4420.6);
+  });
+
+  it('keeps following when the page is zoomed with the wheel', () => {
+    const { list, grow } = attach(5000, 4400);
+    // happy-dom's WheelEvent has no modifier keys.
+    list.dispatchEvent(Object.assign(new WheelEvent('wheel', { deltaY: -100 }), { ctrlKey: true }));
+    grow(5023);
+    expect(list.scrollTop).toBe(4423);
+  });
+
+  it('lets a new message slide in, and catches up once the slide is over', () => {
+    vi.useFakeTimers();
+    const { list, grow, arrive, scroll } = attach(5000, 4400);
+    arrive();
+    grow(5040);
+    expect(list.scrollTop).toBe(4400);
+    vi.advanceTimersByTime(90);
+    scroll(4420);
+    grow(5063);
+    vi.advanceTimersByTime(20);
+    expect(list.scrollTop).toBe(4420);
+    vi.advanceTimersByTime(200);
+    expect(list.scrollTop).toBe(4463);
+    vi.useRealTimers();
+  });
+
+  it('remembers across a reset that the list was at its bottom under the pointer', () => {
+    const { list, observer, grow, hover } = attach(5000, 4400);
+    hover(true);
+    grow(5023);
+    observer.reset();
+    resized();
+    expect(live).toBe(1);
+    hover(false);
+    expect(list.scrollTop).toBe(4423);
   });
 
   it('lets go of the list on stop', () => {

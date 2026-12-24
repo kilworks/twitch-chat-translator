@@ -82,16 +82,33 @@ function keepAtBottom(list: Element): (() => void) | undefined {
   const box = scroller;
   const gap = (): number => box.scrollHeight - box.scrollTop - box.clientHeight;
   let top = box.scrollTop;
-  let atBottom = gap() < 1;
+  let height = box.scrollHeight;
+  /** How much shorter the list got since `top` was read. */
+  let removed = 0;
+  // Two pixels of slack: on a zoomed page the end of the list is a fraction, the sizes are rounded.
+  let atBottom = gap() < 2;
+  let newest = list.lastElementChild;
   let pending: ReturnType<typeof setTimeout> | undefined;
+  let sliding: ReturnType<typeof setTimeout> | undefined;
+  const measure = (): void => {
+    const tall = box.scrollHeight;
+    removed += Math.max(0, height - tall);
+    height = tall;
+  };
   /** Where the reader is, after they or the site scrolled. */
   const judge = (): void => {
     clearTimeout(pending);
     pending = undefined;
+    measure();
+    const now = box.scrollTop;
+    const left = height - now - box.clientHeight;
+    // A line taken out moves the reader up by its height at most: that is not them going up.
+    const up = now < top - removed;
     // A gap without a move up is a row that grew: still at the bottom, and about to be followed.
-    if (gap() < 1) atBottom = true;
-    else if (box.scrollTop < top) atBottom = false;
-    top = box.scrollTop;
+    if (left < 1 || (left < 2 && !up)) atBottom = true;
+    else if (up) atBottom = false;
+    top = now;
+    removed = 0;
   };
   // Read later, not here: on a fast chat the event comes with a new row not laid out yet, and
   // asking for sizes then made a line of emoji spam cost five times more.
@@ -99,14 +116,30 @@ function keepAtBottom(list: Element): (() => void) | undefined {
     pending ??= setTimeout(judge, 100);
   };
   const follow = (): void => {
-    if (pending !== undefined) judge();
-    if (!atBottom || gap() < 1 || box.matches(':hover')) return;
-    box.scrollTop = box.scrollHeight;
+    if (pending !== undefined || gap() < 2) judge();
+    else measure();
+    const arrived = newest !== list.lastElementChild;
+    newest = list.lastElementChild;
+    if (!atBottom || gap() < 1 || sliding !== undefined || box.matches(':hover')) return;
+    // A new message is the site's to scroll to, and 7TV or FFZ may slide to it: not cut short.
+    if (arrived) return waitForSlide();
+    box.scrollTop = height;
     top = box.scrollTop;
+    removed = 0;
   };
-  // A smooth scroll starts after its wheel: following in between would cancel it.
+  const waitForSlide = (): void => {
+    const from = box.scrollTop;
+    sliding = setTimeout(() => {
+      sliding = undefined;
+      if (box.scrollTop === from) follow();
+      else waitForSlide();
+    }, 100);
+  };
+  // A smooth scroll starts after its wheel: following in between would cancel it. With Ctrl, the
+  // wheel zooms the page.
   const onWheel = (event: Event): void => {
-    if ((event as WheelEvent).deltaY < 0 && box.scrollTop > 0) atBottom = false;
+    const { deltaY, ctrlKey } = event as WheelEvent;
+    if (deltaY < 0 && !ctrlKey && box.scrollTop > 0) atBottom = false;
   };
   box.addEventListener('scroll', onScroll, { passive: true });
   box.addEventListener('wheel', onWheel, { passive: true });
@@ -116,6 +149,7 @@ function keepAtBottom(list: Element): (() => void) | undefined {
   watcher.observe(list);
   return () => {
     clearTimeout(pending);
+    clearTimeout(sliding);
     watcher.disconnect();
     box.removeEventListener('scroll', onScroll);
     box.removeEventListener('wheel', onWheel);
@@ -126,7 +160,9 @@ function keepAtBottom(list: Element): (() => void) | undefined {
 export class ChatObserver {
   private listObserver: MutationObserver | undefined;
   private containerWatcher: MutationObserver | undefined;
+  /** Outlives reset(): the reader of that list has not moved. */
   private releaseBottom: (() => void) | undefined;
+  private followed: Element | undefined;
   private container: Element | undefined;
   private pollHandle: ReturnType<typeof setTimeout> | undefined;
   private misses = 0;
@@ -157,6 +193,9 @@ export class ChatObserver {
   stop(): void {
     this.running = false;
     this.detach();
+    this.releaseBottom?.();
+    this.releaseBottom = undefined;
+    this.followed = undefined;
   }
 
   reset(): void {
@@ -177,8 +216,6 @@ export class ChatObserver {
     this.listObserver = undefined;
     this.containerWatcher?.disconnect();
     this.containerWatcher = undefined;
-    this.releaseBottom?.();
-    this.releaseBottom = undefined;
     this.container = undefined;
     this.seenIds.clear();
   }
@@ -213,7 +250,11 @@ export class ChatObserver {
     log.debug('attached to', container.tagName, container.className);
     this.container = container;
     // Before the rows are handed over: a remembered translation is drawn at once.
-    this.releaseBottom = keepAtBottom(container);
+    if (this.followed !== container) {
+      this.releaseBottom?.();
+      this.releaseBottom = keepAtBottom(container);
+      this.followed = this.releaseBottom && container;
+    }
 
     const mine = this.attachment;
     for (const row of findAllRows(container)) {
