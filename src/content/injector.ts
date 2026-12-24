@@ -1033,10 +1033,12 @@ export function incrementFloatingCount(): void {
   if (!bar || !count) return;
   // The number is kept at once, the five DOM writes it costs once per frame: the bar carries a
   // backdrop-filter, so each write restyles it, and a fast chat counted a line every few ms.
-  const n = Number(count.dataset.n ?? '0') + 1;
-  count.dataset.n = String(n);
+  // From the tally: just after a channel change the bar still up is the last channel's.
   const channel = extractChannelSlug(location.pathname);
+  const before = !channel ? Number(count.dataset.n ?? '0') : tally?.channel === channel ? tally.n : 0;
+  const n = before + 1;
   tally = channel ? { channel, n } : undefined;
+  count.dataset.n = String(n);
   if (usageAnswer && n >= USAGE_ASK_AFTER) showUsageAsk(bar);
   if (helpAsked && n >= HELP_ASK_AFTER) showHelpAsk(bar);
   if (countFrame !== undefined) return;
