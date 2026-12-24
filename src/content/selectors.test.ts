@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   buildSyntheticId,
   findChatPanel,
+  extractEmoteNames,
   extractMessageText,
   extractUsername,
   findAllRows,
@@ -305,5 +306,23 @@ describe('detectExtensions in an isolated world', () => {
     } finally {
       Object.defineProperty(globalThis, 'customElements', { value: real, configurable: true });
     }
+  });
+});
+
+describe('extractEmoteNames, per DOM family', () => {
+  it('names the emotes of the message, not the badge beside the author', () => {
+    expect(extractEmoteNames(mount(nativeChat(nativeRow('hola', 'viewer_one', nativeEmote('KEKW') + nativeEmote('Kappa')))))).toEqual(['KEKW', 'Kappa']);
+    expect(extractEmoteNames(mount(nativeChat(nativeRow('hola'))))).toEqual([]);
+  });
+
+  it('names those 7TV and FFZ draw, on a live and on a replay', () => {
+    const add = (row: Element, body: string, html: string): Element => {
+      row.querySelector(body)!.insertAdjacentHTML('beforeend', html);
+      return row;
+    };
+    expect(extractEmoteNames(add(mount(seventvChat(seventvRow('hola'))), '.seventv-chat-message-body', seventvEmote('KEKW')))).toEqual(['KEKW']);
+    expect(extractEmoteNames(add(mount(replayChat(seventvVodRow('hola'))), '.seventv-chat-message-body', seventvEmote('KEKW')))).toEqual(['KEKW']);
+    expect(extractEmoteNames(add(mount(nativeChat(ffzRow('hola'))), '.message', '<img class="chat-line__message--emote ffz-emote" alt="KEKW">'))).toEqual(['KEKW']);
+    expect(extractEmoteNames(add(mount(replayChat(vodRow('hola'))), '.video-chat__message', nativeEmote('KEKW')))).toEqual(['KEKW']);
   });
 });

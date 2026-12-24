@@ -52,6 +52,18 @@ export const TEXT_SELECTOR = [
 ].join(', ');
 
 /**
+ * The emotes, pictures inside the message body, per family: the author's badges are pictures too.
+ */
+export const EMOTE_SELECTOR = [
+  // 7TV, live and VOD.
+  '.seventv-chat-message-body img[alt]',
+  // Native and BTTV, FFZ, replay.
+  '[data-a-target="chat-line-message-body"] img[alt]',
+  '.chat-line__message > .message img[alt]',
+  '.video-chat__message img[alt]',
+].join(', ');
+
+/**
  * A message a moderator removed, or one of a user timed out or banned: Twitch's placeholder
  * ("message deleted by a moderator."), FFZ's `<message deleted>` notice, 7TV's line marked
  * `deleted` (RECON native/theater, bttv+ffz/theater, 7tv/mobile). Its translation must go
