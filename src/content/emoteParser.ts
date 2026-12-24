@@ -1,4 +1,6 @@
 import { SLANG } from '~/shared/glossary';
+import { LINK_RE, linkMark, trimLink, withoutMarks } from '~/shared/links';
+import { SHOUTED_END } from '~/shared/normalize';
 import type { TextToken } from '~/shared/types';
 
 // Emotes drawn by Twitch, 7TV, BTTV or FFZ are images and never reach this text
@@ -19,13 +21,6 @@ const LONE_MENTION_RE = /^\s*@[\p{L}\p{M}\p{N}_]+[\s\p{P}\p{S}]*$/u;
 function matchMentions(content: string): IterableIterator<RegExpMatchArray> {
   return content.matchAll(LONE_MENTION_RE.test(content) ? MENTION_RE : LOCAL_MENTION_RE);
 }
-// Bare domains too (`www.nordtvs.com`, `Eldorado.gg`, `discord.gg/xyz`): measured
-// on live chat they reached the engine, which has nothing to translate in them.
-// A short list of TLDs, not any dot: "ok.so" or "e.g." must stay words.
-// With its subdomains: left out, `clips.twitch.tv/x` sent "clips." to be translated.
-// Where the ending is also a word (me, be, gg), only before a path: "hola.amigo.me gusta" is a sentence.
-const URL_RE =
-  /\bhttps?:\/\/[^\s<>"']+|\bwww\.[^\s<>"']+|\b(?:[a-z0-9-]+\.){1,4}[a-z0-9-]{2,}\.(?:(?:com|tv|net|org|pl|br|xyz|app)\b(?:\/[^\s<>"']*)?|(?:gg|io|be|ly|me|link)\/[^\s<>"']+)|\b[a-z0-9-]{2,}\.(?:com|gg|tv|net|org|io|be|ly|me|pl|br|bet|xyz|app|link)\b(?:\/[^\s<>"']*)?/gi;
 
 /**
  * Real names that have the shape of an emote name once typed in chat, a lowercase stem
@@ -42,7 +37,7 @@ const REAL_NAMES = [
   // Games
   'CSGO', 'PokemonGO', 'GTAV', 'GTAVI', 'DayZ', 'WarZone', 'FortNite', 'MineCraft', 'OverWatch', 'BattleField', 'StarCraft', 'WarCraft',
   'HearthStone', 'RimWorld', 'FaceIt', 'SpeedRun', 'SpeedRunner', 'RuneScape', 'EldenRing', 'GeoGuessr', 'BeamNG', 'TrackMania',
-  // Products that end with an acronym. Whole names, not "anything ending in PC": donkPC is an emote.
+  // Products that end with an acronym. Whole names, not "anything ending in PC": wavePC is an emote.
   'macOS', 'iPadOS', 'watchOS', 'tvOS', 'visionOS', 'webOS', 'wearOS', 'steamOS', 'chromeOS', 'hyperOS', 'harmonyOS',
   'openAI', 'metaAI', 'characterAI', 'googleAI', 'geminiAI', 'mistralAI', 'chatGPT', 'autoGPT',
   'appleTV', 'googleTV', 'androidTV', 'fireTV', 'smartTV', 'youTubeTV', 'plutoTV', 'twitchTV', 'kickTV', 'lastFM',
@@ -70,7 +65,7 @@ function notAnEmote(): string {
  * The measurement behind the shape is in stripInlineEmoteNames.
  */
 export const EMOTE_NAME_RE = new RegExp(
-  String.raw`\b(?:(?=[a-z]{2,}[A-Z])(?!${notAnEmote()})[a-zA-Z][a-zA-Z0-9]*|(?:Pepe|Peepo|Pepo|Pepega|Pog|Pause|Feels|Weird|Okay|Monka|Widepeepo)[A-Z][a-zA-Z0-9]*|BibleThump|ResidentSleeper|NotLikeThis|WutFace|DansGame|SeemsGood|HeyGuys|KomodoHype|CoolCat|TriHard|BabyRage)\b`,
+  String.raw`\b(?:(?=[a-z]{2,}[A-Z])(?!${notAnEmote()}|${SHOUTED_END})[a-zA-Z][a-zA-Z0-9]*|(?:Pepe|Peepo|Pepo|Pepega|Pog|Pause|Feels|Weird|Okay|Monka|Widepeepo)[A-Z][a-zA-Z0-9]*|BibleThump|ResidentSleeper|NotLikeThis|WutFace|DansGame|SeemsGood|HeyGuys|KomodoHype|CoolCat|TriHard|BabyRage)\b`,
   'g',
 );
 
@@ -95,8 +90,14 @@ const CHEER_RE =
 export interface ParsedContent {
   /** Readable text with placeholders (`:emote:`, `[link]`, `@user`). */
   plain: string;
-  /** ONLY the human words, emotes / mentions / urls removed. What we translate. */
+  /** ONLY the human words, emotes / mentions / urls removed. What detection and the filters read. */
   realText: string;
+  /** realText with each link kept in place as a linkMark: what goes to the engine. */
+  linked: string;
+  /** The links, as typed, in the order of their marks. */
+  links: string[];
+  /** The @mentions, as typed, each once. */
+  mentions: string[];
   tokens: TextToken[];
 }
 
@@ -109,6 +110,7 @@ interface Marker {
 
 export function parseChatContent(content: string): ParsedContent {
   const markers: Marker[] = [];
+  const mentions = new Map<string, string>();
 
   for (const match of content.matchAll(EMOTE_RE)) {
     if (match.index === undefined) continue;
@@ -122,13 +124,14 @@ export function parseChatContent(content: string): ParsedContent {
     });
   }
 
-  for (const match of content.matchAll(URL_RE)) {
+  for (const match of content.matchAll(LINK_RE)) {
     if (match.index === undefined) continue;
-    if (overlaps(markers, match.index, match.index + match[0].length)) continue;
+    const href = trimLink(match[0]);
+    if (overlaps(markers, match.index, match.index + href.length)) continue;
     markers.push({
       start: match.index,
-      end: match.index + match[0].length,
-      token: { kind: 'url', href: match[0] },
+      end: match.index + href.length,
+      token: { kind: 'url', href },
       plain: ' [link] ',
     });
   }
@@ -140,6 +143,7 @@ export function parseChatContent(content: string): ParsedContent {
     const absStart = match.index + lead.length;
     const absEnd = absStart + 1 + user.length; // '@' + user
     if (overlaps(markers, absStart, absEnd)) continue;
+    if (!mentions.has(user.toLowerCase())) mentions.set(user.toLowerCase(), `@${user}`);
     markers.push({
       start: absStart,
       end: absEnd,
@@ -181,18 +185,43 @@ export function parseChatContent(content: string): ParsedContent {
   // "peepoClap", "pepeLaugh" that are concatenated with real text. These are typically
   // camelCase/PascalCase with digits, or ALL-CAPS 3+ letter words that aren't real
   // words. We strip them to recover the translatable text underneath.
-  const realText = channelEmotes.size ? stripKnownEmotes(rawReal) : stripInlineEmoteNames(rawReal);
-  return { plain, realText, tokens };
+  const strip = (t: string): string => (channelEmotes.size ? stripKnownEmotes(t) : stripInlineEmoteNames(t));
+  const realText = strip(rawReal);
+  const links = tokens.flatMap((t) => (t.kind === 'url' ? [t.href] : []));
+  return { plain, realText, linked: links.length > 0 ? strip(withLinkMarks(tokens, links)) : realText, links, mentions: [...mentions.values()], tokens };
 }
 
-/** Exact: the words that are an emote of this channel, and cheermotes. Case matters. */
-function stripKnownEmotes(text: string): string {
-  return text
-    .replace(CHEER_RE, ' ')
-    .split(/\s+/)
-    .filter((w) => w && !channelEmotes.has(w))
-    .join(' ');
+/** The words of the line with each link kept as its mark (the same one for a link typed again), before emote names are stripped. */
+function withLinkMarks(tokens: TextToken[], links: string[]): string {
+  return tokens
+    // Nothing added around a mark: what touches the link touches it in the translation too.
+    .map((t) => (t.kind === 'text' ? t.value : t.kind === 'url' ? linkMark(links.indexOf(t.href)) : ' '))
+    .join('')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
+
+/**
+ * Exact: the words that are an emote of this channel, and cheermotes. Case matters.
+ * Channels also name emotes after words ("NO", "WAIT"), and one word lost turns a sentence
+ * around: where the rest of the line is shouted, the plainest words stay.
+ */
+function stripKnownEmotes(text: string): string {
+  const words = text.replace(CHEER_RE, ' ').split(/\s+/).filter(Boolean);
+  const rest = words.filter((w) => !channelEmotes.has(w));
+  const line = rest.join(' ');
+  const shouted = isShouted(line) || (!/\p{Ll}/u.test(line) && rest.some((w) => PLAIN_WORDS.has(w)));
+  return shouted ? words.filter((w) => !channelEmotes.has(w) || PLAIN_WORDS.has(w)).join(' ') : line;
+}
+
+/** The words a sentence stands on, for an emote named like one of them. Any other emote goes: a list of those that are no words never ends. */
+const PLAIN_WORDS = new Set(
+  (
+    'NO YES WAIT STOP WHY WHAT WHO HOW WHEN WHERE THE THIS THAT THESE THERE HERE HE SHE IT WE YOU THEY ME MY HIS HER YOUR HIM THEM ' +
+    'IS ARE WAS WERE BE NOT NEVER DO DID DONT CAN CANT WILL HAS HAVE HAD GET GOT LET GIVE TAKE COME LOOK HELP RUN PLEASE ' +
+    'AND OR BUT IF SO IN ON OUT OFF UP OF TO FOR WITH FROM ALL ONE MORE NOW AGAIN GOOD BAD NON OUI SI QUE'
+  ).split(' '),
+);
 
 const CAPS_EMOTE_RE = /\b[A-Z0-9]{2,}(LUL|KEK|JAM|HUG|LOVE|WAVE|DAB)\d*\b/g;
 
@@ -210,14 +239,16 @@ const SHOUTS = new Set([
 for (const w of ['based', 'aware', 'unaware', 'cringe', 'nope', 'yep', 'ratio', 'clap']) SHOUTS.delete(w);
 
 /**
- * A sentence in capitals: no lowercase letter, and two capital words that are neither chat
+ * A sentence in capitals: no lowercase letter, and two different capital words that are neither chat
  * shorthand nor maybe emotes. Capital, not only "no lowercase": Korean or Arabic has neither.
  * Read once the emotes typed with small letters are out: "THE MICROWAVE pepeLaugh" is shouted.
  */
 function isShouted(text: string): boolean {
   if (/\p{Ll}/u.test(text)) return false;
-  const words = text.replace(CAPS_EMOTE_RE, ' ').match(/(?<!\p{L})\p{Lu}{2,}(?!\p{L})/gu) ?? [];
-  return words.filter((w) => !SHOUTS.has(w.toLowerCase())).length > 1;
+  const words = withoutMarks(text).replace(CAPS_EMOTE_RE, ' ').match(/(?<!\p{L})\p{Lu}{2,}(?!\p{L})/gu) ?? [];
+  const said = new Set(words.map((w) => w.toLowerCase()).filter((w) => !SHOUTS.has(w)));
+  // "YEP CLAP" is two words and still only chat slang: one of them must be a word of a sentence.
+  return said.size > 1 && [...said].some((w) => !SLANG.has(w));
 }
 
 /**
@@ -294,15 +325,7 @@ function stripInlineEmoteNames(text: string): string {
  * with them.
  */
 export function mentionsOf(content: string): string[] {
-  const seen = new Set<string>();
-  const out: string[] = [];
-  for (const m of matchMentions(content)) {
-    const user = m[2] ?? '';
-    if (seen.has(user.toLowerCase())) continue;
-    seen.add(user.toLowerCase());
-    out.push(`@${user}`);
-  }
-  return out;
+  return parseChatContent(content).mentions;
 }
 
 function overlaps(markers: Marker[], start: number, end: number): boolean {

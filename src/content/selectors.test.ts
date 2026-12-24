@@ -309,6 +309,30 @@ describe('detectExtensions in an isolated world', () => {
   });
 });
 
+// Chat add-ons put a character nobody sees at the end of a message, so that the same words can be sent twice.
+describe('characters nobody sees', () => {
+  const read = (text: string): string => {
+    const row = document.createElement('div');
+    row.className = 'chat-line__message';
+    row.setAttribute('data-index', '0');
+    row.innerHTML = '<div><span class="font-normal" data-a-target="chat-message-text"></span></div>';
+    row.querySelector('span')!.textContent = text;
+    return extractMessageText(row);
+  };
+
+  it('are not part of the message', () => {
+    for (const mark of ['\u{E0000}', '\u034F', '\u200B', '\u2060', '\u00AD']) {
+      expect(read(`KEKW ${mark}`)).toBe('KEKW');
+      expect(read(`ca${mark}sino`)).toBe('casino');
+      expect(read(mark)).toBe('');
+    }
+  });
+
+  it('stay where they make an emoji or a Persian word', () => {
+    for (const text of ['🏳️‍🌈', '🏴󠁧󠁢󠁥󠁮󠁧󠁿', 'می‌خوام']) expect(read(text)).toBe(text);
+  });
+});
+
 describe('extractEmoteNames, per DOM family', () => {
   it('names the emotes of the message, not the badge beside the author', () => {
     expect(extractEmoteNames(mount(nativeChat(nativeRow('hola', 'viewer_one', nativeEmote('KEKW') + nativeEmote('Kappa')))))).toEqual(['KEKW', 'Kappa']);
