@@ -18,6 +18,7 @@ import {
   USERNAME_ATTRS,
   USERNAME_SELECTORS,
 } from './platform';
+import { asRead } from '~/shared/normalize';
 
 export const SELECTORS = {
   containers: LIST_SELECTORS,
@@ -140,11 +141,7 @@ export function extractMessageText(row: Element): string {
     }
     return true;
   });
-  return parts
-    .map((e) => e.textContent ?? '')
-    .join(' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+  return asRead(parts.map((e) => e.textContent ?? '').join(' '));
 }
 
 /** The author, lowercased: the login when the row carries it, else the display name. */
