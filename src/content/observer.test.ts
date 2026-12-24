@@ -291,6 +291,21 @@ describe('keeping a deleted message', () => {
     expect(block(liste)).toBeNull();
   });
 
+  it('never shows the words of one message as deleted under another', () => {
+    document.body.innerHTML = seventvChat(seventvRow('palabras feas', 'bob'));
+    const obs = new ChatObserver(translate, () => false, kept(true));
+    obs.start();
+    const liste = document.querySelector('main.seventv-chat-list')!;
+    const msg = liste.querySelector('.seventv-user-message')!;
+    // The same row, now with a message made of an emote only, then deleted.
+    for (const el of liste.querySelectorAll('.text-token, .seventv-text-token')) el.remove();
+    fire(liste, { type: 'childList', target: msg, addedNodes: [msg] as unknown as NodeList });
+    msg.classList.add('deleted');
+    fire(liste, { type: 'attributes', target: msg, attributeName: 'class', addedNodes: [] as unknown as NodeList });
+    obs.stop();
+    expect(block(liste)).toBeNull();
+  });
+
   it('turned off, takes the kept line away', () => {
     document.body.innerHTML = nativeChat(nativeRow('palabras feas', 'bob'));
     const k = kept(true);

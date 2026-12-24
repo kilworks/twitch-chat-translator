@@ -227,7 +227,7 @@ export class ChatObserver {
       const target = pickInjectionTarget(row);
       // Kept, when asked, before the translation it shows is taken out. Twitch marks the line
       // where it stands (a class, or its placeholder), so the block goes into the line.
-      this.kept?.keepHere(row, target);
+      this.kept?.keepHere(row, target, extractUsername(row));
       removeAllArtifacts(target);
       row.setAttribute(PROCESSED_MARK, `${INSTANCE}:deleted`);
       return;
@@ -240,6 +240,7 @@ export class ChatObserver {
       // toward dom.row.seen means the message selectors stopped matching, which
       // is exactly what a Kick markup change looks like from in here.
       if (__KT_METRICS__) metrics.count('dom.row.textEmpty');
+      if (this.kept?.enabled) this.kept.forget(row, pickInjectionTarget(row));
       return;
     }
     const username = extractUsername(row) ?? '';

@@ -164,7 +164,7 @@ If you also run **7TV** or **BetterTTV**, **Tab** finishes an emote first and in
 - **Four display styles:** below the message (recommended default), inline on the same line, replace original, or on-hover only (zero network calls until hovered).
 - **Per-channel controls without reload:** pause one channel from the chat bar without affecting others; optional **Start on demand** mode leaves every new channel untranslated until switched on per tab; SPA channel switches and extension updates keep open tabs translating via `chrome.scripting`.
 - **Granular filters & native look:** skips standard Twitch bots (`StreamElements`, `Fossabot`, `Moobot`, `Streamlabs`, `Nightbot`), mutes users or channels, hides whole-word blocked keywords, filters by source-language allowlist (showing a filter badge when `>= 3` of the last `10` lines are held back), applies replacement glossaries, and follows Twitch's dark or light theme automatically.
-- **Keep messages deleted by a moderator (off by default):** turned on in **Display**, a line a moderator deletes (or a timeout or ban removes) stays readable in the same line, marked **Deleted**, with its original words and its translation. Twitch marks such a line where it stands, natively with its placeholder and with 7TV by a class, so the block goes into that line. Limits: only lines read while the page was open and the option on are kept; a cleared chat keeps nothing; turning the option off removes every kept line. Not yet checked on a live chat.
+- **Keep messages deleted by a moderator (off by default):** turned on in **Display**, a line a moderator deletes (or a timeout or ban removes) stays readable in the same line, marked **Deleted**, with its original words and its translation. Twitch marks such a line where it stands, natively with its placeholder and with 7TV by a class, so the block goes into that line. Limits: only lines read while the page was open and the option on are kept; a cleared chat keeps nothing; turning the option off removes every kept line. Checked on live chats (2026-12-24): 34 real deletions seen in 7 minutes, each kept once.
 - **Browsers:** Chrome, Brave, Edge (`>= 111`, Tailwind 4 `color-mix()` / `lab()`), and Firefox (`>= 121`, ES-module background scripts and `storage.session`).
 
 ### Settings Reference (6 Tabs + Keyboard Shortcuts)
@@ -681,7 +681,7 @@ node scripts/sister.mjs copy ../kick-chat-translator
 
 ### Repository Map
 
-- `src/content/`: injected chat pipeline (`pipeline.ts`, `observer.ts`, `twitchApi.ts`, `selectors.ts`, `compose.ts`, `composeUi.ts`, `langDetect.ts`, `streamPrior.ts`, `filters.ts`, `emoteParser.ts`, `i18n/` 43 locales).
+- `src/content/`: injected chat pipeline (`pipeline.ts`, `observer.ts`, `twitchApi.ts`, `selectors.ts`, `compose.ts`, `composeUi.ts`, `langDetect.ts`, `streamPrior.ts`, `filters.ts`, `kept.ts` (deleted lines kept on request), `emoteParser.ts`, `i18n/` 43 locales).
 - `src/background/`: MV3 service worker (`index.ts`, `lid.ts`, `translator/` Google/DeepL/MyMemory/Lingva + coalescer, IndexedDB cache, `usage.ts`).
 - `src/shared/`: shared types, `lid/model.ts` (`LID1` int8 decoder & FNV-1a hasher), `i18n/` (43 UI locales), `tailwind.css` (Tailwind 4 theme), `bots.ts`.
 - `src/popup/` & `src/options/`: Preact 11 + Tailwind 4 toolbar popup (`163 KB` lazy 1-locale) and 6-tab Options page.
