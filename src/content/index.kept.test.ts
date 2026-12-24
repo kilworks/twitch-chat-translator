@@ -1,5 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { defaultSettings, type Settings } from '~/shared/settings';
+import { findAllRows } from './selectors';
+import { nativeChat, nativeRow } from './twitchFixtures';
 
 /** Translation turned off: nobody watches the rows any more, so a recycled one would show another author's deleted line. */
 let apply: (next: Settings) => void = () => undefined;
@@ -32,6 +34,71 @@ it('takes the kept lines away when translation is turned off', async () => {
   apply({ ...on, enabled: false });
   expect(document.querySelector('.kt-kept')).toBeNull();
   // Let the route poll see the copy is gone before the environment is torn down.
+  vi.unstubAllGlobals();
+  await wait(600);
+});
+
+it('writes the label of a kept line again in the interface language just chosen', async () => {
+  vi.resetModules();
+  vi.stubGlobal('chrome', {
+    runtime: {
+      id: 'kt',
+      onMessage: { addListener: () => undefined },
+      getURL: (p: string) => p,
+      sendMessage: (m: { type: string }, reply?: (r: unknown) => void) => {
+        reply?.(m.type === 'i18n.chat' ? { type: 'i18n.chat', payload: { keptDeleted: 'Supprimé' } } : undefined);
+        return Promise.resolve(undefined);
+      },
+    },
+  });
+  history.replaceState(null, '', '/aaa');
+  document.body.innerHTML =
+    '<div id="chat"><div class="kt-kept"><span class="kt-kept-mark">Deleted</span><span class="kt-kept-text">hola</span></div></div>';
+  await import('./index');
+  await wait(50);
+  apply({ ...on, uiLang: 'fr' });
+  await wait(20);
+  expect(document.querySelector('.kt-kept-mark')?.textContent).toBe('Supprimé');
+  expect(document.querySelector('.kt-kept-text')?.textContent).toBe('hola');
+  apply({ ...on, uiLang: 'en' });
+  await wait(20);
+  expect(document.querySelector('.kt-kept-mark')?.textContent).toBe('Deleted');
+  vi.unstubAllGlobals();
+  await wait(600);
+});
+
+const row = (user: string, text: string): string => nativeRow(text, user);
+const chat = (...rows: string[]): string => nativeChat(rows.join(''));
+const markDeleted = (el: Element): void => {
+  const placeholder = document.createElement('span');
+  placeholder.setAttribute('data-a-target', 'chat-deleted-message-placeholder');
+  el.querySelector('[data-a-target="chat-line-message-body"]')!.replaceWith(placeholder);
+};
+const rowsOf = (): HTMLElement[] => findAllRows(document) as HTMLElement[];
+const open = async (html: string): Promise<void> => {
+  vi.resetModules();
+  vi.stubGlobal('chrome', {
+    runtime: { id: 'kt', onMessage: { addListener: () => undefined }, getURL: (p: string) => p, sendMessage: () => Promise.resolve(undefined) },
+  });
+  history.replaceState(null, '', '/aaa');
+  document.body.innerHTML = html;
+  await import('./index');
+  await wait(50);
+};
+const words = (): (string | null)[] =>
+  [...document.querySelectorAll<HTMLElement>('.kt-kept')].filter((b) => !b.closest('[style*="none"]')).map((b) => b.querySelector('.kt-kept-text')!.textContent);
+
+it('hides a line deleted in a hidden tab for a word blocked meanwhile', async () => {
+  // Bare commands: skipped with a reason, so nothing is left to try again and the sweep does nothing.
+  await open(chat(row('ana', '!uno'), row('bob', '!amigos'), row('eve', '!tres')));
+  const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+  document.dispatchEvent(new Event('visibilitychange'));
+  for (const el of rowsOf()) markDeleted(el);
+  apply({ ...on, blockedKeywords: ['amigos'] });
+  hidden.mockReturnValue(false);
+  document.dispatchEvent(new Event('visibilitychange'));
+  await wait(20);
+  expect(words()).toEqual(['!uno', '!tres']);
   vi.unstubAllGlobals();
   await wait(600);
 });

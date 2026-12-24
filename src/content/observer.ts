@@ -27,6 +27,8 @@ export interface DomMessage {
   id: string;
   text: string;
   usernameGuess: string | undefined;
+  /** The row held another message before this one. */
+  reused: boolean;
 }
 
 type Callback = (msg: DomMessage) => void;
@@ -48,6 +50,12 @@ const DELETION_HOLDERS = '.seventv-user-message, .chat-line__message';
  * leur etre egale.
  */
 export const INSTANCE = Math.random().toString(36).slice(2, 8);
+
+/** True while the row still holds the message its mark was written for. */
+export function holdsMarkedMessage(row: Element): boolean {
+  const id = buildSyntheticId(row, extractUsername(row) ?? '', extractMessageText(row));
+  return row.getAttribute(PROCESSED_MARK) === `${INSTANCE}:${id}`;
+}
 
 /** The stamp inject() puts on a line that holds a translation: without one, nothing may hide the original. */
 function dropStaleStamp(target: Node): void {
@@ -219,6 +227,9 @@ export class ChatObserver {
     this.containerWatcher.observe(document.body, { childList: true, subtree: true });
   }
 
+  /** Rows seen without a word (a lone emote): the message they get next is not their first. */
+  private wordless = new WeakSet<Element>();
+
   private process(row: Element): void {
     if (__KT_METRICS__) metrics.count('dom.row.seen');
     // Deleted by a moderator, a timeout or a ban: the translation goes too, and the row is
@@ -235,6 +246,7 @@ export class ChatObserver {
     this.watchDeletion(row);
     const text = extractMessageText(row);
     if (!text) {
+      this.wordless.add(row);
       // A row the observer matched but whose text selector returned nothing. A
       // handful is normal (system lines, emote-only rows). A ratio climbing
       // toward dom.row.seen means the message selectors stopped matching, which
@@ -266,6 +278,7 @@ export class ChatObserver {
 
     this.cb({
       rowElement: row,
+      reused: this.wordless.delete(row) || prev !== null,
       injectionTarget: target,
       id,
       text,
