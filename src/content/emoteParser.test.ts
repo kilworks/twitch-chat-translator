@@ -142,6 +142,31 @@ describe('names and brands survive, 7TV emote names do not', () => {
   });
 });
 
+describe('a mention in the script of the viewer', () => {
+  it('stays out of the engine and comes back whole', () => {
+    for (const [said, words, names] of [
+      ['@하늘별 안녕하세요', '안녕하세요', ['@하늘별']],
+      ['ありがとう @さくら', 'ありがとう', ['@さくら']],
+      ['@小明, 你好 @bob', ', 你好', ['@小明', '@bob']],
+    ] as const) {
+      expect(parseChatContent(said).realText).toBe(words);
+      expect(mentionsOf(said)).toEqual(names);
+    }
+  });
+
+  it('is not guessed when the whole line is one run of letters', () => {
+    expect(parseChatContent('@小明你好').realText).toBe('@小明你好');
+    expect(parseChatContent('@bobさん').realText).toBe('さん');
+    expect(parseChatContent('@小明你好!').realText).toBe('@小明你好!');
+    expect(parseChatContent('@bobありがとう！').realText).toBe('ありがとう！');
+  });
+
+  it('ends a Latin name where the Latin ends, and keeps the words glued to it', () => {
+    expect(parseChatContent('@bobこれ見て すごい').realText).toBe('これ見て すごい');
+    expect(mentionsOf('@bob안녕 뭐해')).toEqual(['@bob']);
+  });
+});
+
 describe('mentionsOf', () => {
   it('returns each @mention once, as typed', () => {
     expect(mentionsOf('@Bob merci @alice et @bob')).toEqual(['@Bob', '@alice']);
