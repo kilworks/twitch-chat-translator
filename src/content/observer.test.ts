@@ -744,3 +744,18 @@ describe('a list at its bottom', () => {
     expect(live).toBe(0);
   });
 });
+
+describe('a row with nothing to translate', () => {
+  it('is told, with whether the line was deleted', () => {
+    const native = document.querySelector('.chat-line__message')!;
+    const list = native.parentElement!;
+    const emote = native.cloneNode(true) as Element;
+    emote.querySelector('[data-a-target="chat-message-text"]')!.remove();
+    list.append(emote);
+    const told: [Element, boolean][] = [];
+    const obs = new ChatObserver(() => {}, () => false, undefined, (row, deleted) => told.push([row, deleted]));
+    obs.start();
+    expect(told).toEqual([[emote, false]]);
+    obs.stop();
+  });
+});
