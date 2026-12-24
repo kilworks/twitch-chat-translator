@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Messages kept after a moderator deletes them: a word you block afterwards hides them too, their translation is no longer lost when the service mistakes the line for English, and changing the reading or the interface language no longer leaves the old translation or the old "Deleted" label on them (the message stays, without a translation). A line deleted while the tab was hidden is hidden too when you blocked one of its words meanwhile.
+- Turning on "Keep messages deleted by a moderator" also covers the lines already on screen: one deleted afterwards is kept, instead of only those that arrived later.
 - Arriving on a paused or not yet started channel takes our translations of the previous one off the lines still on screen, so they can never sit under the new channel's messages.
 - The last lines a paused channel received are no longer translated as if they came from the next channel you open.
 - A line, or the preview of what you write, whose translation was still on its way when you changed the language no longer comes back in the old one.

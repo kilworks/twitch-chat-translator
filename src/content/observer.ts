@@ -262,7 +262,11 @@ export class ChatObserver {
     // If the row already carries our id mark AND it matches, we already processed it.
     const mark = `${INSTANCE}:${id}`;
     const prev = row.getAttribute(PROCESSED_MARK);
-    if (prev === mark) return;
+    if (prev === mark) {
+      // On screen before the option was turned on: known from now on, so its deletion can keep it.
+      this.kept?.rememberAgain(row, text, username);
+      return;
+    }
     // An id already seen on a node that carries no mark is the same message drawn again in a
     // new node (7TV re-renders, measured once in 36 lines): it must get its translation back.
     if (this.seenIds.has(id) && prev !== null) {

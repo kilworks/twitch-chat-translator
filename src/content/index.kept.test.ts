@@ -102,3 +102,14 @@ it('hides a line deleted in a hidden tab for a word blocked meanwhile', async ()
   vi.unstubAllGlobals();
   await wait(600);
 });
+
+it('keeps a line already on screen when the option is turned on, then the line deleted', async () => {
+  await open(chat(row('ana', '!uno'), row('bob', '!amigos')));
+  apply({ ...on, keepDeleted: false });
+  apply(on);
+  markDeleted(rowsOf()[0]!);
+  await wait(20);
+  expect(words()).toEqual(['!uno']);
+  vi.unstubAllGlobals();
+  await wait(600);
+});

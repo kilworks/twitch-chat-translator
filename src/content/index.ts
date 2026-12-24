@@ -759,7 +759,10 @@ async function main(): Promise<void> {
     applyShowOriginal(next.showOriginal);
     applyDisplayStyle(next.displayStyle);
     // Off takes every kept line away at once.
+    const wasKept = kept.enabled;
     kept.setEnabled(next.keepDeleted);
+    // Just turned on: the lines on screen are read again, to be known.
+    if (!wasKept && kept.enabled) observer.reset();
     refreshChip();
     void loadChatTable(locale).then(() => {
       if (estOrphelin()) return;
