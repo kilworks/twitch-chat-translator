@@ -363,10 +363,14 @@ describe('the channels in a settings file', () => {
     expect(s.channelLangs).not.toHaveProperty('odd');
   });
 
-  it('are kept when an older file has none, or has them blank', async () => {
+  it('are kept when an older file does not have them, with the switch that uses the languages', async () => {
+    await saveSettings({ ...mine, rememberChannelLang: true });
+    const { pausedChannels: _p, channelLangs: _c, rememberChannelLang: _r, ...without } = defaultSettings();
+    expect(await importSettings(JSON.stringify({ ...without, targetLang: 'ja' }))).toMatchObject({ ...mine, rememberChannelLang: true, targetLang: 'ja' });
+  });
+
+  it('are kept when a file has them blank, as older exports did', async () => {
     await saveSettings(mine);
-    const { pausedChannels: _p, channelLangs: _c, ...without } = defaultSettings();
-    expect(await importSettings(JSON.stringify({ ...without, targetLang: 'ja' }))).toMatchObject({ ...mine, targetLang: 'ja' });
     expect(await importSettings(JSON.stringify({ ...defaultSettings(), targetLang: 'de' }))).toMatchObject({ ...mine, targetLang: 'de' });
   });
 });

@@ -385,14 +385,17 @@ export function parseSettingsJson(json: string): Settings {
 }
 
 /**
- * An older file has no paused channels and no channel languages, or has them blank: this device keeps its own.
- * From the others, only languages we know, and as many channels as are kept here.
+ * What an older file does not have about channels stays as it is here. Older exports also blanked the paused
+ * channels and the languages, so blank says nothing either. From the others, only languages we know, and as many
+ * channels as are kept here.
  */
-function ownChannels(file: Settings, current: Settings): Partial<Settings> {
+function ownChannels(json: string, file: Settings, current: Settings): Partial<Settings> {
+  const raw = JSON.parse(json) as object;
   const langs = Object.entries(file.channelLangs).filter(([, lang]) => lang === AUTO || isSupportedLang(lang));
   return {
     ...(file.pausedChannels.length === 0 && { pausedChannels: current.pausedChannels }),
     channelLangs: langs.length === 0 ? current.channelLangs : Object.fromEntries(langs.slice(-CHANNEL_LANG_MAX)),
+    ...(!Object.hasOwn(raw, 'rememberChannelLang') && { rememberChannelLang: current.rememberChannelLang }),
   };
 }
 
@@ -408,7 +411,7 @@ function ownChannels(file: Settings, current: Settings): Partial<Settings> {
 export async function importSettings(json: string): Promise<Settings> {
   const file = parseSettingsJson(json);
   const current = await loadSettings();
-  const next = { ...file, ...ownChannels(file, current), ...Object.fromEntries(DEVICE_KEYS.map((k) => [k, current[k]])) } as Settings;
+  const next = { ...file, ...ownChannels(json, file, current), ...Object.fromEntries(DEVICE_KEYS.map((k) => [k, current[k]])) } as Settings;
   await chrome.storage.sync.set({ [STORAGE_KEY_SETTINGS]: withoutKey(next) });
   return next;
 }
