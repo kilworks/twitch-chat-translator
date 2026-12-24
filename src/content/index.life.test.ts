@@ -29,6 +29,7 @@ vi.mock('./twitchApi', async (orig) => ({
 vi.mock('./pipeline', () => ({
   TranslationPipeline: class {
     private readonly copie = nom;
+    setChannelGame(): void {}
     setChannelLang(): void {}
     updateSettings(): void {}
     resetLangBlocked(): void {}

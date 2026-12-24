@@ -41,7 +41,7 @@ import {
   pickFirst,
   pickInjectionTarget,
 } from './selectors';
-import { fetchChannelLangIso, fetchRoomId } from './twitchApi';
+import { fetchChannelGame, fetchChannelLangIso, fetchRoomId } from './twitchApi';
 import { setChannelEmotes } from './emoteParser';
 import { FILTER_KEYS, LANG_BLOCKED_ASK, settingsDiffer, START_ASK, START_SET } from './filters';
 import { localEngine } from './localEngine';
@@ -479,6 +479,10 @@ async function main(): Promise<void> {
       if (!here() || (retry && !lang)) return;
       compose.setChannelLang(lang);
       pipeline.setChannelLang(slug, lang);
+    });
+    // Its name stays as typed in the chat; the answer is cached, so this asks nothing more.
+    void fetchChannelGame(slug).then((game) => {
+      if (here()) pipeline.setChannelGame(slug, game);
     });
     void fetchRoomId(slug)
       .then(async (roomId) => {

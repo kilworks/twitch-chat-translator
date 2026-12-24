@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fetchChannelLangIso, fetchRoomId, readClientId } from './twitchApi';
+import { fetchChannelGame, fetchChannelLangIso, fetchRoomId, readClientId } from './twitchApi';
 import { getLastLang, setLastLang } from '../background/memo';
 import { channelFromPath } from './platform';
 
@@ -202,5 +202,19 @@ describe('channel metadata requests', () => {
     expect(await later.fetchChannelLangIso('kt-test-lisbon')).toBe('pt');
     stored['kt.lastlang.kt-test-old-pt'] = 'pt';
     expect(await later.fetchChannelLangIso('kt-test-old-pt')).toBe('pt-br');
+  });
+});
+
+describe('fetchChannelGame', () => {
+  const originalFetch = globalThis.fetch;
+  afterEach(() => {
+    globalThis.fetch = originalFetch;
+  });
+
+  it('names the game of the live broadcast, and nothing offline', async () => {
+    mockFetch({ data: { user: { id: '9', broadcastSettings: { language: 'en' }, stream: { game: { displayName: 'Among Us' } } } } });
+    expect(await fetchChannelGame('kt_test_game')).toBe('Among Us');
+    mockFetch({ data: { user: { id: '10', broadcastSettings: { language: 'en' }, stream: null } } });
+    expect(await fetchChannelGame('kt_test_game_off')).toBeUndefined();
   });
 });

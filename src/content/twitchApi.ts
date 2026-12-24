@@ -27,6 +27,8 @@ export interface ChannelMeta {
   roomId?: string;
   /** The channel's broadcast language as a supported ISO-2 code. */
   langIso?: string;
+  /** The game of the live broadcast, as Twitch names it. */
+  game?: string;
 }
 
 interface CachedMeta extends ChannelMeta {
@@ -36,6 +38,7 @@ interface CachedMeta extends ChannelMeta {
 interface UserNode {
   id?: string;
   broadcastSettings?: { language?: string | null } | null;
+  stream?: { game?: { displayName?: string | null } | null } | null;
 }
 interface GqlResponse {
   data?: { user?: UserNode | null; video?: { owner?: UserNode | null } | null };
@@ -51,7 +54,7 @@ const inflight = new Map<string, Promise<ChannelMeta>>();
 // worker: a content script has no storage of its own to keep it in.
 
 function queryFor(slug: string): { query: string; variables: Record<string, string> } {
-  const fields = 'id broadcastSettings{language}';
+  const fields = 'id broadcastSettings{language} stream{game{displayName}}';
   if (slug.startsWith('videos/'))
     return { query: `query($v:ID!){video(id:$v){owner{${fields}}}}`, variables: { v: slug.slice(7) } };
   return { query: `query($l:String!){user(login:$l){${fields}}}`, variables: { l: slug } };
@@ -81,6 +84,7 @@ async function fetchChannelMeta(slug: string): Promise<ChannelMeta> {
         roomId: user?.id ?? cached?.roomId,
         // Twitch also says OTHER and ASL: no engine translates to those, the last real one serves.
         langIso: lang && isSupportedLang(lang) ? lang : cached?.langIso,
+        game: user?.stream?.game?.displayName || undefined,
         at: Date.now(),
       };
       metaCache.set(slug, meta);
@@ -121,4 +125,9 @@ export async function fetchChannelLangIso(slug: string): Promise<string | undefi
   } catch {
     return undefined;
   }
+}
+
+/** The game of the live broadcast, whose name its chat keeps as typed; nothing when offline or unknown. */
+export async function fetchChannelGame(slug: string): Promise<string | undefined> {
+  return (await fetchChannelMeta(slug)).game;
 }
