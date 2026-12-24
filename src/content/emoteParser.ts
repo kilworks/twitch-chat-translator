@@ -143,14 +143,13 @@ export function parseChatContent(content: string): ParsedContent {
   const strip = (t: string): string => (channelEmotes.size ? stripKnownEmotes(t) : stripInlineEmoteNames(t));
   const realText = strip(rawReal);
   const links = tokens.flatMap((t) => (t.kind === 'url' ? [t.href] : []));
-  return { plain, realText, linked: links.length > 0 ? strip(withLinkMarks(tokens)) : realText, links, tokens };
+  return { plain, realText, linked: links.length > 0 ? strip(withLinkMarks(tokens, links)) : realText, links, tokens };
 }
 
-/** The words of the line with each link kept as its mark, before emote names are stripped. */
-function withLinkMarks(tokens: TextToken[]): string {
-  let i = 0;
+/** The words of the line with each link kept as its mark (the same one for a link typed again), before emote names are stripped. */
+function withLinkMarks(tokens: TextToken[], links: string[]): string {
   return tokens
-    .flatMap((t) => (t.kind === 'text' ? [t.value] : t.kind === 'url' ? [linkMark(i++)] : []))
+    .flatMap((t) => (t.kind === 'text' ? [t.value] : t.kind === 'url' ? [linkMark(links.indexOf(t.href))] : []))
     .join(' ')
     .replace(/\s+/g, ' ')
     .trim();

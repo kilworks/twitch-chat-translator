@@ -11,6 +11,7 @@ import { anyProviderReady, getProviderStatus, resetProviderHealth } from './tran
 import { armKeepalive, installKeepalive, listenKeepalive, onLastTabGone } from './keepalive';
 import { getUpdateStatus, installUpdateCheck } from './updateChecker';
 import { DEEPL_USAGE_FREE, DEEPL_USAGE_PRO, MAX_TEXT_LENGTH } from '~/shared/constants';
+import { linksAround, withoutLinks } from '~/shared/links';
 import { getSemanticOverride } from '~/shared/transliterationGuard';
 import { ecrireDansSlate } from './slateWrite';
 import { emoteNamesFor, isRoomId } from './emotes';
@@ -129,7 +130,7 @@ async function handleTranslate(req: TranslationRequest): Promise<TranslationOutc
   // file's header does not say so.
   // Normalised once for the cache, the coalescer's dedup and the write behind them.
   const key = cache.key(req.text, req.targetLang);
-  const override = getSemanticOverride(req.text, req.targetLang);
+  const override = getSemanticOverride(withoutLinks(req.text), req.targetLang);
   if (override) {
     const detected = req.sourceLangHint ?? 'auto';
     // 'local' and not 'google': nothing was asked of a provider, and 'local'
@@ -139,7 +140,7 @@ async function handleTranslate(req: TranslationRequest): Promise<TranslationOutc
       ok: true,
       result: {
         messageId: req.messageId,
-        translatedText: override,
+        translatedText: linksAround(override, req.text),
         detectedLang: detected,
         provider: 'local',
         cached: false,
