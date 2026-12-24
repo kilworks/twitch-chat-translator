@@ -8,6 +8,16 @@ describe('realText (what we actually translate)', () => {
   it('drops url-only messages to empty realText', () => {
     expect(parseChatContent('https://discord.gg/foo').realText).toBe('');
   });
+  it('drops a bare link whole, subdomains included', () => {
+    for (const url of ['clips.twitch.tv/abc', 'open.spotify.com/track/1', 'm.youtube.com/watch?v=1', 'a.b.example.com'])
+      expect(parseChatContent(url).realText).toBe('');
+    expect(parseChatContent('mira clips.twitch.tv/abc que risa').realText).toBe('mira que risa');
+    expect(parseChatContent('ver shop.acme.gg/abc ya').realText).toBe('ver ya');
+    // Dots between words are not a link.
+    expect(parseChatContent('hola.amigo.me gusta').realText).toBe('hola. gusta');
+    expect(parseChatContent('bien.hecho.gg').realText).toBe('bien.');
+    expect(parseChatContent('ok.so what... e.g. this').realText).toBe('ok.so what... e.g. this');
+  });
   it('drops mention-only messages to empty realText', () => {
     expect(parseChatContent('@joao').realText).toBe('');
   });
@@ -129,6 +139,31 @@ describe('names and brands survive, 7TV emote names do not', () => {
     for (const w of ['pepeLaugh', 'catJam', 'monkaS', 'peepoHappy', 'widepeepoHappy', 'modCheck', 'peepoClap', 'PogChamp', 'PepeHands', 'FeelsBadMan', 'BibleThump']) {
       expect(parseChatContent(`so funny ${w} really`).realText).toBe('so funny really');
     }
+  });
+});
+
+describe('a mention in the script of the viewer', () => {
+  it('stays out of the engine and comes back whole', () => {
+    for (const [said, words, names] of [
+      ['@하늘별 안녕하세요', '안녕하세요', ['@하늘별']],
+      ['ありがとう @さくら', 'ありがとう', ['@さくら']],
+      ['@小明, 你好 @bob', ', 你好', ['@小明', '@bob']],
+    ] as const) {
+      expect(parseChatContent(said).realText).toBe(words);
+      expect(mentionsOf(said)).toEqual(names);
+    }
+  });
+
+  it('is not guessed when the whole line is one run of letters', () => {
+    expect(parseChatContent('@小明你好').realText).toBe('@小明你好');
+    expect(parseChatContent('@bobさん').realText).toBe('さん');
+    expect(parseChatContent('@小明你好!').realText).toBe('@小明你好!');
+    expect(parseChatContent('@bobありがとう！').realText).toBe('ありがとう！');
+  });
+
+  it('ends a Latin name where the Latin ends, and keeps the words glued to it', () => {
+    expect(parseChatContent('@bobこれ見て すごい').realText).toBe('これ見て すごい');
+    expect(mentionsOf('@bob안녕 뭐해')).toEqual(['@bob']);
   });
 });
 
