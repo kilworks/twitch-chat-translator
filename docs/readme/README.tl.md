@@ -88,7 +88,7 @@ Apat na serbisyo, magkakadugtong: kapag pumalya ang isa, ang susunod ang papalit
 | Serbisyo | Key | Tala |
 |---|---|---|
 | Google | wala | ang default, gumagana agad |
-| DeepL | libre | pinakamagaling sa mga wikang European, [libreng key](https://www.deepl.com/pro-api) para sa 1 milyong character kada buwan |
+| DeepL | libre | pinakamagaling sa mga wikang European, [libreng key](https://www.deepl.com/pro-api) |
 | MyMemory | wala | fallback |
 | Lingva | wala | fallback, sa pampublikong instance maliban kung ituro mo sa sarili mong instance |
 
@@ -139,7 +139,7 @@ I-refresh ang page. Kung maulit, magbukas ng [issue](https://github.com/kilworks
 kasama ang channel at ang ginawa mo bago iyon.
 
 **Paano makakakuha ng mas magandang salin?**
-Magdagdag ng libreng DeepL key sa mga setting. Sakop ng libreng tier ang isang milyong character kada buwan, at ginagamit lang ang DeepL
+Magdagdag ng libreng DeepL key sa mga setting. Ginagamit lang ang DeepL
 sa mga pares ng wika kung saan mas magaling ito kaysa sa mga libreng engine.
 
 **Anong istilo ng display ang dapat kong gamitin?**

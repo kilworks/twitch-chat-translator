@@ -90,7 +90,7 @@ Bốn dịch vụ, nối thành chuỗi: khi một cái gặp sự cố, cái ti
 | Dịch vụ | Khóa | Ghi chú |
 |---|---|---|
 | Google | không cần | mặc định, dùng được ngay |
-| DeepL | miễn phí | tốt nhất với tiếng châu Âu, [khóa miễn phí](https://www.deepl.com/pro-api) cho 1 triệu ký tự mỗi tháng |
+| DeepL | miễn phí | tốt nhất với tiếng châu Âu, [khóa miễn phí](https://www.deepl.com/pro-api) |
 | MyMemory | không cần | dự phòng |
 | Lingva | không cần | dự phòng, dùng máy chủ công cộng trừ khi bạn trỏ nó về máy chủ của riêng mình |
 
@@ -140,7 +140,7 @@ Tải lại trang. Nếu vẫn bị, mở một [issue](https://github.com/kilwo
 kèm tên kênh và những gì bạn đã làm trước đó.
 
 **Làm sao để dịch hay hơn?**
-Thêm khóa DeepL miễn phí trong phần cài đặt. Gói miễn phí có một triệu ký tự mỗi tháng, và DeepL chỉ được dùng
+Thêm khóa DeepL miễn phí trong phần cài đặt. DeepL chỉ được dùng
 cho những cặp ngôn ngữ mà nó dịch hay hơn các công cụ miễn phí.
 
 **Nên dùng kiểu hiển thị nào?**

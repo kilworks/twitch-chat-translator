@@ -90,7 +90,7 @@ ved uz jaunāko izlaidumu.
 | Pakalpojums | Atslēga | Piezīme |
 |---|---|---|
 | Google | nav | noklusējums, strādā uzreiz |
-| DeepL | bezmaksas | vislabākais Eiropas valodām, [bezmaksas atslēga](https://www.deepl.com/pro-api) ar 1 miljonu rakstzīmju mēnesī |
+| DeepL | bezmaksas | vislabākais Eiropas valodām, [bezmaksas atslēga](https://www.deepl.com/pro-api) |
 | MyMemory | nav | rezerves variants |
 | Lingva | nav | rezerves variants, publiskā instancē, ja vien nenorādi savu |
 
@@ -144,7 +144,7 @@ Atsvaidzini lapu. Ja tas atkārtojas, atver [issue](https://github.com/kilworks/
 ar kanālu un to, ko darīji pirms tam.
 
 **Kā iegūt labākus tulkojumus?**
-Iestatījumos pievieno bezmaksas DeepL atslēgu. Bezmaksas līmenis sedz miljonu rakstzīmju mēnesī, un DeepL tiek tērēts tikai
+Iestatījumos pievieno bezmaksas DeepL atslēgu. DeepL tiek tērēts tikai
 tiem valodu pāriem, kuros tas pārspēj bezmaksas dzinējus.
 
 **Kuru attēlošanas stilu izmantot?**

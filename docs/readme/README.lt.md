@@ -90,7 +90,7 @@ Keturios paslaugos grandinėje: kai viena nepasiseka, perima kita. Eilės tvark�
 | Paslauga | Raktas | Pastaba |
 |---|---|---|
 | Google | nereikia | numatytoji, veikia iš karto |
-| DeepL | nemokamas | geriausias su europinėmis kalbomis, [nemokamas raktas](https://www.deepl.com/pro-api) 1 milijonui simbolių per mėnesį |
+| DeepL | nemokamas | geriausias su europinėmis kalbomis, [nemokamas raktas](https://www.deepl.com/pro-api) |
 | MyMemory | nereikia | atsarginė |
 | Lingva | nereikia | atsarginė, viešame egzemplioriuje, nebent nukreipsi ją į savo |
 
@@ -142,7 +142,7 @@ Perkrauk puslapį. Jei tai pasikartos, atidaryk [issue](https://github.com/kilwo
 nurodęs kanalą ir ką darei prieš tai.
 
 **Kaip gauti geresnius vertimus?**
-Nustatymuose pridėk nemokamą DeepL raktą. Nemokamas planas apima milijoną simbolių per mėnesį, o DeepL naudojamas tik toms kalbų
+Nustatymuose pridėk nemokamą DeepL raktą. DeepL naudojamas tik toms kalbų
 poroms, kuriose jis lenkia nemokamus variklius.
 
 **Kokį rodymo stilių rinktis?**

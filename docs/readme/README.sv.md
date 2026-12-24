@@ -90,7 +90,7 @@ Fyra tjänster i kedja: När en fallerar tar nästa över. Ordningen bestämmer 
 | Tjänst | Nyckel | Anmärkning |
 |---|---|---|
 | Google | ingen | standardvalet, fungerar direkt |
-| DeepL | gratis | bäst på europeiska språk, [gratis nyckel](https://www.deepl.com/pro-api) för 1 miljon tecken i månaden |
+| DeepL | gratis | bäst på europeiska språk, [gratis nyckel](https://www.deepl.com/pro-api) |
 | MyMemory | ingen | reserv |
 | Lingva | ingen | reserv, på en publik instans om du inte pekar den mot din egen |
 
@@ -143,7 +143,7 @@ Ladda om sidan. Om det händer igen, öppna ett [ärende](https://github.com/kil
 med kanalen och vad du gjorde innan.
 
 **Hur får jag bättre översättningar?**
-Lägg till en gratis DeepL-nyckel i inställningarna. Den gratis nivån täcker en miljon tecken i månaden, och
+Lägg till en gratis DeepL-nyckel i inställningarna.
 DeepL används bara på de språkpar där det slår de gratis motorerna.
 
 **Vilken visningsstil ska jag använda?**

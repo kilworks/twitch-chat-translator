@@ -93,7 +93,7 @@ Négy szolgáltató láncban: ha az egyik kiesik, a következő veszi át. A sor
 | Szolgáltató | Kulcs | Megjegyzés |
 |---|---|---|
 | Google | nincs | az alapértelmezett, rögtön működik |
-| DeepL | ingyenes | a legjobb az európai nyelveken, [ingyenes kulccsal](https://www.deepl.com/pro-api) havi 1 millió karakterig |
+| DeepL | ingyenes | a legjobb az európai nyelveken, [ingyenes kulccsal](https://www.deepl.com/pro-api) |
 | MyMemory | nincs | tartalék |
 | Lingva | nincs | tartalék, nyilvános példányon, hacsak nem a sajátodra irányítod |
 
@@ -146,8 +146,8 @@ Frissítsd az oldalt. Ha újra megtörténik, nyiss egy [issue-t](https://github
 a csatornával és azzal, amit előtte csináltál.
 
 **Hogyan kapok jobb fordításokat?**
-Adj hozzá egy ingyenes DeepL-kulcsot a beállításokban. Az ingyenes keret havi egymillió karaktert fed le, a DeepL
-pedig csak azokra a nyelvpárokra fogy, ahol megveri az ingyenes motorokat.
+Adj hozzá egy ingyenes DeepL-kulcsot a beállításokban. A DeepL
+csak azokra a nyelvpárokra fogy, ahol megveri az ingyenes motorokat.
 
 **Melyik megjelenítési módot használjam?**
 Az üzenet alattit. A másik három működik, de még csiszolás alatt vannak.
