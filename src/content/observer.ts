@@ -27,6 +27,8 @@ export interface DomMessage {
   id: string;
   text: string;
   usernameGuess: string | undefined;
+  /** The row held another message before this one. */
+  reused: boolean;
 }
 
 type Callback = (msg: DomMessage) => void;
@@ -48,6 +50,12 @@ const DELETION_HOLDERS = '.seventv-user-message, .chat-line__message';
  * leur etre egale.
  */
 export const INSTANCE = Math.random().toString(36).slice(2, 8);
+
+/** True while the row still holds the message its mark was written for. */
+export function holdsMarkedMessage(row: Element): boolean {
+  const id = buildSyntheticId(row, extractUsername(row) ?? '', extractMessageText(row));
+  return row.getAttribute(PROCESSED_MARK) === `${INSTANCE}:${id}`;
+}
 
 /** The stamp inject() puts on a line that holds a translation: without one, nothing may hide the original. */
 function dropStaleStamp(target: Node): void {
@@ -266,6 +274,7 @@ export class ChatObserver {
 
     this.cb({
       rowElement: row,
+      reused: prev !== null,
       injectionTarget: target,
       id,
       text,
