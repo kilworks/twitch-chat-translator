@@ -19,6 +19,7 @@ import { send } from '~/shared/messages';
 import { confidentLanguage, detectLanguageWithBrowser } from './langDetect';
 import { findComposer } from './selectors';
 import type { ChipHandlers, ChipState } from './langChip';
+import { imeHasKey } from './langMenu';
 import { mountLangChip, unmountLangChip, updateLangChip } from './langChip';
 import { memCache } from './memcache';
 import {
@@ -499,6 +500,11 @@ export class ComposeController {
   private handleKeydown(e: KeyboardEvent): void {
     if (!isComposePreviewVisible()) return;
     if (!(e.target instanceof Node) || !this.composer?.contains(e.target)) return;
+    if (e.isComposing && imeHasKey(e, readComposerText(this.composer))) {
+      // The site blurs the box on Escape (below): dropping a suggestion must not cost the caret either.
+      if (e.key === 'Escape') e.stopPropagation();
+      return;
+    }
     // Tab finishes an open completion list, not ours.
     if (e.key === 'Tab' && isSuggestionOpen()) return;
     // 7TV and BTTV complete a word into an emote on Tab ("Kap" + Tab gives
