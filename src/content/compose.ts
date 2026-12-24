@@ -326,6 +326,8 @@ export class ComposeController {
     const detected = words ? await detectLanguageWithBrowser(words) : undefined;
     // Drop if the user kept typing while the service worker / browser detector answered.
     if (!this.composer || readComposerText(this.composer).trim() !== trimmed) return;
+    // The language changed during the detection: its own run is on the way.
+    if (target !== this.resolveTarget()) return;
     // Looked up or classified above 0.9; undefined when uncertain so the engine detects for itself.
     const confident = words ? confidentLanguage(words) : undefined;
 
