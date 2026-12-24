@@ -85,6 +85,8 @@ export class ComposeController {
   private readonly limiter = new RateLimiter(COMPOSE_MAX_PER_MIN, 60_000);
   /** Source text we last produced a preview for, drives dedup. */
   private lastSource: string | undefined;
+  /** Source text of the translation on its way, if any. */
+  private asking: string | undefined;
   /** Last translation shown, what a click inserts. */
   private lastTranslation = '';
   /** Channel's chat language (ISO-2) from Kick's API, the auto compose target. */
@@ -145,6 +147,8 @@ export class ComposeController {
     this.guard?.disconnect();
     this.guard = undefined;
     this.polling = false;
+    this.seq.next(); // an answer on its way may be in a language left behind before the next start
+    this.asking = undefined;
     this.detachComposer();
     unmountComposePreview();
     unmountLangChip();
@@ -171,6 +175,7 @@ export class ComposeController {
       setComposeTargetLang(this.resolveTarget());
       this.lastSource = undefined;
       this.seq.next(); // an answer on its way is in the language left behind
+      this.asking = undefined;
       void this.evaluate();
     }
     this.syncChip();
@@ -188,6 +193,7 @@ export class ComposeController {
       setComposeTargetLang(this.resolveTarget());
       this.lastSource = undefined;
       this.seq.next(); // an answer on its way is in the language left behind
+      this.asking = undefined;
       void this.evaluate();
     }
     this.syncChip();
@@ -379,6 +385,9 @@ export class ComposeController {
       return;
     }
 
+    // A key that typed nothing (the release of Tab): the answer for this text is on its way.
+    if (trimmed === this.asking) return;
+
     if (!this.limiter.tryAcquire()) {
       log.debug('compose rate-limited, skipping network for now');
       setComposeThrottle(true);
@@ -393,6 +402,7 @@ export class ComposeController {
     // and send the words without the emotes (see motsPourMoteur).
     const { masked, tokens } = maskProtected(motsPourMoteur(body));
     updateComposePreview({ kind: 'loading' });
+    this.asking = trimmed;
     try {
       const res = await send({
         type: 'translate',
@@ -449,6 +459,8 @@ export class ComposeController {
         updateComposePreview({ kind: 'hidden' });
       }
       log.debug('compose translate failed', err);
+    } finally {
+      if (this.seq.isCurrent(id)) this.asking = undefined;
     }
   }
 
@@ -459,7 +471,9 @@ export class ComposeController {
     // The preview stays up through the debounce after a keystroke: inserting now
     // would swap the newer text for the translation of the older one. Translate
     // what is there instead; the key itself stays swallowed by the caller.
-    if (readComposerText(this.composer).trim() !== this.lastSource) {
+    const typed = readComposerText(this.composer).trim();
+    if (typed !== this.lastSource) {
+      if (typed === this.asking) return; // already on its way
       if (this.debounceTimer) clearTimeout(this.debounceTimer);
       void this.evaluate();
       return;
@@ -519,6 +533,9 @@ export class ComposeController {
   private dismiss(): void {
     this.lastSource = this.composer ? readComposerText(this.composer).trim() : undefined;
     this.lastTranslation = '';
+    // An answer still on its way would bring the preview back.
+    this.seq.next();
+    this.asking = undefined;
     this.sessionCounted = false;
     updateComposePreview({ kind: 'hidden' });
   }
