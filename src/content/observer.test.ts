@@ -753,7 +753,7 @@ describe('a row with nothing to translate', () => {
     emote.querySelector('[data-a-target="chat-message-text"]')!.remove();
     list.append(emote);
     const told: [Element, boolean][] = [];
-    const obs = new ChatObserver(() => {}, () => false, undefined, (row, deleted) => told.push([row, deleted]));
+    const obs = new ChatObserver(() => {}, () => false, undefined, (row, deleted) => void told.push([row, deleted]));
     obs.start();
     expect(told).toEqual([[emote, false]]);
     obs.stop();
