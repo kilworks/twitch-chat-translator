@@ -90,7 +90,7 @@ Quatre moteurs en chaîne : quand l'un échoue, le suivant prend le relais. L'or
 | Moteur | Clé | Note |
 |---|---|---|
 | Google | aucune | le défaut, fonctionne d'emblée |
-| DeepL | gratuite | la meilleure sur les langues européennes, [clé gratuite](https://www.deepl.com/pro-api) pour 1 million de caractères par mois |
+| DeepL | gratuite | la meilleure sur les langues européennes, [clé gratuite](https://www.deepl.com/pro-api) |
 | MyMemory | aucune | secours |
 | Lingva | aucune | secours, sur une instance publique sauf si tu pointes vers la tienne |
 
@@ -144,7 +144,7 @@ Actualise la page. Si ça se reproduit, ouvre une [issue](https://github.com/kil
 avec la chaîne et ce que tu as fait juste avant.
 
 **Comment avoir de meilleures traductions ?**
-Ajoute une clé DeepL gratuite dans les réglages. L'offre gratuite couvre un million de caractères par mois, et
+Ajoute une clé DeepL gratuite dans les réglages.
 DeepL n'est dépensé que sur les paires de langues où il bat les moteurs gratuits.
 
 **Quel style d'affichage choisir ?**

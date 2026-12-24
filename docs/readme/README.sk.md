@@ -91,7 +91,7 @@ a vyskakovacie okno odkazuje na najnovšie vydanie.
 | Poskytovateľ | Kľúč | Poznámka |
 |---|---|---|
 | Google | žiadny | predvolený, funguje hneď |
-| DeepL | bezplatný | najlepší pre európske jazyky, [bezplatný kľúč](https://www.deepl.com/pro-api) na 1 milión znakov mesačne |
+| DeepL | bezplatný | najlepší pre európske jazyky, [bezplatný kľúč](https://www.deepl.com/pro-api) |
 | MyMemory | žiadny | záloha |
 | Lingva | žiadny | záloha, na verejnej inštancii, kým ju nenasmeruješ na vlastnú |
 
@@ -142,7 +142,7 @@ Obnov stránku. Ak sa to zopakuje, otvor [issue](https://github.com/kilworks/twi
 s názvom kanála a tým, čo si robil predtým.
 
 **Ako dosiahnuť lepšie preklady?**
-Pridaj v nastaveniach bezplatný kľúč DeepL. Bezplatný limit pokryje milión znakov mesačne a DeepL sa používa
+Pridaj v nastaveniach bezplatný kľúč DeepL. DeepL sa používa
 len pri jazykových pároch, kde poráža bezplatné prekladače.
 
 **Aký štýl zobrazenia mám použiť?**

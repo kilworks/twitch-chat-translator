@@ -91,7 +91,7 @@ Vier Anbieter, hintereinandergeschaltet: Fällt einer aus, übernimmt der nächs
 | Anbieter | Schlüssel | Hinweis |
 |---|---|---|
 | Google | keiner | der Standard, funktioniert ab Werk |
-| DeepL | kostenlos | am besten bei europäischen Sprachen, [kostenloser Schlüssel](https://www.deepl.com/pro-api) für 1 Million Zeichen im Monat |
+| DeepL | kostenlos | am besten bei europäischen Sprachen, [kostenloser Schlüssel](https://www.deepl.com/pro-api) |
 | MyMemory | keiner | Reserve |
 | Lingva | keiner | Reserve, auf einer öffentlichen Instanz, es sei denn, du verweist auf deine eigene |
 
@@ -147,8 +147,8 @@ Lad die Seite neu. Passiert es wieder, eröffne ein [Issue](https://github.com/k
 mit dem Kanal und dem, was du davor gemacht hast.
 
 **Wie bekomme ich bessere Übersetzungen?**
-Hinterlege in den Einstellungen einen kostenlosen DeepL-Schlüssel. Das kostenlose Kontingent deckt eine Million
-Zeichen im Monat ab, und DeepL wird nur für die Sprachpaare verbraucht, bei denen es die kostenlosen Dienste schlägt.
+Hinterlege in den Einstellungen einen kostenlosen DeepL-Schlüssel.
+DeepL wird nur für die Sprachpaare verbraucht, bei denen es die kostenlosen Dienste schlägt.
 
 **Welchen Anzeigestil soll ich nehmen?**
 Unter der Nachricht. Die anderen drei funktionieren und werden noch angepasst.

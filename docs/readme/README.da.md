@@ -90,7 +90,7 @@ Fire udbydere i kæde: Når én fejler, overtager den næste. Rækkefølgen best
 | Udbyder | Nøgle | Note |
 |---|---|---|
 | Google | ingen | standarden, virker fra start |
-| DeepL | gratis | bedst på europæiske sprog, [gratis nøgle](https://www.deepl.com/pro-api) til 1 million tegn om måneden |
+| DeepL | gratis | bedst på europæiske sprog, [gratis nøgle](https://www.deepl.com/pro-api) |
 | MyMemory | ingen | reserve |
 | Lingva | ingen | reserve, på en offentlig instans, medmindre du peger den mod din egen |
 
@@ -141,7 +141,7 @@ Opdater siden. Sker det igen, så opret et [issue](https://github.com/kilworks/t
 med kanalen og det, du gjorde før.
 
 **Hvordan får jeg bedre oversættelser?**
-Tilføj en gratis DeepL-nøgle i indstillingerne. Det gratis abonnement dækker en million tegn om måneden, og
+Tilføj en gratis DeepL-nøgle i indstillingerne.
 DeepL bruges kun på de sprogpar, hvor det slår de gratis motorer.
 
 **Hvilken visningsstil skal jeg bruge?**
