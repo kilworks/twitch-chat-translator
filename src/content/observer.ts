@@ -143,17 +143,24 @@ function keepAtBottom(list: Element): (() => void) | undefined {
       else waitForSlide();
     }, 100);
   };
-  // A smooth scroll starts after its wheel: following in between would cancel it. With Ctrl, the
-  // wheel zooms the page.
+  // A smooth scroll starts after its wheel or key: following in between would cancel it.
+  const letGo = (): void => {
+    if (box.scrollTop <= 0) return;
+    atBottom = false;
+    // Either can move nothing (a box inside the chat took it): no scroll event would say so.
+    onScroll();
+  };
   const onWheel = (event: Event): void => {
     const { deltaY, ctrlKey } = event as WheelEvent;
-    if (deltaY >= 0 || ctrlKey || box.scrollTop <= 0) return;
-    atBottom = false;
-    // A wheel can move nothing (a box inside the chat took it): no scroll event would say so.
-    onScroll();
+    // With Ctrl, the wheel zooms the page.
+    if (deltaY < 0 && !ctrlKey) letGo();
+  };
+  const onKey = (event: Event): void => {
+    if (/^(ArrowUp|PageUp|Home)$/.test((event as KeyboardEvent).key)) letGo();
   };
   box.addEventListener('scroll', onScroll, { passive: true });
   box.addEventListener('wheel', onWheel, { passive: true });
+  box.addEventListener('keydown', onKey);
   box.addEventListener('mouseleave', follow);
   // Called right after layout, so nothing is recalculated for it.
   const watcher = new ResizeObserver(follow);
@@ -164,6 +171,7 @@ function keepAtBottom(list: Element): (() => void) | undefined {
     watcher.disconnect();
     box.removeEventListener('scroll', onScroll);
     box.removeEventListener('wheel', onWheel);
+    box.removeEventListener('keydown', onKey);
     box.removeEventListener('mouseleave', follow);
   };
 }

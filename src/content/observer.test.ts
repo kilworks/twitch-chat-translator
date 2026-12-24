@@ -528,6 +528,29 @@ describe('a list at its bottom', () => {
     expect(list.scrollTop).toBe(4423);
   });
 
+  it('lets go at a key that goes up, even when the site scrolled further down just before', () => {
+    const { list, grow, arrive, scroll } = attach(5000, 4400);
+    vi.useFakeTimers();
+    // The last message came with 100 pixels, the site went to its end, the key took 40 back.
+    arrive();
+    grow(5100);
+    scroll(4500);
+    list.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
+    scroll(4460);
+    vi.advanceTimersByTime(300);
+    grow(5123);
+    vi.advanceTimersByTime(300);
+    expect(list.scrollTop).toBe(4460);
+    vi.useRealTimers();
+  });
+
+  it('keeps following when a key moves nothing up', () => {
+    const { list, grow } = attach(5000, 4400);
+    list.dispatchEvent(new KeyboardEvent('keydown', { key: 'a' }));
+    grow(5023);
+    expect(list.scrollTop).toBe(4423);
+  });
+
   it('still follows when the scroll of the last message is announced after the growth', () => {
     const { list, grow, hover } = attach(5000, 4400);
     hover(true);
