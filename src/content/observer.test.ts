@@ -587,6 +587,24 @@ describe('a list at its bottom', () => {
     expect(list.scrollTop).toBe(4420.6);
   });
 
+  it('does not take a reader who went back up for one at the bottom when the list shrinks to them', () => {
+    vi.useFakeTimers();
+    const { list, grow, scroll } = attach(5000, 4400);
+    scroll(4380);
+    vi.advanceTimersByTime(100);
+    // The reading language changes: every translation goes, then comes back.
+    grow(4900);
+    vi.advanceTimersByTime(100);
+    grow(5000);
+    expect(list.scrollTop).toBe(4300);
+    // Back at the bottom on their own, they are followed again.
+    scroll(4400);
+    vi.advanceTimersByTime(100);
+    grow(5023);
+    expect(list.scrollTop).toBe(4423);
+    vi.useRealTimers();
+  });
+
   it('keeps following when the page is zoomed with the wheel', () => {
     const { list, grow } = attach(5000, 4400);
     // happy-dom's WheelEvent has no modifier keys.

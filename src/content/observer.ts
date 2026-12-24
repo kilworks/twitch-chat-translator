@@ -108,7 +108,8 @@ function keepAtBottom(list: Element): (() => void) | undefined {
     // The end coming up takes the reader with it, by that much at most: that is not them going up.
     const up = now < top - removed;
     // A gap without a move up is a row that grew: still at the bottom, and about to be followed.
-    if (left < 1 || (left < 2 && !up)) atBottom = true;
+    // A list that shrank down to a reader who had gone up did not bring them back: only a move down does.
+    if (left < 1 || (left < 2 && !up)) atBottom ||= removed === 0 || now > top;
     else if (up) atBottom = false;
     top = now;
     removed = 0;
