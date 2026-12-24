@@ -124,10 +124,12 @@ function keepAtBottom(list: Element): (() => void) | undefined {
     pending ??= setTimeout(judge, 100);
   };
   const follow = (): void => {
-    if (pending !== undefined || gap() < 2) judge();
-    else measure();
     const arrived = newest !== list.lastElementChild;
     newest = list.lastElementChild;
+    // Twitch adds nothing under a reader who is up: they are back at its end.
+    if (arrived) brought = -1;
+    if (pending !== undefined || gap() < 2) judge();
+    else measure();
     if (!atBottom || gap() < 1 || sliding !== undefined || box.matches(':hover')) return;
     // A new message is the site's to scroll to, and 7TV or FFZ may slide to it: not cut short.
     if (arrived) return waitForSlide();
@@ -150,13 +152,20 @@ function keepAtBottom(list: Element): (() => void) | undefined {
     // Either can move nothing (a box inside the chat took it): no scroll event would say so.
     onScroll();
   };
+  const comeBack = (): void => {
+    brought = -1;
+    onScroll();
+  };
   const onWheel = (event: Event): void => {
     const { deltaY, ctrlKey } = event as WheelEvent;
     // With Ctrl, the wheel zooms the page.
     if (deltaY < 0 && !ctrlKey) letGo();
+    // Down is asking for the end, even from there, where it moves nothing.
+    if (deltaY > 0 && !ctrlKey) comeBack();
   };
   const onKey = (event: Event): void => {
-    if (/^(ArrowUp|PageUp|Home)$/.test((event as KeyboardEvent).key)) letGo();
+    const { key, shiftKey } = event as KeyboardEvent;
+    if (/^(ArrowUp|PageUp|Home)$/.test(key) || (key === ' ' && shiftKey)) letGo();
   };
   box.addEventListener('scroll', onScroll, { passive: true });
   box.addEventListener('wheel', onWheel, { passive: true });

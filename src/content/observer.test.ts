@@ -544,6 +544,30 @@ describe('a list at its bottom', () => {
     vi.useRealTimers();
   });
 
+  it('lets go at Shift and Space, which goes up a page', () => {
+    const { list, grow } = attach(5000, 4400);
+    list.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', shiftKey: true }));
+    grow(5023);
+    expect(list.scrollTop).toBe(4400);
+  });
+
+  it.each(['a wheel down', 'a new message'])('follows again a reader a shorter list left at its end, after %s', (how) => {
+    vi.useFakeTimers();
+    const { list, grow, arrive, scroll } = attach(5000, 4400);
+    scroll(4380);
+    vi.advanceTimersByTime(100);
+    grow(4700);
+    vi.advanceTimersByTime(100);
+    if (how === 'a new message') arrive();
+    else list.dispatchEvent(new WheelEvent('wheel', { deltaY: 100 }));
+    // One line in, one line out: the site has nothing to scroll.
+    grow(4700);
+    vi.advanceTimersByTime(300);
+    grow(4723);
+    expect(list.scrollTop).toBe(4123);
+    vi.useRealTimers();
+  });
+
   it('keeps following when a key moves nothing up', () => {
     const { list, grow } = attach(5000, 4400);
     list.dispatchEvent(new KeyboardEvent('keydown', { key: 'a' }));
