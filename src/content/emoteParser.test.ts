@@ -160,8 +160,31 @@ describe('names and brands survive, 7TV emote names do not', () => {
     }
   });
 
+  it('reads the capitals of a sentence without the emotes around it', () => {
+    for (const [line, words] of [
+      ['WHO PUT IT IN THE MICROWAVE pepeLaugh', 'WHO PUT IT IN THE MICROWAVE'],
+      ['ERKEK ARKADASI GELDI catJam', 'ERKEK ARKADASI GELDI'],
+      ['ERKEK ARKADASI GELDI catjam', 'ERKEK ARKADASI GELDI'],
+    ] as const) {
+      expect(parseChatContent(line).realText).toBe(words);
+    }
+  });
+
+  it('does not take chat shorthand for a sentence, and removes a known emote from one', () => {
+    for (const [line, words] of [
+      ['GG WP RATJAM', 'GG WP'],
+      ['LETS GO RATJAM', 'LETS GO'],
+      ['LETS GO SOMEJAM', 'LETS GO'],
+      ['OMG LOL SOMEJAM', 'OMG LOL'],
+      ['WHO IS THIS RATJAM', 'WHO IS THIS'],
+      ['ERKEK ARKADASI GELDI MEGALUL', 'ERKEK ARKADASI GELDI'],
+    ] as const) {
+      expect(parseChatContent(line).realText).toBe(words);
+    }
+  });
+
   it('still removes an emote name that ends like a product or holds one', () => {
-    for (const w of ['peepoTV', 'catTV', 'monkaOS', 'youTubeJam', 'dayZed', 'forsenPC', 'kekTV', 'omegaPC', 'pogOS']) {
+    for (const w of ['peepoTV', 'catTV', 'monkaOS', 'youTubeJam', 'dayZed', 'donkPC', 'kekTV', 'omegaPC', 'pogOS']) {
       expect(parseChatContent(`so funny ${w} really`).realText).toBe('so funny really');
     }
   });
