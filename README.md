@@ -163,7 +163,7 @@ If you also run **7TV** or **BetterTTV**, **Tab** finishes an emote first and in
 - **Moderation aware:** when a moderator deletes a message, issues a timeout, or bans a user, the attached translation is cleared with it.
 - **Four display styles:** below the message (recommended default), inline on the same line, replace original, or on-hover only (zero network calls until hovered).
 - **Per-channel controls without reload:** pause one channel from the chat bar without affecting others; optional **Start on demand** mode leaves every new channel untranslated until switched on per tab; SPA channel switches and extension updates keep open tabs translating via `chrome.scripting`.
-- **Granular filters & native look:** skips standard Twitch bots (`StreamElements`, `Fossabot`, `Moobot`, `Streamlabs`, `Nightbot`), mutes users or channels, hides whole-word blocked keywords, filters by source-language allowlist (showing a filter badge when `>= 3` of the last `10` lines are held back), applies replacement glossaries, and follows Twitch's dark or light theme automatically.
+- **Granular filters & native look:** skips standard Twitch bots (`StreamElements`, `Fossabot`, `Moobot`, `Streamlabs`, `Nightbot`), mutes users or channels (blocked users can also be hidden, off by default), hides lines holding a blocked word, leaves the languages you already read as they are, filters by source-language allowlist (showing a filter badge when `>= 3` of the last `10` lines are held back), applies replacement glossaries, and follows Twitch's dark or light theme automatically.
 - **Keep messages deleted by a moderator (off by default):** turned on in **Display**, a line a moderator deletes (or a timeout or ban removes) stays readable in the same line, marked **Deleted**, with its original words and its translation. Twitch marks such a line where it stands, natively with its placeholder and with 7TV by a class, so the block goes into that line. Turning it on also covers the lines already on screen. Limits: only lines read while the page was open are kept, as text (links and emotes are left out); a cleared chat keeps nothing; turning the option or the translation off removes every kept line. Checked on live chats (2026-12-24): 34 real deletions seen in 7 minutes, each kept once.
 - **Browsers:** Chrome, Brave, Edge (`>= 111`, Tailwind 4 `color-mix()` / `lab()`), and Firefox (`>= 121`, ES-module background scripts and `storage.session`).
 
@@ -175,7 +175,7 @@ Click the gear icon on the chat bar, or right-click the toolbar icon and choose 
 |---|---|
 | **Display** | Target reading language, display style (`below`, `inline`, `replace`, `hover`), show original text & source-language flag badge, keep messages deleted by a moderator (off by default), text size, line spacing, typeface, accent colour, chat theme (auto/dark/light), compose preview toggle, click action, and automatic vs start-on-demand channel mode. |
 | **Providers** | Drag-and-drop engine priority order with live ready/paused status per engine, mode (`cloud first` [default], `on-device first`, `on-device only`), local-only DeepL API key, optional local MyMemory contact email (`5,000 -> 50,000` words/day), and optional self-hosted `https://` Lingva URL. |
-| **Filters** | Bot skip toggle, muted users, channel allow/block lists (excluded channels show `"Not translated here"` across live, popout, mod view, and VODs), whole-word blocked keywords, source-language allowlist tick chips, and replacement glossary. |
+| **Filters** | Bot skip toggle, languages you already read, muted users and a switch to hide their messages, channel allow/block lists (excluded channels show `"Not translated here"` across live, popout, mod view, and VODs), blocked words, source-language allowlist tick chips, and replacement glossary. |
 | **Advanced** | IndexedDB cache size (`15,000` default) and TTL (`72 h`), concurrent request cap, per-channel request budget, and JSON backup/restore (strictly excludes DeepL key, MyMemory email, Lingva URL, watched channels, and usage-statistics consent). |
 | **Activity** | Live counters (messages translated, cache hits, provider split, languages seen in chat) and **"Read decisions"**, a 50-entry ring buffer explaining why each recent line was translated or skipped. |
 | **About** | Installed version, end-to-end translation overview, opt-in anonymous statistics switch, and links to the public research repositories. |
@@ -600,6 +600,15 @@ Every dead end and witness-caught defect stays recorded here so future contribut
 
 **Messages aren't being translated.**
 Open **Options -> Activity** and click **"Read decisions"**: it lists the last 50 lines with the exact reason each was translated or skipped. Most skips are intentional (same-user repeats, bot commands, lines too short, emoji/laughter only, or already in your reading language). If Activity is completely empty, the extension is not seeing the chat: open an [issue](https://github.com/kilworks/twitch-chat-translator/issues).
+
+**What does a blocked word catch?**
+The whole word, in any case: `rat` does not hide `congrats`. A letter held three times or more still counts (`fiiish`). From four letters on, so do digits and signs used as letters (`f1sh`, `c@sino`), accents you did not type and digits stuck to the end (`casino777`), as long as one real letter is left. End a word with `*` to catch everything that starts the same: `viewbot*` hides `viewbots` and `viewbotting`. Several stars are taken as typed: `bit**` does not hide `bits`. In a name after `@`, only the exact word counts: `king` does not hide `@king99`.
+
+**A line in a language I did not allow was sent to the translation service.**
+When the extension cannot tell a line's language by itself, it asks the service instead of dropping the line. If the service answers with a language outside your allowlist, the line is left as it is.
+
+**A line in a language I already read was still translated.**
+The extension leaves a line before translating it only when it is sure of the language, and otherwise follows the translation service's answer. With **on-device only**, no service answers, so a line whose language is only guessed is still translated.
 
 **The chat bar says "Not translated here".**
 Your channel lists exclude the current channel. The popup has a shortcut button directly to **Filters** to update them.

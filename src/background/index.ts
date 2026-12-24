@@ -12,7 +12,7 @@ import { armKeepalive, installKeepalive, listenKeepalive, onLastTabGone } from '
 import { getUpdateStatus, installUpdateCheck } from './updateChecker';
 import { DEEPL_USAGE_FREE, DEEPL_USAGE_PRO, MAX_TEXT_LENGTH } from '~/shared/constants';
 import { answerAround } from '~/shared/links';
-import { getSemanticOverride } from '~/shared/transliterationGuard';
+import { getSemanticOverride, phraseLanguage } from '~/shared/transliterationGuard';
 import { ecrireDansSlate } from './slateWrite';
 import { emoteNamesFor, isRoomId } from './emotes';
 import { getHint, getLastLang, setHint, setLastLang } from './memo';
@@ -130,9 +130,15 @@ async function handleTranslate(req: TranslationRequest): Promise<TranslationOutc
   // file's header does not say so.
   // Normalised once for the cache, the coalescer's dedup and the write behind them.
   const key = cache.key(req.text, req.targetLang);
-  const override = answerAround(req.text, (words) => getSemanticOverride(words, req.targetLang));
+  let row: string | undefined;
+  const override = answerAround(req.text, (words) => {
+    row = phraseLanguage(words, req.targetLang);
+    return getSemanticOverride(words, req.targetLang);
+  });
   if (override) {
-    const detected = req.sourceLangHint ?? 'auto';
+    // The row knows its language better than a hint, which may be only what the stream supposed:
+    // the reader's lists judge it like any other answer.
+    const detected = row ?? req.sourceLangHint ?? 'auto';
     // 'local' and not 'google': nothing was asked of a provider, and 'local'
     // already means answered on this device everywhere else in the stats.
     stats.recordRequest('local', detected, req.text.length, false, req.channel);
