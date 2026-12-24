@@ -166,6 +166,9 @@ describe('names and brands survive, 7TV emote names do not', () => {
       ['ERKEK ARKADASI GELDI catJam', 'ERKEK ARKADASI GELDI'],
       ['ERKEK ARKADASI GELDI catjam', 'ERKEK ARKADASI GELDI'],
       ['BRO THE MICROWAVE', 'BRO THE MICROWAVE'],
+      // The same word over again is no sentence.
+      ['YEP YEP BOBLUL', 'YEP YEP'],
+      ['CLAP CLAP KKONALUL', 'CLAP CLAP'],
       ['GIVE ME A BEARHUG PLEASE', 'GIVE ME A BEARHUG PLEASE'],
     ] as const) {
       expect(parseChatContent(line).realText).toBe(words);

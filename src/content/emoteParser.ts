@@ -210,14 +210,14 @@ const SHOUTS = new Set([
 for (const w of ['based', 'aware', 'unaware', 'cringe', 'nope', 'yep', 'ratio', 'clap']) SHOUTS.delete(w);
 
 /**
- * A sentence in capitals: no lowercase letter, and two capital words that are neither chat
+ * A sentence in capitals: no lowercase letter, and two different capital words that are neither chat
  * shorthand nor maybe emotes. Capital, not only "no lowercase": Korean or Arabic has neither.
  * Read once the emotes typed with small letters are out: "THE MICROWAVE pepeLaugh" is shouted.
  */
 function isShouted(text: string): boolean {
   if (/\p{Ll}/u.test(text)) return false;
   const words = text.replace(CAPS_EMOTE_RE, ' ').match(/(?<!\p{L})\p{Lu}{2,}(?!\p{L})/gu) ?? [];
-  return words.filter((w) => !SHOUTS.has(w.toLowerCase())).length > 1;
+  return new Set(words.filter((w) => !SHOUTS.has(w.toLowerCase()))).size > 1;
 }
 
 /**
