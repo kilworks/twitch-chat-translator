@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { defaultSettings } from '~/shared/settings';
+import { defaultSettings, type Settings } from '~/shared/settings';
 import { nativeChat, nativeRow } from './twitchFixtures';
 
 /**
@@ -9,11 +9,17 @@ import { nativeChat, nativeRow } from './twitchFixtures';
 
 const recues: string[] = [];
 let nom = '';
+let enPause: string[] = [];
+let annoncer: (s: Settings) => void = () => undefined;
+const reglages = (): Settings => ({ ...defaultSettings(), enabled: true, pausedChannels: enPause });
 
 vi.mock('~/shared/settingsClient', () => ({
-  fetchSettings: () => Promise.resolve({ ...defaultSettings(), enabled: true }),
+  fetchSettings: () => Promise.resolve(reglages()),
   patchSettings: () => Promise.resolve(defaultSettings()),
-  watchSettings: () => () => undefined,
+  watchSettings: (cb: (s: Settings) => void) => {
+    annoncer = cb;
+    return () => undefined;
+  },
 }));
 vi.mock('./twitchApi', async (orig) => ({
   ...(await orig<object>()),
@@ -58,6 +64,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   recues.length = 0;
+  enPause = [];
   history.replaceState(null, '', '/');
 });
 
@@ -76,6 +83,22 @@ describe('a tab that is hidden and paused', () => {
     document.dispatchEvent(new Event('visibilitychange'));
     await attendre(60);
     expect(recues.some((r) => r.includes('une ligne pendant que l onglet dort'))).toBe(true);
+  });
+});
+
+describe('a channel opened while it is paused', () => {
+  it('is not read, and gives the lines on screen when it is resumed', async () => {
+    enPause = ['kt_pause'];
+    page('/kt_pause');
+    await injecter('p');
+    // The copies of the tests above are still around: only this one is asked about.
+    const lues = (): string[] => recues.filter((r) => r.startsWith('p:'));
+    expect(lues(), 'nothing reads a paused chat').toEqual([]);
+
+    enPause = [];
+    annoncer(reglages());
+    await attendre(60);
+    expect(lues()).toEqual(['p:hola amigo que tal']);
   });
 });
 
