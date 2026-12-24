@@ -91,7 +91,7 @@ Vier aanbieders, aan elkaar geschakeld: als er een uitvalt, neemt de volgende he
 | Aanbieder | Sleutel | Opmerking |
 |---|---|---|
 | Google | geen | de standaard, werkt uit de doos |
-| DeepL | gratis | het beste bij Europese talen, [gratis sleutel](https://www.deepl.com/pro-api) voor 1 miljoen tekens per maand |
+| DeepL | gratis | het beste bij Europese talen, [gratis sleutel](https://www.deepl.com/pro-api) |
 | MyMemory | geen | reserve |
 | Lingva | geen | reserve, op een openbare instantie tenzij je naar je eigen wijst |
 
@@ -145,8 +145,8 @@ Ververs de pagina. Gebeurt het weer, open dan een [issue](https://github.com/kil
 met het kanaal en wat je daarvoor deed.
 
 **Hoe krijg ik betere vertalingen?**
-Voeg in de instellingen een gratis DeepL-sleutel toe. Het gratis abonnement dekt een miljoen tekens per maand,
-en DeepL wordt alleen ingezet voor de taalparen waar het beter is dan de gratis motoren.
+Voeg in de instellingen een gratis DeepL-sleutel toe.
+DeepL wordt alleen ingezet voor de taalparen waar het beter is dan de gratis motoren.
 
 **Welke weergavestijl kan ik het beste gebruiken?**
 Onder het bericht. De andere drie werken, en worden nog bijgesteld.

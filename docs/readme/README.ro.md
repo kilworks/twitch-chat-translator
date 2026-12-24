@@ -92,7 +92,7 @@ Patru servicii înlănțuite: când unul cade, îl preia următorul. Ordinea o s
 | Serviciu | Cheie | Notă |
 |---|---|---|
 | Google | niciuna | cel implicit, merge din prima |
-| DeepL | gratuită | cel mai bun pe limbile europene, [cheie gratuită](https://www.deepl.com/pro-api) pentru 1 milion de caractere pe lună |
+| DeepL | gratuită | cel mai bun pe limbile europene, [cheie gratuită](https://www.deepl.com/pro-api) |
 | MyMemory | niciuna | de rezervă |
 | Lingva | niciuna | de rezervă, pe o instanță publică, dacă nu îl îndrepți spre a ta |
 
@@ -144,7 +144,7 @@ Reîmprospătează pagina. Dacă se întâmplă din nou, deschide un [issue](htt
 cu canalul și ce ai făcut înainte.
 
 **Cum obțin traduceri mai bune?**
-Adaugă o cheie DeepL gratuită în setări. Planul gratuit acoperă un milion de caractere pe lună, iar DeepL e
+Adaugă o cheie DeepL gratuită în setări. DeepL e
 folosit doar pentru perechile de limbi la care întrece motoarele gratuite.
 
 **Ce stil de afișare să folosesc?**

@@ -90,7 +90,7 @@ Quatro fornecedores encadeados: quando um falha, o seguinte assume. A ordem és 
 | Fornecedor | Chave | Nota |
 |---|---|---|
 | Google | nenhuma | o predefinido, funciona logo à partida |
-| DeepL | gratuita | a melhor nas línguas europeias, [chave gratuita](https://www.deepl.com/pro-api) para 1 milhão de carateres por mês |
+| DeepL | gratuita | a melhor nas línguas europeias, [chave gratuita](https://www.deepl.com/pro-api) |
 | MyMemory | nenhuma | de reserva |
 | Lingva | nenhuma | de reserva, numa instância pública a não ser que apontes para a tua |
 
@@ -145,7 +145,7 @@ Atualiza a página. Se voltar a acontecer, abre um [problema](https://github.com
 com o canal e o que fizeste antes.
 
 **Como consigo melhores traduções?**
-Junta uma chave gratuita do DeepL nas definições. O plano gratuito cobre um milhão de carateres por mês, e o
+Junta uma chave gratuita do DeepL nas definições. O
 DeepL só é gasto nos pares de idiomas em que ganha aos motores gratuitos.
 
 **Que estilo de apresentação devo usar?**

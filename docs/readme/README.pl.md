@@ -91,7 +91,7 @@ Czterech dostawców w łańcuchu: gdy jeden zawodzi, przejmuje następny. Kolejn
 | Dostawca | Klucz | Uwaga |
 |---|---|---|
 | Google | brak | domyślny, działa od razu |
-| DeepL | darmowy | najlepszy dla języków europejskich, [darmowy klucz](https://www.deepl.com/pro-api) na 1 milion znaków miesięcznie |
+| DeepL | darmowy | najlepszy dla języków europejskich, [darmowy klucz](https://www.deepl.com/pro-api) |
 | MyMemory | brak | zapasowy |
 | Lingva | brak | zapasowy, na publicznej instancji, chyba że wskażesz własną |
 
@@ -141,7 +141,7 @@ Odśwież stronę. Jeśli to się powtórzy, otwórz [zgłoszenie](https://githu
 z nazwą kanału i opisem tego, co robiłeś wcześniej.
 
 **Jak uzyskać lepsze tłumaczenia?**
-Dodaj w ustawieniach darmowy klucz DeepL. Darmowy limit to milion znaków miesięcznie, a DeepL jest używany
+Dodaj w ustawieniach darmowy klucz DeepL. DeepL jest używany
 tylko dla par języków, w których pokonuje darmowe silniki.
 
 **Jakiego stylu wyświetlania użyć?**

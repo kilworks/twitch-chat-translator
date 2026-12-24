@@ -93,7 +93,7 @@ pojavno okno pa vodi na najnovejšo izdajo.
 | Ponudnik | Ključ | Opomba |
 |---|---|---|
 | Google | brez | privzeti, deluje takoj |
-| DeepL | brezplačen | najboljši pri evropskih jezikih, [brezplačen ključ](https://www.deepl.com/pro-api) za 1 milijon znakov na mesec |
+| DeepL | brezplačen | najboljši pri evropskih jezikih, [brezplačen ključ](https://www.deepl.com/pro-api) |
 | MyMemory | brez | rezerva |
 | Lingva | brez | rezerva, na javnem strežniku, razen če jo usmerite na svojega |
 
@@ -145,7 +145,7 @@ Osvežite stran. Če se ponovi, odprite [issue](https://github.com/kilworks/twit
 s kanalom in tem, kar ste počeli prej.
 
 **Kako dobim boljše prevode?**
-V nastavitvah dodajte brezplačen ključ DeepL. Brezplačna kvota pokrije milijon znakov na mesec, DeepL pa se
+V nastavitvah dodajte brezplačen ključ DeepL. DeepL se
 porabi samo za jezikovne pare, kjer premaga brezplačne prevajalnike.
 
 **Kateri slog prikaza naj uporabim?**
