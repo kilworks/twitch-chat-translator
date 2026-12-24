@@ -594,7 +594,10 @@ describe('a list at its bottom', () => {
     vi.advanceTimersByTime(100);
     // The reading language changes: every translation goes, then comes back.
     grow(4900);
+    // The browser announces the move it made.
+    list.dispatchEvent(new Event('scroll'));
     vi.advanceTimersByTime(100);
+    grow(4900);
     grow(5000);
     expect(list.scrollTop).toBe(4300);
     // Back at the bottom on their own, they are followed again.
@@ -645,6 +648,26 @@ describe('a list at its bottom', () => {
     enlarge(650);
     grow(5023);
     expect(list.scrollTop).toBe(4373);
+  });
+
+  it('does not forgive a move up because the chat box got taller without moving anyone', () => {
+    vi.useFakeTimers();
+    const { list, grow, enlarge, hover, scroll } = attach(5000, 4400);
+    hover(true);
+    grow(5060);
+    enlarge(650);
+    scroll(4360);
+    vi.advanceTimersByTime(100);
+    hover(false);
+    expect(list.scrollTop).toBe(4360);
+    vi.useRealTimers();
+  });
+
+  it('knows a zoomed chat box got taller, where the sizes do not add up', () => {
+    const { list, grow, enlarge } = attach(5000, 4398.6, 1.4);
+    enlarge(650);
+    grow(5023);
+    expect(list.scrollTop).toBe(4371.6);
   });
 
   it('still follows after a wheel up that moved nothing', () => {

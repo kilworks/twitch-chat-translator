@@ -88,13 +88,16 @@ function keepAtBottom(list: Element): (() => void) | undefined {
   let removed = 0;
   // Two pixels of slack: on a zoomed page the end of the list is a fraction, the sizes are rounded.
   let atBottom = gap() < 2;
+  /** Where a list that got shorter left a reader who had gone up: its end reached them, they did not come back. */
+  let brought = -1;
   let newest = list.lastElementChild;
   let pending: ReturnType<typeof setTimeout> | undefined;
   let sliding: ReturnType<typeof setTimeout> | undefined;
   const measure = (): void => {
     const tall = box.scrollHeight;
     const seen = box.clientHeight;
-    removed += Math.max(0, height - tall) + Math.max(0, seen - view);
+    // A taller box moves the reader only when it reaches past the end of the list.
+    removed += Math.max(0, height - tall) + Math.max(0, Math.min(seen - view, top + seen - height + 2));
     height = tall;
     view = seen;
   };
@@ -108,8 +111,9 @@ function keepAtBottom(list: Element): (() => void) | undefined {
     // The end coming up takes the reader with it, by that much at most: that is not them going up.
     const up = now < top - removed;
     // A gap without a move up is a row that grew: still at the bottom, and about to be followed.
-    // A list that shrank down to a reader who had gone up did not bring them back: only a move down does.
-    if (left < 1 || (left < 2 && !up)) atBottom ||= removed === 0 || now > top;
+    if (!atBottom && removed > 0 && now <= top) brought = now;
+    else if (now !== top) brought = -1;
+    if (left < 1 || (left < 2 && !up)) atBottom ||= now !== brought;
     else if (up) atBottom = false;
     top = now;
     removed = 0;
