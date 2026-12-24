@@ -64,9 +64,56 @@ function dropStaleStamp(target: Node): void {
   target.removeAttribute('data-kt-tr');
 }
 
+/**
+ * Twitch scrolls to the newest message when one arrives, never when a row grows: a translation
+ * landing on the last line of a slow chat stayed under the fold until the next message (measured
+ * on a live page, 2026-12-24: a line 20 px taller was never followed).
+ *
+ * Whether the reader is at the bottom is known from their scrolling, not guessed from sizes: any
+ * move up leaves it, whatever made it. Nothing moves under a pointer resting on the chat: Twitch
+ * can be paused by it, a moderator may be about to click, and "translate on hover" would start
+ * the next line. The list catches up when the pointer leaves.
+ */
+function keepAtBottom(list: Element): (() => void) | undefined {
+  if (typeof ResizeObserver === 'undefined') return undefined;
+  let scroller = list.parentElement;
+  while (scroller && !/auto|scroll/.test(getComputedStyle(scroller).overflowY)) scroller = scroller.parentElement;
+  if (!scroller) return undefined;
+  const box = scroller;
+  const gap = (): number => box.scrollHeight - box.scrollTop - box.clientHeight;
+  let top = box.scrollTop;
+  let atBottom = gap() < 1;
+  const follow = (): void => {
+    if (atBottom && !box.matches(':hover') && gap() >= 1) box.scrollTop = box.scrollHeight;
+  };
+  const onScroll = (): void => {
+    // A gap without a move up is a row that grew: still at the bottom, and about to be followed.
+    if (gap() < 1) atBottom = true;
+    else if (box.scrollTop < top) atBottom = false;
+    top = box.scrollTop;
+  };
+  // A smooth scroll starts after its wheel: following in between would cancel it.
+  const onWheel = (event: Event): void => {
+    if ((event as WheelEvent).deltaY < 0 && box.scrollTop > 0) atBottom = false;
+  };
+  box.addEventListener('scroll', onScroll, { passive: true });
+  box.addEventListener('wheel', onWheel, { passive: true });
+  box.addEventListener('mouseleave', follow);
+  // Called right after layout, so nothing is recalculated for it.
+  const watcher = new ResizeObserver(follow);
+  watcher.observe(list);
+  return () => {
+    watcher.disconnect();
+    box.removeEventListener('scroll', onScroll);
+    box.removeEventListener('wheel', onWheel);
+    box.removeEventListener('mouseleave', follow);
+  };
+}
+
 export class ChatObserver {
   private listObserver: MutationObserver | undefined;
   private containerWatcher: MutationObserver | undefined;
+  private releaseBottom: (() => void) | undefined;
   private container: Element | undefined;
   private pollHandle: ReturnType<typeof setTimeout> | undefined;
   private misses = 0;
@@ -104,7 +151,7 @@ export class ChatObserver {
     if (this.running) this.tryAttach();
   }
 
-  /** Single teardown path: both observers are dropped together or neither is. */
+  /** Single teardown path: the observers are dropped together or none is. */
   private detach(): void {
     this.attachment += 1;
     // A pending poll is part of what is attached: left running, it attaches a
@@ -117,6 +164,8 @@ export class ChatObserver {
     this.listObserver = undefined;
     this.containerWatcher?.disconnect();
     this.containerWatcher = undefined;
+    this.releaseBottom?.();
+    this.releaseBottom = undefined;
     this.container = undefined;
     this.seenIds.clear();
   }
@@ -150,6 +199,8 @@ export class ChatObserver {
   private attach(container: Element): void {
     log.debug('attached to', container.tagName, container.className);
     this.container = container;
+    // Before the rows are handed over: a remembered translation is drawn at once.
+    this.releaseBottom = keepAtBottom(container);
 
     const mine = this.attachment;
     for (const row of findAllRows(container)) {

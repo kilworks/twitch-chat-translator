@@ -445,3 +445,103 @@ describe('a translation removed by the site', () => {
     obs.stop();
   });
 });
+
+// Twitch follows a new message, not a row that grows: a translation landing on the
+// last line of a slow chat stayed under the fold until someone else wrote.
+describe('a list at its bottom', () => {
+  let live = 0;
+  let resized: () => void = () => undefined;
+  class FakeResize {
+    constructor(cb: ResizeObserverCallback) {
+      live++;
+      resized = () => cb([], this as unknown as ResizeObserver);
+    }
+    observe(): void {}
+    disconnect(): void {
+      live--;
+    }
+  }
+
+  /** The list as Twitch lays it out: a 600 px scroller around a list as tall as every row. */
+  function attach(total: number, scrollTop: number) {
+    live = 0;
+    vi.stubGlobal('ResizeObserver', FakeResize);
+    document.body.innerHTML = `<div id="scroller" style="overflow-y: scroll"><div>${nativeChat(nativeRow('hola amigos', 'bob'))}</div></div>`;
+    // The nearest box that scrolls, as on the page.
+    const list = document.querySelector<HTMLElement>('.scrollable-area')!;
+    list.style.overflowY = 'scroll';
+    let height = total;
+    let hovered = false;
+    Object.defineProperty(list, 'scrollHeight', { get: () => height });
+    Object.defineProperty(list, 'clientHeight', { get: () => 600 });
+    // A browser never scrolls past the end; jsdom keeps whatever it is given.
+    let top = scrollTop;
+    Object.defineProperty(list, 'scrollTop', { get: () => top, set: (v: number) => void (top = Math.min(v, height - 600)) });
+    vi.spyOn(list, 'matches').mockImplementation((sel: string) => sel === ':hover' && hovered);
+    const observer = new ChatObserver(() => undefined);
+    observer.start();
+    resized();
+    return {
+      list,
+      observer,
+      grow: (to: number) => ((height = to), resized()),
+      scroll: (to: number) => ((list.scrollTop = to), list.dispatchEvent(new Event('scroll'))),
+      hover: (on: boolean) => ((hovered = on), on || list.dispatchEvent(new MouseEvent('mouseleave'))),
+    };
+  }
+
+  it('stays there when a translation makes a row taller', () => {
+    const { list, grow } = attach(5000, 4400);
+    grow(5023);
+    expect(list.scrollTop).toBe(4423);
+    grow(5046);
+    expect(list.scrollTop).toBe(4446);
+  });
+
+  it('leaves a reader who went back up where they are, however much the list grows', () => {
+    const { list, grow, scroll } = attach(5000, 4400);
+    scroll(4200);
+    grow(5023);
+    grow(6000);
+    expect(list.scrollTop).toBe(4200);
+    scroll(5400);
+    grow(6023);
+    expect(list.scrollTop).toBe(5423);
+  });
+
+  it('lets go at the first pixel up, whatever moved it, and at the wheel before that pixel', () => {
+    const { list, grow, scroll } = attach(5000, 4400);
+    scroll(4399);
+    grow(5023);
+    expect(list.scrollTop).toBe(4399);
+    scroll(4423);
+    list.dispatchEvent(new WheelEvent('wheel', { deltaY: -100 }));
+    grow(5046);
+    expect(list.scrollTop).toBe(4423);
+  });
+
+  it('still follows when the scroll of the last message is announced after the growth', () => {
+    const { list, grow, hover } = attach(5000, 4400);
+    hover(true);
+    grow(5023);
+    list.dispatchEvent(new Event('scroll'));
+    hover(false);
+    expect(list.scrollTop).toBe(4423);
+  });
+
+  it('moves nothing under the pointer, and catches up when it leaves', () => {
+    const { list, grow, hover } = attach(5000, 4400);
+    hover(true);
+    grow(5023);
+    expect(list.scrollTop).toBe(4400);
+    hover(false);
+    expect(list.scrollTop).toBe(4423);
+  });
+
+  it('lets go of the list on stop', () => {
+    const { observer } = attach(5000, 4400);
+    expect(live).toBe(1);
+    observer.stop();
+    expect(live).toBe(0);
+  });
+});
