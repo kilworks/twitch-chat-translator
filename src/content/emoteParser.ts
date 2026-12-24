@@ -89,11 +89,11 @@ const CHEER_RE =
 export interface ParsedContent {
   /** Readable text with placeholders (`:emote:`, `[link]`, `@user`). */
   plain: string;
-  /** ONLY the human words, emotes / mentions / urls removed. What detection and the filters read. */
+  /** ONLY the human words, emotes / mentions / urls / names removed. What detection and the filters read. */
   realText: string;
-  /** realText with each link kept in place as a linkMark: what goes to the engine. */
+  /** realText with each link and name kept in place as a linkMark: what goes to the engine. */
   linked: string;
-  /** The links, as typed, in the order of their marks. */
+  /** The links and names, as typed, in the order of their marks. */
   links: string[];
   tokens: TextToken[];
 }
@@ -105,7 +105,8 @@ interface Marker {
   plain: string;
 }
 
-export function parseChatContent(content: string): ParsedContent {
+/** `names`: where the line holds a name no engine should read (names.ts). */
+export function parseChatContent(content: string, names: readonly { start: number; end: number }[] = []): ParsedContent {
   const markers: Marker[] = [];
 
   for (const match of content.matchAll(EMOTE_RE)) {
@@ -147,6 +148,13 @@ export function parseChatContent(content: string): ParsedContent {
     });
   }
 
+  for (const { start, end } of names) {
+    const value = content.slice(start, end);
+    if (overlaps(markers, start, end)) continue;
+    if (channelEmotes.has(value)) continue;
+    markers.push({ start, end, token: { kind: 'name', value }, plain: value });
+  }
+
   markers.sort((a, b) => a.start - b.start);
 
   const tokens: TextToken[] = [];
@@ -182,15 +190,15 @@ export function parseChatContent(content: string): ParsedContent {
   // words. We strip them to recover the translatable text underneath.
   const strip = (t: string): string => (channelEmotes.size ? stripKnownEmotes(t) : stripInlineEmoteNames(t));
   const realText = strip(rawReal);
-  const links = tokens.flatMap((t) => (t.kind === 'url' ? [t.href] : []));
+  const links = tokens.flatMap((t) => (t.kind === 'url' ? [t.href] : t.kind === 'name' ? [t.value] : []));
   return { plain, realText, linked: links.length > 0 ? strip(withLinkMarks(tokens, links)) : realText, links, tokens };
 }
 
-/** The words of the line with each link kept as its mark (the same one for a link typed again), before emote names are stripped. */
+/** The words of the line with each link and name kept as its mark (the same one when typed again), before emote names are stripped. */
 function withLinkMarks(tokens: TextToken[], links: string[]): string {
   return tokens
     // Nothing added around a mark: what touches the link touches it in the translation too.
-    .map((t) => (t.kind === 'text' ? t.value : t.kind === 'url' ? linkMark(links.indexOf(t.href)) : ' '))
+    .map((t) => (t.kind === 'text' ? t.value : t.kind === 'url' ? linkMark(links.indexOf(t.href)) : t.kind === 'name' ? linkMark(links.indexOf(t.value)) : ' '))
     .join('')
     .replace(/\s+/g, ' ')
     .trim();

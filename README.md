@@ -159,6 +159,7 @@ If you also run **7TV** or **BetterTTV**, **Tab** finishes an emote first and in
 
 - **43 languages end-to-end:** chat translation and the entire extension UI (options, popup, chat bar, skip reasons) in all 43 languages, including right-to-left layouts (Arabic, Hebrew, Persian) and kept-apart regional variants (`pt-BR` vs `pt-PT`, `zh-CN` vs `zh-TW`, Cantonese `yue`).
 - **All 7 Twitch chat surfaces:** live stream, popout chat, embedded player chat (`all_frames: true`), moderator view, creator stream manager, VOD replays, and clip replays across `www.twitch.tv`, `m.twitch.tv`, and `dashboard.twitch.tv`, with or without 7TV, BTTV, and FFZ installed.
+- **Names stay names:** a viewer who already wrote in the chat and is then named without `@`, and the game or category of the stream, are set aside before translation and put back as typed. A name that is also an ordinary word is translated when in doubt.
 - **Emote protection even without 7TV/BTTV/FFZ installed:** fetches channel and global emote names from `7tv.io`, `api.betterttv.net`, and `api.frankerfacez.com` so emote names stay intact in both incoming translations and outgoing compose drafts.
 - **Moderation aware:** when a moderator deletes a message, issues a timeout, or bans a user, the attached translation is cleared with it.
 - **Four display styles:** below the message (recommended default), inline on the same line, replace original, or on-hover only (zero network calls until hovered).

@@ -7,6 +7,7 @@
  * Kick's virtualiser, so a row element is its message for as long as it lives.
  */
 import {
+  CATEGORY_SELECTOR,
   CHAT_PANEL_SELECTOR as PANEL,
   COMPOSE_SELECTORS as COMPOSERS,
   DELETED_SELECTOR,
@@ -159,6 +160,16 @@ export function extractUsername(row: Element): string | undefined {
     if (t) return t.toLowerCase();
   }
   return undefined;
+}
+
+/** The author as the row shows them, capitals included: the login in the attributes has none. */
+export function extractDisplayName(row: Element): string | undefined {
+  return pickFirst(row, USERNAME_SELECTORS)?.textContent?.trim() || undefined;
+}
+
+/** The game or category of the live as the page shows it, or undefined where it shows none (a popped-out chat). */
+export function readCategory(root: ParentNode = document): string | undefined {
+  return root.querySelector(CATEGORY_SELECTOR)?.textContent?.trim() || undefined;
 }
 
 /** Where a translation goes: inside the message's own container, or the row itself. */

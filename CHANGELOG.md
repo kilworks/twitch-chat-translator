@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - The writing preview keeps the emoji, the "!" and the capitals you add. After a pause, "hola" then "hola 😂" still offered the translation of "hola", and Tab took the emoji out of your message.
+- A viewer named without the "@" keeps their name in the translation once they have written in the chat, and so does the game of the live: "path of exile" no longer becomes "le chemin de l'exil". Names that are also ordinary words ("Lucky", "Shadow", "Inside") are still translated when in doubt. The game is not known in a popped-out chat.
 - Names such as "macOS", "youTube" or "gtaRP" are no longer taken for emotes and dropped from the sentence, in the chat and in the writing preview. A sentence written all in capitals keeps its words too, such as "MICROWAVE" or the Turkish "ERKEK".
 - Messages kept after a moderator deletes them: a word you block afterwards hides them too, their translation is no longer lost when the service mistakes the line for English, and changing the reading or the interface language no longer leaves the old translation or the old "Deleted" label on them (the message stays, without a translation). A line deleted while the tab was hidden is hidden too when you blocked one of its words meanwhile.
 - Turning on "Keep messages deleted by a moderator" also covers the lines already on screen: one deleted afterwards is kept, instead of only those that arrived later.

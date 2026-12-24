@@ -3,6 +3,7 @@ import {
   buildSyntheticId,
   findChatPanel,
   extractMessageText,
+  extractDisplayName,
   extractUsername,
   findAllRows,
   findChatContainer,
@@ -12,6 +13,7 @@ import {
   pickFirst,
   pickInjectionTarget,
   SELECTORS,
+  readCategory,
 } from './selectors';
 import { detectExtensions } from './platform';
 import {
@@ -305,5 +307,22 @@ describe('detectExtensions in an isolated world', () => {
     } finally {
       Object.defineProperty(globalThis, 'customElements', { value: real, configurable: true });
     }
+  });
+});
+
+describe('names on the page', () => {
+  it('reads the author with the capitals the login has lost', () => {
+    const row = mount(nativeChat(nativeRow('hola', 'BlueMoon').replace('data-a-user="BlueMoon"', 'data-a-user="bluemoon"')));
+    expect(extractUsername(row)).toBe('bluemoon');
+    expect(extractDisplayName(row)).toBe('BlueMoon');
+  });
+
+  it('reads the game under the player, on a live and on a VOD, and nothing in a popped-out chat', () => {
+    document.body.innerHTML = '<a data-a-target="stream-game-link" href="/directory/category/path-of-exile"><span>Path of Exile</span></a>';
+    expect(readCategory()).toBe('Path of Exile');
+    document.body.innerHTML = '<a data-a-target="video-info-game-boxart-link" href="/directory/category/rust"><img alt=""><p>Rust</p></a>';
+    expect(readCategory()).toBe('Rust');
+    document.body.innerHTML = '';
+    expect(readCategory()).toBeUndefined();
   });
 });

@@ -68,6 +68,9 @@ export const USERNAME_SELECTORS = [
   '.seventv-chat-user-username',
 ] as const;
 
+/** The game or category of the live, under the player; on a VOD, in its information. */
+export const CATEGORY_SELECTOR = 'a[data-a-target="stream-game-link"], a[data-a-target="video-info-game-boxart-link"] p';
+
 /**
  * Where a translation is appended, inside the row so it scrolls and dies with it. Natively
  * the message container; with 7TV the message's own container; replay rows take it whole.
