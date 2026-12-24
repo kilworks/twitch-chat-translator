@@ -517,7 +517,7 @@ Sin cuenta, sin servidor backend propio y cero analítica por defecto. Especific
 | `www.google-analytics.com` | **Solo con consentimiento opcional** (desactivado por defecto; Firefox `< 140` nunca envía) | 1 vez/día, 2 eventos agregados de recuento (versión, navegador, idioma de interfaz/destino, presencia de 7TV/BTTV/FFZ y modo en dispositivo, recuentos de motores/caché/errores/omisiones, latencia mediana/p95, ID aleatorio de instalación) | Texto de mensajes, borradores, nombres de usuario, canales, claves |
 | `api.github.com` | **Solo instalaciones manuales desde zip** (las versiones de tienda nunca lo consultan; máx. 1 vez cada `6 h`) | Comprobación de solo lectura de la última etiqueta publicada (no requiere permiso de host) | Ningún identificador de usuario |
 
-*En el modo "Solo en el dispositivo (no se envía nada por internet)" (Chrome/Edge `138+`), el texto del chat y los borradores no salen del navegador hacia ninguno de los servicios de traducción anteriores; `gql.twitch.tv` y los tres servicios de emotes sí se consultan para el idioma del canal y los nombres de emotes.*
+*En el modo "Solo en el dispositivo (chat entrante)" (Chrome/Edge `138+`), el texto del chat entrante no sale del navegador hacia ninguno de los servicios de traducción anteriores, con tres excepciones que siguen yendo a los motores en la nube: los borradores de la vista previa, una línea que vuelves a traducir con su botón y algunas líneas que el dispositivo devuelve sin traducir; `gql.twitch.tv` y los tres servicios de emotes sí se consultan para el idioma del canal y los nombres de emotes.*
 
 ### 10.2 Aislamiento de secretos, seguridad del DOM y cadena de suministro
 
