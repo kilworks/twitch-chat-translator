@@ -455,32 +455,35 @@ async function main(): Promise<void> {
    * The channel's broadcast language (the compose target in 'auto' mode, so the user
    * writes in it with no setup) and its emote names, which need its room id.
    *
-   * Asked again while either is missing: one failed answer from Twitch left the whole
-   * visit writing in English and translating emote names as words.
+   * Twitch names the room of every channel, so no room id means it did not answer: asked
+   * again until it does. One failure left the whole visit writing in English and translating
+   * emote names as words. A channel with no language we know is an answer, not a failure.
    */
-  function askChannelMeta(slug: string): void {
+  function askChannelMeta(slug: string, retry = false): void {
+    clearTimeout(metaRetry);
+    // The answer for a channel already left must not land on the one shown now.
+    const here = (): boolean => !estOrphelin() && slug === currentSlug;
     const again = (): void => {
-      clearTimeout(metaRetry);
       metaRetry = setTimeout(() => {
-        if (estOrphelin() || slug !== currentSlug) return;
-        // Nobody reads or writes in a hidden tab: wait for the next turn without a request.
-        if (document.hidden) again();
-        else askChannelMeta(slug);
+        if (!here()) return;
+        const { enabled, composeEnabled } = vueLocale();
+        // Hidden tab, or nothing switched on here: wait for the next turn without a request.
+        if (document.hidden || !(enabled || composeEnabled)) again();
+        else askChannelMeta(slug, true);
       }, CHANNEL_META_RETRY_MS);
     };
     void fetchChannelLangIso(slug).then((lang) => {
-      // The answer for a channel already left must not land on the one shown now.
-      if (estOrphelin() || slug !== currentSlug) return;
+      // A second failure says nothing about the language already in use.
+      if (!here() || (retry && !lang)) return;
       compose.setChannelLang(lang);
       pipeline.setChannelLang(slug, lang);
-      if (!lang) again();
     });
     void fetchRoomId(slug)
-      .then((roomId) => {
-        if (!roomId && !estOrphelin() && slug === currentSlug) again();
-        return send({ type: 'emotes.get', roomId });
-      })
-      .then((r) => {
+      .then(async (roomId) => {
+        if (!roomId && here()) again();
+        // Without a room id there are only the global names, already asked for the first time.
+        if (!roomId && retry) return;
+        const r = await send({ type: 'emotes.get', roomId });
         if (r.type === 'emotes' && currentSlug === slug) setChannelEmotes(r.names);
       })
       .catch(() => undefined);
