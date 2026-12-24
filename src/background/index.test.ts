@@ -160,6 +160,22 @@ describe('worker start with a DeepL key on the device', () => {
   });
 });
 
+describe('an expression the extension answers itself', () => {
+  // The link travels in the line now: it hid the expression from the table, and the line went to an engine.
+  it('is found beside a link, which keeps its place', async () => {
+    const { ask } = await loadWorker({}, {});
+    await settle();
+    for (const [text, shown] of [
+      ['merci', 'ありがとう'],
+      ['merci youtu.be/AbC', 'ありがとう youtu.be/AbC'],
+      ['youtu.be/AbC merci', 'youtu.be/AbC ありがとう'],
+    ]) {
+      const res = await ask({ type: 'translate', payload: { messageId: 'm', text: text!, targetLang: 'ja' } }, TWITCH_TAB);
+      expect(res, text).toMatchObject({ payload: { ok: true, result: { translatedText: shown, provider: 'local' } } });
+    }
+  });
+});
+
 describe('storage is closed to content scripts', () => {
   const stored = { [STORAGE_KEY_SETTINGS]: { providerOrder: ['deepl', 'google'] } };
   const key = { [STORAGE_KEY_DEEPL_KEY]: 'secret-key:fx' };
