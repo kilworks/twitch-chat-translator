@@ -59,7 +59,7 @@ your drafts go nowhere):
 | MyMemory | `api.mymemory.translated.net` | text only (plus your optional contact email if you enter one) |
 | Lingva (optional, off by default) | your own `https://` instance | text only |
 
-With on-device translation, chat text goes to none of them. The default engine mode is cloud first: chat text goes to the first provider of your list, and on-device translation steps in only if the cloud fails. Choose "On-device only" in the options and chat text goes nowhere.
+With on-device translation, chat text goes to none of them. The default engine mode is cloud first: chat text goes to the first provider of your list, and on-device translation steps in only if the cloud fails. Choose "On-device only" in the options and the chat you read is translated on your computer; your drafts in the compose preview, a line you translate again with its button, and a few lines the device hands back untranslated still go to the first provider of your list.
 
 ### The channel, to Twitch and to three emote services
 
