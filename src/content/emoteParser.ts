@@ -95,6 +95,8 @@ export interface ParsedContent {
   linked: string;
   /** The links, as typed, in the order of their marks. */
   links: string[];
+  /** The @mentions, as typed, each once. */
+  mentions: string[];
   tokens: TextToken[];
 }
 
@@ -107,6 +109,7 @@ interface Marker {
 
 export function parseChatContent(content: string): ParsedContent {
   const markers: Marker[] = [];
+  const mentions = new Map<string, string>();
 
   for (const match of content.matchAll(EMOTE_RE)) {
     if (match.index === undefined) continue;
@@ -139,6 +142,7 @@ export function parseChatContent(content: string): ParsedContent {
     const absStart = match.index + lead.length;
     const absEnd = absStart + 1 + user.length; // '@' + user
     if (overlaps(markers, absStart, absEnd)) continue;
+    if (!mentions.has(user.toLowerCase())) mentions.set(user.toLowerCase(), `@${user}`);
     markers.push({
       start: absStart,
       end: absEnd,
@@ -183,7 +187,7 @@ export function parseChatContent(content: string): ParsedContent {
   const strip = (t: string): string => (channelEmotes.size ? stripKnownEmotes(t) : stripInlineEmoteNames(t));
   const realText = strip(rawReal);
   const links = tokens.flatMap((t) => (t.kind === 'url' ? [t.href] : []));
-  return { plain, realText, linked: links.length > 0 ? strip(withLinkMarks(tokens, links)) : realText, links, tokens };
+  return { plain, realText, linked: links.length > 0 ? strip(withLinkMarks(tokens, links)) : realText, links, mentions: [...mentions.values()], tokens };
 }
 
 /** The words of the line with each link kept as its mark (the same one for a link typed again), before emote names are stripped. */
@@ -305,15 +309,7 @@ function stripInlineEmoteNames(text: string): string {
  * with them.
  */
 export function mentionsOf(content: string): string[] {
-  const seen = new Set<string>();
-  const out: string[] = [];
-  for (const m of matchMentions(content)) {
-    const user = m[2] ?? '';
-    if (seen.has(user.toLowerCase())) continue;
-    seen.add(user.toLowerCase());
-    out.push(`@${user}`);
-  }
-  return out;
+  return parseChatContent(content).mentions;
 }
 
 function overlaps(markers: Marker[], start: number, end: number): boolean {
