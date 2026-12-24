@@ -190,5 +190,17 @@ describe('channel metadata requests', () => {
     // A key written by an earlier build is still read.
     stored['kt.lastlang.kt-test-persist-later'] = 'ja';
     expect(await fetchChannelLangIso('kt-test-persist-later')).toBe('ja');
+
+    // Portugal stays Portugal in a page opened later, when Twitch does not answer; the bare
+    // `pt` of an earlier build, stored for any Portuguese channel, is read as Brazilian.
+    mockFetch(gqlUser('PT-PT'));
+    expect(await fetchChannelLangIso('kt-test-lisbon')).toBe('pt');
+    await vi.waitFor(() => expect(JSON.stringify(stored['kt.lastlang.v2'])).toContain('kt-test-lisbon'));
+    vi.resetModules();
+    const later = await import('./twitchApi');
+    mockFetch('', 500);
+    expect(await later.fetchChannelLangIso('kt-test-lisbon')).toBe('pt');
+    stored['kt.lastlang.kt-test-old-pt'] = 'pt';
+    expect(await later.fetchChannelLangIso('kt-test-old-pt')).toBe('pt-br');
   });
 });

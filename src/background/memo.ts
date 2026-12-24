@@ -7,7 +7,7 @@
  * because the sender is the least trusted context the extension has.
  */
 
-import { isSupportedLang } from '~/shared/languages';
+import { isSupportedLang, normalizeLang } from '~/shared/languages';
 
 const HINT_KEY = 'kt.composeInsertHintDone';
 const LANGS_KEY = 'kt.lastlang.v2';
@@ -54,7 +54,7 @@ export function setLastLang(slug: unknown, lang: unknown): Promise<boolean> {
 }
 
 async function writeLastLang(slug: unknown, lang: unknown): Promise<boolean> {
-  if (typeof slug !== 'string' || !SLUG.test(slug) || typeof lang !== 'string' || !LANG.test(lang) || !isSupportedLang(lang)) return false;
+  if (typeof slug !== 'string' || !SLUG.test(slug) || typeof lang !== 'string' || !LANG.test(lang) || !isSupportedLang(normalizeLang(lang))) return false;
   const entries = pairs((await chrome.storage.local.get(LANGS_KEY))[LANGS_KEY]);
   // Sent on every channel load: the same answer as the newest one held needs no write.
   const last = entries.at(-1);
