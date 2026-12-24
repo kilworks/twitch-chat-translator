@@ -185,14 +185,27 @@ export function parseChatContent(content: string): ParsedContent {
   return { plain, realText, tokens };
 }
 
-/** Exact: the words that are an emote of this channel, and cheermotes. Case matters. */
+/**
+ * Exact: the words that are an emote of this channel, and cheermotes. Case matters.
+ * Channels also name emotes after words ("NO", "WAIT"), and one word lost turns a sentence
+ * around: where the rest of the line is shouted, those in plain capitals stay.
+ */
 function stripKnownEmotes(text: string): string {
-  return text
-    .replace(CHEER_RE, ' ')
-    .split(/\s+/)
-    .filter((w) => w && !channelEmotes.has(w))
-    .join(' ');
+  const words = text.replace(CHEER_RE, ' ').split(/\s+/).filter(Boolean);
+  const rest = words.filter((w) => !channelEmotes.has(w));
+  const shouted = !/\p{Ll}/u.test(rest.join(' ')) && rest.some((w) => IN_CAPITALS.test(w) && !SHOUTS.has(bareWord(w)));
+  if (!shouted) return rest.join(' ');
+  return words.filter((w) => !channelEmotes.has(w) || isWordInCapitals(w)).join(' ');
 }
+
+/** Emotes in capitals that are no word in any language, by how they start or whole. */
+const NO_WORD = /^(?:KEK|LUL|OMEGA|PEPE|PEEPO|MONKA|POG|GIGA)|^(?:RIPBOZO|AINTNOWAY|SCHIZO|ICANT|BOOBA|HUHH+|PAUSERS)$/;
+
+/** A word in capitals, with the marks typed around it: "FAIR!!". */
+const IN_CAPITALS = /^\P{L}*\p{Lu}{2,}\P{L}*$/u;
+const isWordInCapitals = (word: string): boolean =>
+  /^[A-Z]{2,}$/.test(word) && !SHOUTS.has(word.toLowerCase()) && !NO_WORD.test(word) && !word.match(CAPS_EMOTE_RE);
+const bareWord = (word: string): string => word.replace(/^\P{L}+|\P{L}+$/gu, '').toLowerCase();
 
 const CAPS_EMOTE_RE = /\b[A-Z0-9]{2,}(LUL|KEK|JAM|HUG|LOVE|WAVE|DAB)\d*\b/g;
 

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { FAVORITE_LANGS_MAX, MIN_TEXT_LENGTH, PAUSED_CHANNELS_MAX, STORAGE_KEY_DEEPL_KEY, STORAGE_KEY_MYMEMORY_EMAIL, STORAGE_KEY_SETTINGS } from './constants';
+import { CHANNEL_LANG_MAX, FAVORITE_LANGS_MAX, MIN_TEXT_LENGTH, PAUSED_CHANNELS_MAX, STORAGE_KEY_DEEPL_KEY, STORAGE_KEY_MYMEMORY_EMAIL, STORAGE_KEY_SETTINGS } from './constants';
 import { AUTO, isSupportedLang } from './languages';
 
 // A language setting is either 'auto' or a supported ISO code; anything else
@@ -347,8 +347,8 @@ async function writeDefaults(): Promise<Settings> {
 
 /**
  * What stays this device's own across an export and an import: the key, the
- * server and the e-mail address that decide where text and identity go, the
- * consent to usage statistics, and the record of which channels were watched.
+ * server and the e-mail address that decide where text and identity go, and the
+ * consent to usage statistics.
  */
 const DEVICE_KEYS = [
   'deeplApiKey',
@@ -356,16 +356,15 @@ const DEVICE_KEYS = [
   'myMemoryEmail',
   'usageStats',
   'usageStatsAsked',
-  'pausedChannels',
-  'channelLangs',
 ] as const satisfies readonly (keyof Settings)[];
 
 /**
  * Export the settings as a JSON string (for backup / transfer). These files get
  * shared, to ask for help or to pass settings on, so the device's own values
  * (see DEVICE_KEYS) are blanked. The lists the reader wrote on purpose (blocked
- * words and users, allowed and blocked channels, glossary) stay: they are the
- * settings someone transfers.
+ * words and users, allowed and blocked channels, glossary) stay, and so do the
+ * paused channels and the language of each: they are the settings someone
+ * transfers. The options page says that channel names are in the file.
  */
 export async function exportSettings(): Promise<string> {
   const s = await loadSettings();
@@ -386,6 +385,18 @@ export function parseSettingsJson(json: string): Settings {
 }
 
 /**
+ * An older file has no paused channels and no channel languages, or has them blank: this device keeps its own.
+ * From the others, only languages we know, and as many channels as are kept here.
+ */
+function ownChannels(file: Settings, current: Settings): Partial<Settings> {
+  const langs = Object.entries(file.channelLangs).filter(([, lang]) => lang === AUTO || isSupportedLang(lang));
+  return {
+    ...(file.pausedChannels.length === 0 && { pausedChannels: current.pausedChannels }),
+    channelLangs: langs.length === 0 ? current.channelLangs : Object.fromEntries(langs.slice(-CHANNEL_LANG_MAX)),
+  };
+}
+
+/**
  * Import settings from a JSON string. Returns the settings now in force.
  *
  * DEVICE_KEYS stay this device's own, whatever the file says. A file someone else
@@ -397,7 +408,7 @@ export function parseSettingsJson(json: string): Settings {
 export async function importSettings(json: string): Promise<Settings> {
   const file = parseSettingsJson(json);
   const current = await loadSettings();
-  const next = { ...file, ...Object.fromEntries(DEVICE_KEYS.map((k) => [k, current[k]])) } as Settings;
+  const next = { ...file, ...ownChannels(file, current), ...Object.fromEntries(DEVICE_KEYS.map((k) => [k, current[k]])) } as Settings;
   await chrome.storage.sync.set({ [STORAGE_KEY_SETTINGS]: withoutKey(next) });
   return next;
 }
