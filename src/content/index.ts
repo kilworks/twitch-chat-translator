@@ -759,6 +759,7 @@ async function main(): Promise<void> {
     applyShowOriginal(next.showOriginal);
     applyDisplayStyle(next.displayStyle);
     // Off takes every kept line away at once.
+    const wasKept = kept.enabled;
     kept.setEnabled(next.keepDeleted);
     refreshChip();
     void loadChatTable(locale).then(() => {
@@ -781,6 +782,8 @@ async function main(): Promise<void> {
       if (currentSlug && extractChannelSlug(location.pathname) === currentSlug) watchOffRows(currentSlug);
       removeKept(document);
     }
+    // Just turned on: the lines on screen are read again, to be known. Last: one of them may take us to another channel.
+    if (!wasKept && kept.enabled) observer.reset();
     if (next.showFloatingBar) mountBar();
     else unmountFloatingBar();
   };

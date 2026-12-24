@@ -493,6 +493,21 @@ describe('a setting changed when the page is already on a paused channel', () =>
   });
 });
 
+describe('a channel paused by the same change that keeps deleted lines', () => {
+  it('leaves the next one read when the page is already on it', async () => {
+    page('/kt_actif');
+    await injecter('op');
+    history.replaceState(null, '', '/kt_suite');
+    liste().innerHTML = rangee('buenas noches a todos', 5);
+    enPause = ['kt_actif'];
+    annoncer({ ...reglages(), keepDeleted: true });
+    await attendre(700);
+    liste().insertAdjacentHTML('beforeend', rangee('que buena partida', 6));
+    await attendre(60);
+    expect(recues.filter((x) => x.startsWith('op:'))).toContain('op:que buena partida');
+  });
+});
+
 describe('a copy that was replaced', () => {
   it('takes its document listeners with it', async () => {
     page('/kt_vie');
