@@ -24,8 +24,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Options, Filters: picking one variant of a language in the allowlist takes the others too. "Portuguese (Brazil)" alone let no Portuguese message through.
-- Options, Filters: an address pasted in a list of names, such as "twitch.tv/name", counts as the name. It matched nothing, and in the channel allowlist it stopped every translation.
 - Messages kept after a moderator deletes them: a word you block afterwards hides them too, their translation is no longer lost when the service mistakes the line for English, and changing the reading or the interface language no longer leaves the old translation or the old "Deleted" label on them (the message stays, without a translation). A line deleted while the tab was hidden is hidden too when you blocked one of its words meanwhile.
 - Turning on "Keep messages deleted by a moderator" also covers the lines already on screen: one deleted afterwards is kept, instead of only those that arrived later.
 - Arriving on a paused or not yet started channel takes our translations of the previous one off the lines still on screen, so they can never sit under the new channel's messages.
@@ -58,6 +56,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - When Twitch does not answer as you open a channel, its language and its emote names are asked for again every five minutes. They were missing for the whole visit: "Channel language" wrote in English and emote names could be translated as words.
 - The README, its 42 translations and the user guide no longer promise a free DeepL key with 1,000,000 characters a month. DeepL's free plan gives 1,000,000 characters once, in total, and they do not come back.
 - With the "replace" style, the browser no longer checks the whole page for a line to hide each time the chat moves: on a test chat at 20 lines a second, this work took 79 ms instead of 352 over 8 seconds.
+- Options, Filters: picking one variant of a language in the allowlist takes the others too. "Portuguese (Brazil)" alone let no Portuguese message through.
+- Options, Filters: an address pasted in a list of names, such as "twitch.tv/name", counts as the name. It matched nothing, and in the channel allowlist it stopped every translation.
 
 ## [1.4.2] - 2026-12-22
 
