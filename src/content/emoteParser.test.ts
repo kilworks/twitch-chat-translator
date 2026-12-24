@@ -191,7 +191,7 @@ describe('names and brands survive, 7TV emote names do not', () => {
   });
 
   it('still removes an emote name that ends like a product or holds one', () => {
-    for (const w of ['peepoTV', 'catTV', 'monkaOS', 'youTubeJam', 'dayZed', 'donkPC', 'kekTV', 'omegaPC', 'pogOS']) {
+    for (const w of ['peepoTV', 'catTV', 'monkaOS', 'youTubeJam', 'dayZed', 'wavePC', 'kekTV', 'omegaPC', 'pogOS']) {
       expect(parseChatContent(`so funny ${w} really`).realText).toBe('so funny really');
     }
   });
@@ -226,6 +226,19 @@ describe('a mention in the script of the viewer', () => {
   it('ends a Latin name where the Latin ends, and keeps the words glued to it', () => {
     expect(parseChatContent('@bobこれ見て すごい').realText).toBe('これ見て すごい');
     expect(mentionsOf('@bob안녕 뭐해')).toEqual(['@bob']);
+  });
+});
+
+// "noOOOO way he missed" reached a French reader as "la façon dont il a raté".
+describe('a word shouted at its end is no emote', () => {
+  it('stays in the line', () => {
+    for (const t of ['letsGOOOO', 'noOOOO way he missed', 'vamosSSS equipo']) expect(parseChatContent(t).realText).toBe(t);
+  });
+
+  it('leaves emotes and laughter out as before', () => {
+    for (const w of ['monkaS', 'monkaSSS', 'catJAM', 'peepoHAPPYYY', 'letsGO', 'kekWWW', 'lulWWW', 'sadgeEEE', 'xdDDDD', 'hahaHAAAA', 'hehEEE', 'hihiHIII', 'rsrsRSSS', 'widePEEPOOOO', 'ratJAMMM', 'abCCCdE']) {
+      expect(parseChatContent(`so funny ${w} really`).realText).toBe('so funny really');
+    }
   });
 });
 
@@ -271,5 +284,15 @@ describe('with the channel emote list loaded', () => {
     expect(parseChatContent('Cheer100 bonne chance Kappa500').realText).toBe('bonne chance');
     // A word that only starts like a prefix is not a cheer.
     expect(parseChatContent('Partytime 2024').realText).toBe('Partytime 2024');
+  });
+});
+
+describe('an emote name held at its end', () => {
+  it('is still an emote, and a word is still a word', () => {
+    for (const emote of ['kekwWWW', 'copiumMMM', 'sadKEKWWW', 'hopiumMMM', 'plonkKKK']) expect(parseChatContent(`so funny ${emote} really`).realText, emote).toBe('so funny really');
+    for (const word of ['letsGOOOO', 'nopePPP', 'basedDDD', 'whatTTT']) expect(parseChatContent(`so funny ${word} really`).realText, word).toBe(`so funny ${word} really`);
+  });
+  it('leaves the end of a site name with its @', () => {
+    expect(parseChatContent('hola @stream.tv que tal').realText).toBe('hola que tal');
   });
 });
