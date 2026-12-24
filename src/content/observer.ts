@@ -93,6 +93,7 @@ function keepAtBottom(list: Element): (() => void) | undefined {
   let newest = list.lastElementChild;
   let pending: ReturnType<typeof setTimeout> | undefined;
   let sliding: ReturnType<typeof setTimeout> | undefined;
+  let moved = false;
   const measure = (): void => {
     const tall = box.scrollHeight;
     const seen = box.clientHeight;
@@ -121,6 +122,7 @@ function keepAtBottom(list: Element): (() => void) | undefined {
   // Read later, not here: on a fast chat the event comes with a new row not laid out yet, and
   // asking for sizes then made a line of emoji spam cost five times more.
   const onScroll = (): void => {
+    moved = true;
     pending ??= setTimeout(judge, 100);
   };
   const follow = (): void => {
@@ -138,11 +140,12 @@ function keepAtBottom(list: Element): (() => void) | undefined {
     removed = 0;
   };
   const waitForSlide = (): void => {
-    const from = box.scrollTop;
+    moved = false;
     sliding = setTimeout(() => {
       sliding = undefined;
-      if (box.scrollTop === from) follow();
-      else waitForSlide();
+      // Told by the scroll events: reading the position here would lay the page out again.
+      if (moved) waitForSlide();
+      else follow();
     }, 100);
   };
   // A smooth scroll starts after its wheel or key: following in between would cancel it.
