@@ -5,7 +5,7 @@
 # Twitch Chat Translator: arquitectura empírica, identificación de idioma en el dispositivo y traducción de chat multisuperficie
 
 **Lee cualquier chat de Twitch en tu propio idioma y responde en el del canal.**<br>
-Gratis, sin cuenta y sin servidor propio. 43 idiomas en el chat y en la interfaz, en las 7 superficies de chat de Twitch, respaldados por más de 20 estudios empíricos, más de 2,550 pruebas unitarias y 43 compuertas automatizadas de navegador.
+Gratis, sin cuenta y sin servidor propio. 43 idiomas en el chat y en la interfaz, en las 7 superficies de chat de Twitch, respaldados por más de 20 estudios empíricos, más de 2,550 pruebas unitarias y 44 compuertas automatizadas de navegador.
 
 [![Añadir a Chrome, Brave o Edge](https://img.shields.io/badge/Add_to-Chrome%2C_Brave%2C_Edge-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/twitch-chat-translator/cbfmiinjkceibkpdodaegnmpbeiempib)
 [![Añadir a Firefox](https://img.shields.io/badge/Add_to-Firefox-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/firefox/addon/twitch-chat-translator-pkkls/)
@@ -69,7 +69,7 @@ Gráfico diario actualizado automáticamente desde `origin/stats` (los totales d
 8. [Rendimiento en tiempo de ejecución, estabilidad de memoria e ingeniería del DOM multisuperficie de Twitch](#8-rendimiento-en-tiempo-de-ejecución-estabilidad-de-memoria-e-ingeniería-del-dom-multisuperficie-de-twitch)
 9. [Ingeniería del paquete, cronología de versiones (v1.0.0 a v1.4.1) y familia de 6 plataformas](#9-ingeniería-del-paquete-cronología-de-versiones-v100-a-v141-y-familia-de-6-plataformas)
 10. [Privacidad, superficie de seguridad, aislamiento de secretos y procedencia de la cadena de suministro](#10-privacidad-superficie-de-seguridad-aislamiento-de-secretos-y-procedencia-de-la-cadena-de-suministro)
-11. [Ingeniería de verificación: más de 2,550 pruebas unitarias, 43 compuertas de navegador sin conexión y telemetría de uso en producción](#11-ingeniería-de-verificación-más-de-2550-pruebas-unitarias-43-compuertas-de-navegador-sin-conexión-y-telemetría-de-uso-en-producción)
+11. [Ingeniería de verificación: más de 2,550 pruebas unitarias, 44 compuertas de navegador sin conexión y telemetría de uso en producción](#11-ingeniería-de-verificación-más-de-2550-pruebas-unitarias-44-compuertas-de-navegador-sin-conexión-y-telemetría-de-uso-en-producción)
 12. [Catálogo completo de hipótesis rechazadas, vías muertas y errores detectados por testigos](#12-catálogo-completo-de-hipótesis-rechazadas-vías-muertas-y-errores-detectados-por-testigos)
 13. [Preguntas frecuentes y solución de problemas](#13-preguntas-frecuentes-y-solución-de-problemas)
 14. [Guía completa de reproducción, mapa del repositorio, cuestiones abiertas, investigación relacionada y licencia](#14-guía-completa-de-reproducción-mapa-del-repositorio-cuestiones-abiertas-investigación-relacionada-y-licencia)
@@ -114,7 +114,7 @@ Twitch Chat Translator comparte **325 archivos idénticos byte a byte** (`sister
 
 1. **Mezcla estratificada frente a tráfico natural.** Los principales bancos multilingües (`2,000` + `963` + `5,248` líneas) están estratificados por idioma declarado del canal (`>= 30`/idioma donde hay datos). Miden precisión por idioma y coste de error, no proporciones globales naturales del tráfico de Twitch.
 2. **Jueces y anotadores basados en modelos.** Las penalizaciones MQM y etiquetas oro de idioma proceden de parejas de jueces/anotadores LLM ciegos independientes (kappa `0.95 a 0.96` en idioma, `0.73 a 0.81` en MQM), no de anotadores humanos nativos remunerados. Los propios metadatos de idioma de canal de Twitch/Kick discreparon de los anotadores en el **11.0%** de las líneas japonesas y el **4.5%** de las chinas solo Han.
-3. **MQM de DeepL y E2E en Gecko sin medir.** DeepL nunca se puntuó en MQM (sin clave API en el corredor). Las 43 compuertas automatizadas de Playwright se ejecutan en Chromium; Firefox (el `37%` de los usuarios activos opcionales de TCT) se verifica mediante `web-ext`, comprobaciones de paridad de manifiesto y pruebas manuales en lugar de E2E completo con Playwright en Gecko.
+3. **MQM de DeepL y E2E en Gecko sin medir.** DeepL nunca se puntuó en MQM (sin clave API en el corredor). Las 44 compuertas automatizadas de Playwright se ejecutan en Chromium; Firefox (el `37%` de los usuarios activos opcionales de TCT) se verifica mediante `web-ext`, comprobaciones de paridad de manifiesto y pruebas manuales en lugar de E2E completo con Playwright en Gecko.
 4. **Razón de latencia en el dispositivo confundida.** La comparación en vivo de `22 ms` frente a `1,618 ms` (`n=8` `en->fr` en el dispositivo frente a `n=200` todos los pares en la nube, medida en el núcleo compartido) está confundida por par y tamaño muestral (`p95 = 210 ms` con `n=8` equivale al máximo).
 5. **Supuesto QWERTY en el filtro de tecleo aleatorio.** La detección por adyacencia de filas asume QWERTY y no ha sido auditada en AZERTY, QWERTZ, turco F, Dvorak ni teclados táctiles móviles.
 6. **Adaptación LID por canal aplazada.** La adaptación causal por canal bajó aún más el coste en Brave en `test2` (`0.261 -> 0.188`), pero sigue sin publicarse tras una auditoría de `313,989` líneas / `2,050` canales que demostró deriva monótona en canales largos (`0.09% -> 7.17%` pasadas `1,000` líneas seguras).
@@ -530,13 +530,13 @@ Sin cuenta, sin servidor backend propio y cero analítica por defecto. Especific
 
 ---
 
-## 11. Ingeniería de verificación: más de 2,550 pruebas unitarias, 43 compuertas de navegador sin conexión y telemetría de uso en producción
+## 11. Ingeniería de verificación: más de 2,550 pruebas unitarias, 44 compuertas de navegador sin conexión y telemetría de uso en producción
 
-### 11.1 Las 43 compuertas de navegador sin conexión (`test/e2e/run-gates.mjs`)
+### 11.1 Las 44 compuertas de navegador sin conexión (`test/e2e/run-gates.mjs`)
 
 Las pruebas unitarias por sí solas dejaron pasar fallos reales de navegador (una cascada de respaldo truncada aprobó `620` pruebas unitarias; un reescaneo desactivado tras navegación SPA y un acierto de caché sin renderizar aprobaron `621` pruebas unitarias cada uno). Cada PR ejecuta **3 trabajos paralelos en GitHub Actions** (`typecheck + lint + test`, `build (chrome + firefox)` y `browser gates (Playwright, headless)`):
 
-- **Compuertas funcionales principales (17):** `extension-load`, `manual-start`, `translate-offline`, `translate-repli` (cascada de respaldo), `translate-recyclage` (reutilización de filas virtualizadas), `translate-navigation` (remontaje SPA), `nav-monde` (aislamiento de pausa por canal), `mise-a-jour` y `mise-a-jour-firefox` (actualización en vivo sin recargar la pestaña), `translate-survol` (cero llamadas antes de pasar el ratón), `translate-reglages` (actualizaciones en vivo de la barra), `translate-seventv`, `translate-cache`, `translate-maj`, `translate-compose`, `translate-esquive` (esquiva de ventana emergente del cuadro de escritura), `translate-override` (tabla de 90 entradas).
+- **Compuertas funcionales principales (18):** `extension-load`, `manual-start`, `translate-offline`, `translate-repli` (cascada de respaldo), `translate-recyclage` (reutilización de filas virtualizadas), `translate-navigation` (remontaje SPA), `nav-monde` (aislamiento de pausa por canal), `mise-a-jour` y `mise-a-jour-firefox` (actualización en vivo sin recargar la pestaña), `translate-survol` (cero llamadas antes de pasar el ratón), `translate-reglages` (actualizaciones en vivo de la barra), `translate-seventv`, `translate-cache`, `emoji-flood`, `translate-maj`, `translate-compose`, `translate-esquive` (esquiva de ventana emergente del cuadro de escritura), `translate-override` (tabla de 90 entradas).
 - **Compuertas de interfaz, diseño, RTL y accesibilidad (17):** `snapshot`, `names`, `chip-live`, `chat-live`, `flag-surfaces`, `measure-popup` (verifica altura `<= 600 px` y 0 barras de desplazamiento en **los 43 idiomas de interfaz x 6 estados**; `552 px` en inglés), `emote-survival`, `bar-live`, `compose-live`, `rtl-live`, `rtl-surfaces`, `reduced-motion`, `long-content`, `da-surfaces`, `boundaries`, `bar-panel-live`, `bar-widths` (WCAG 2.5.8 `>= 24x24` en 10 anchos).
 - **Compuertas estáticas, de recursos y de conformidad de tiendas (9):** `captures-readme` (regenera y comprueba las 4 capturas del README), `audit-strings`, `audit-da`, `audit-rtl`, `audit-surfaces-rtl`, `audit-selecteurs`, `audit-poids` (guarda de regresión de peso del `2%`), `poids-notes` (demuestra que las tablas de prosa se descartan con tree-shaking), `audit-fiche` (valida los límites de campos Chrome/AMO en los 42 idiomas de tienda).
 - **Bancos específicos de Twitch:** `test/e2e/twitch-dom.mjs`, `test/e2e/twitch-compose.mjs`, `test/e2e/twitch-live.mjs`, `scripts/dom-drift.ts` y `scripts/dom-drift-selftest.mjs`.
@@ -646,12 +646,12 @@ Verificar la procedencia de compilación del lanzamiento contra GitHub Actions:
 gh attestation verify release/twitch-chat-translator-*-chromium.zip -R kilworks/twitch-chat-translator
 ```
 
-### Ejecutar las 43 compuertas de navegador sin conexión, bancos de Twitch y generador de capturas de tienda
+### Ejecutar las 44 compuertas de navegador sin conexión, bancos de Twitch y generador de capturas de tienda
 
 Playwright (`1.62.1`) se mantiene fuera de `package.json` a propósito; apunta `UX_KIT` a un directorio cuyo `node_modules` contenga Playwright (o ejecuta `npm i -D playwright`):
 
 ```bash
-node test/e2e/run-gates.mjs --headless                  # las 43 compuertas sin conexión en paralelo por núcleos de CPU
+node test/e2e/run-gates.mjs --headless                  # las 44 compuertas sin conexión en paralelo por núcleos de CPU
 node test/e2e/run-gates.mjs --headless --jobs 8         # menor consumo de memoria en equipos ajustados
 node test/e2e/twitch-dom.mjs                            # contratos DOM de Twitch (nativo, 7TV, VOD/clip)
 node test/e2e/twitch-compose.mjs                        # editor Slate y prioridad de Tab para emotes
@@ -685,7 +685,7 @@ node scripts/sister.mjs copy ../kick-chat-translator
 - `docs/`: [han-detection.md](../han-detection.md), [STREAM-LEXICON.md](../STREAM-LEXICON.md), [ROADMAP.md](../ROADMAP.md), [HANDOFF-lang-matrix.md](../HANDOFF-lang-matrix.md).
 - `figures/`: [data.json](../../figures/data.json), [make_figures.py](../../figures/make_figures.py) y las 11 figuras renderizadas (`fig0` a `fig10`).
 - `screenshots/`: `demo.gif`, `chat.png`, `popup.png`, `compose.png`, `languages.png`.
-- `test/e2e/` y `test/audits/`: `43` compuertas sin conexión, bancos DOM/compose/live de Twitch, auditorías estáticas/a11y/RTL/peso.
+- `test/e2e/` y `test/audits/`: `44` compuertas sin conexión, bancos DOM/compose/live de Twitch, auditorías estáticas/a11y/RTL/peso.
 - `scripts/`: `bundle-content.ts`, `pack.ts` (zip determinista), `sister.mjs`, `dom-drift.ts`, `i18n-add.mjs`, `stores/`.
 - `store/`: `42` fichas de tienda localizadas, notas de versión y tablas de palabras clave.
 - Metadatos raíz: [sister.txt](../../sister.txt) (`325` rutas compartidas), [CHANGELOG.md](../../CHANGELOG.md), [PRIVACY.md](../../PRIVACY.md), [SECURITY.md](../../SECURITY.md), [LICENSE](../../LICENSE).

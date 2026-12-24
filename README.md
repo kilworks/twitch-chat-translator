@@ -5,7 +5,7 @@
 # Twitch Chat Translator: Empirical Architecture, On-Device Language Identification, and Multi-Surface Chat Translation
 
 **Read any Twitch chat in your own language, and reply in the channel's.**<br>
-Free, no account, zero server of its own. 43 languages in the chat and in the interface, across 7 Twitch chat surfaces, backed by 20+ empirical studies, 2,550+ unit tests, and 43 automated browser gates.
+Free, no account, zero server of its own. 43 languages in the chat and in the interface, across 7 Twitch chat surfaces, backed by 20+ empirical studies, 2,550+ unit tests, and 44 automated browser gates.
 
 [![Add to Chrome, Brave or Edge](https://img.shields.io/badge/Add_to-Chrome%2C_Brave%2C_Edge-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/twitch-chat-translator/cbfmiinjkceibkpdodaegnmpbeiempib)
 [![Add to Firefox](https://img.shields.io/badge/Add_to-Firefox-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/firefox/addon/twitch-chat-translator-pkkls/)
@@ -71,7 +71,7 @@ Live daily chart auto-updated from `origin/stats` (store totals count every inst
 8. [Runtime Performance, Heap Stability, and Twitch Multi-Surface DOM Engineering](#8-runtime-performance-heap-stability-and-twitch-multi-surface-dom-engineering)
 9. [Bundle Engineering, Release Chronology (v1.0.0 to v1.4.2), and the 6-Platform Sister Family](#9-bundle-engineering-release-chronology-v100-to-v142-and-the-6-platform-sister-family)
 10. [Privacy, Security Surface, Secret Isolation, and Supply-Chain Provenance](#10-privacy-security-surface-secret-isolation-and-supply-chain-provenance)
-11. [Verification Engineering: 2,550+ Unit Tests, 43 Offline Browser Gates, and Live Usage Telemetry](#11-verification-engineering-2550-unit-tests-43-offline-browser-gates-and-live-usage-telemetry)
+11. [Verification Engineering: 2,550+ Unit Tests, 44 Offline Browser Gates, and Live Usage Telemetry](#11-verification-engineering-2550-unit-tests-44-offline-browser-gates-and-live-usage-telemetry)
 12. [Complete Catalog of Rejected Hypotheses, Dead Ends, and Bugs Caught by Witnesses](#12-complete-catalog-of-rejected-hypotheses-dead-ends-and-bugs-caught-by-witnesses)
 13. [FAQ and Troubleshooting](#13-faq-and-troubleshooting)
 14. [Complete Reproduction Guide, Repository Map, Open Questions, Related Research, and License](#14-complete-reproduction-guide-repository-map-open-questions-related-research-and-license)
@@ -116,7 +116,7 @@ Twitch Chat Translator shares **331 byte-identical files** (`sister.txt`) with [
 
 1. **Stratified vs natural language mix.** The primary multilingual chat benchmarks (`2,000` + `963` + `5,248` lines) are stratified by declared stream language (`>= 30`/language where available). They measure per-language accuracy and error cost, not natural global Twitch traffic proportions.
 2. **Model-only judges and annotators.** MQM translation penalties and chat-language gold labels come from pairs of independent blind LLM judges/annotators (kappa `0.95 to 0.96` on language, `0.73 to 0.81` on MQM), not paid native human annotators. Declared Twitch/Kick channel language metadata itself disagreed with annotators on **11.0%** of Japanese and **4.5%** of Chinese Han-only lines.
-3. **Unmeasured DeepL MQM and Gecko E2E.** DeepL was never MQM-scored (no API key in the bench runner). The 43 automated Playwright gates run on Chromium; Firefox (`37%` of TCT's active opt-in users) is verified through `web-ext`, manifest parity checks, and manual testing rather than full Playwright Gecko E2E.
+3. **Unmeasured DeepL MQM and Gecko E2E.** DeepL was never MQM-scored (no API key in the bench runner). The 44 automated Playwright gates run on Chromium; Firefox (`37%` of TCT's active opt-in users) is verified through `web-ext`, manifest parity checks, and manual testing rather than full Playwright Gecko E2E.
 4. **Confounded on-device latency ratio.** The `22 ms` vs `1,618 ms` live latency comparison (`n=8` `en->fr` on-device vs `n=200` all pairs cloud, measured on the shared core) is confounded by pair and sample size (`p95 = 210 ms` on `n=8` is effectively the max).
 5. **QWERTY keyboard-smash assumption.** Row-adjacency smash detection assumes QWERTY and has not been audited against AZERTY, QWERTZ, Turkish F, Dvorak, or mobile touch keyboards.
 6. **Deferred per-channel LID adaptation.** Causal per-channel adaptation lowered `test2` Brave cost further (`0.261 -> 0.188`), but remains unshipped after a `313,989`-line / `2,050`-channel audit proved monotonic long-channel drift (`0.09% -> 7.17%` past `1,000` sure lines).
@@ -534,13 +534,13 @@ No account, no proprietary backend server, and zero analytics by default. Full s
 
 ---
 
-## 11. Verification Engineering: 2,550+ Unit Tests, 43 Offline Browser Gates, and Live Usage Telemetry
+## 11. Verification Engineering: 2,550+ Unit Tests, 44 Offline Browser Gates, and Live Usage Telemetry
 
-### 11.1 The 43 Offline Browser Gates (`test/e2e/run-gates.mjs`)
+### 11.1 The 44 Offline Browser Gates (`test/e2e/run-gates.mjs`)
 
 Unit tests alone missed real browser failures (a truncated fallback cascade passed `620` unit tests; a disabled SPA navigation rescan and a non-rendering cache hit each passed `621` unit tests). Every PR runs **3 parallel GitHub Actions jobs** (`typecheck + lint + test`, `build (chrome + firefox)`, and `browser gates (Playwright, headless)`):
 
-- **Core functional gates (17):** `extension-load`, `manual-start`, `translate-offline`, `translate-repli` (fallback cascade), `translate-recyclage` (virtualized row reuse), `translate-navigation` (SPA remount), `nav-monde` (per-channel pause isolation), `mise-a-jour` & `mise-a-jour-firefox` (live upgrade without tab reload), `translate-survol` (zero pre-hover calls), `translate-reglages` (live bar updates), `translate-seventv`, `translate-cache`, `translate-maj`, `translate-compose`, `translate-esquive` (composer popup dodge), `translate-override` (90-entry table).
+- **Core functional gates (18):** `extension-load`, `manual-start`, `translate-offline`, `translate-repli` (fallback cascade), `translate-recyclage` (virtualized row reuse), `translate-navigation` (SPA remount), `nav-monde` (per-channel pause isolation), `mise-a-jour` & `mise-a-jour-firefox` (live upgrade without tab reload), `translate-survol` (zero pre-hover calls), `translate-reglages` (live bar updates), `translate-seventv`, `translate-cache`, `emoji-flood`, `translate-maj`, `translate-compose`, `translate-esquive` (composer popup dodge), `translate-override` (90-entry table).
 - **UI, layout, RTL, and accessibility gates (17):** `snapshot`, `names`, `chip-live`, `chat-live`, `flag-surfaces`, `measure-popup` (verifies `<= 600 px` height and 0 scrollbars across **all 43 UI locales x 6 states**; `552 px` in English), `emote-survival`, `bar-live`, `compose-live`, `rtl-live`, `rtl-surfaces`, `reduced-motion`, `long-content`, `da-surfaces`, `boundaries`, `bar-panel-live`, `bar-widths` (WCAG 2.5.8 `>= 24x24` across 10 widths).
 - **Static, asset, and store-compliance gates (9):** `captures-readme` (regenerates and asserts all 4 README shots), `audit-strings`, `audit-da`, `audit-rtl`, `audit-surfaces-rtl`, `audit-selecteurs`, `audit-poids` (`2%` bundle-weight regression guard), `poids-notes` (proves prose tables stay tree-shaken), `audit-fiche` (validates Chrome/AMO field limits across all 42 store locales).
 - **Twitch-specific harnesses:** `test/e2e/twitch-dom.mjs`, `test/e2e/twitch-compose.mjs`, `test/e2e/twitch-live.mjs`, `scripts/dom-drift.ts`, and `scripts/dom-drift-selftest.mjs`.
@@ -650,12 +650,12 @@ Verify release build provenance against GitHub Actions:
 gh attestation verify release/twitch-chat-translator-*-chromium.zip -R kilworks/twitch-chat-translator
 ```
 
-### Run the 43 Offline Browser Gates, Twitch Harnesses, & Store Screenshot Generator
+### Run the 44 Offline Browser Gates, Twitch Harnesses, & Store Screenshot Generator
 
 Playwright (`1.62.1`) is kept outside `package.json` on purpose; point `UX_KIT` at a directory whose `node_modules` contains Playwright (or run `npm i -D playwright`):
 
 ```bash
-node test/e2e/run-gates.mjs --headless                  # all 43 offline gates, pooled across CPU cores
+node test/e2e/run-gates.mjs --headless                  # all 44 offline gates, pooled across CPU cores
 node test/e2e/run-gates.mjs --headless --jobs 8         # lower memory footprint on constrained machines
 node test/e2e/twitch-dom.mjs                            # Twitch DOM contracts (native, 7TV, VOD/clip)
 node test/e2e/twitch-compose.mjs                        # Slate composer & Tab emote priority
@@ -689,7 +689,7 @@ node scripts/sister.mjs copy ../kick-chat-translator
 - `docs/`: [PRODUCT.md](docs/PRODUCT.md) and [DESIGN.md](docs/DESIGN.md) (principles, read by [CLAUDE.md](CLAUDE.md)), [han-detection.md](docs/han-detection.md), [STREAM-LEXICON.md](docs/STREAM-LEXICON.md), [ROADMAP.md](docs/ROADMAP.md), [HANDOFF-lang-matrix.md](docs/HANDOFF-lang-matrix.md).
 - `figures/`: [data.json](figures/data.json), [make_figures.py](figures/make_figures.py), and all 11 rendered figures (`fig0` to `fig10`).
 - `screenshots/`: `demo.gif`, `chat.png`, `popup.png`, `compose.png`, `languages.png`.
-- `test/e2e/` & `test/audits/`: `43` offline gates, Twitch DOM/compose/live harnesses, static/a11y/RTL/weight audits.
+- `test/e2e/` & `test/audits/`: `44` offline gates, Twitch DOM/compose/live harnesses, static/a11y/RTL/weight audits.
 - `scripts/`: `bundle-content.ts`, `pack.ts` (deterministic zip), `sister.mjs`, `dom-drift.ts`, `i18n-add.mjs`, `stores/`.
 - `store/`: `42` localized store listings, release notes, and keyword tables.
 - Root metadata: [sister.txt](sister.txt) (`325` shared paths), [CHANGELOG.md](CHANGELOG.md), [PRIVACY.md](PRIVACY.md), [SECURITY.md](SECURITY.md), [LICENSE](LICENSE).
