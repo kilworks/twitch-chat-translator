@@ -83,7 +83,8 @@ function keepAtBottom(list: Element): (() => void) | undefined {
   const gap = (): number => box.scrollHeight - box.scrollTop - box.clientHeight;
   let top = box.scrollTop;
   let height = box.scrollHeight;
-  /** How much shorter the list got since `top` was read. */
+  let view = box.clientHeight;
+  /** How far up the end of the list came since `top` was read: a line taken out, a pinned message closed. */
   let removed = 0;
   // Two pixels of slack: on a zoomed page the end of the list is a fraction, the sizes are rounded.
   let atBottom = gap() < 2;
@@ -92,8 +93,10 @@ function keepAtBottom(list: Element): (() => void) | undefined {
   let sliding: ReturnType<typeof setTimeout> | undefined;
   const measure = (): void => {
     const tall = box.scrollHeight;
-    removed += Math.max(0, height - tall);
+    const seen = box.clientHeight;
+    removed += Math.max(0, height - tall) + Math.max(0, seen - view);
     height = tall;
+    view = seen;
   };
   /** Where the reader is, after they or the site scrolled. */
   const judge = (): void => {
@@ -101,8 +104,8 @@ function keepAtBottom(list: Element): (() => void) | undefined {
     pending = undefined;
     measure();
     const now = box.scrollTop;
-    const left = height - now - box.clientHeight;
-    // A line taken out moves the reader up by its height at most: that is not them going up.
+    const left = height - now - view;
+    // The end coming up takes the reader with it, by that much at most: that is not them going up.
     const up = now < top - removed;
     // A gap without a move up is a row that grew: still at the bottom, and about to be followed.
     if (left < 1 || (left < 2 && !up)) atBottom = true;
@@ -139,7 +142,10 @@ function keepAtBottom(list: Element): (() => void) | undefined {
   // wheel zooms the page.
   const onWheel = (event: Event): void => {
     const { deltaY, ctrlKey } = event as WheelEvent;
-    if (deltaY < 0 && !ctrlKey && box.scrollTop > 0) atBottom = false;
+    if (deltaY >= 0 || ctrlKey || box.scrollTop <= 0) return;
+    atBottom = false;
+    // A wheel can move nothing (a box inside the chat took it): no scroll event would say so.
+    onScroll();
   };
   box.addEventListener('scroll', onScroll, { passive: true });
   box.addEventListener('wheel', onWheel, { passive: true });
@@ -190,9 +196,14 @@ export class ChatObserver {
     this.tryAttach();
   }
 
-  stop(): void {
+  /** The tab is hidden: `start()` finds the reader of that list where they were. */
+  pause(): void {
     this.running = false;
     this.detach();
+  }
+
+  stop(): void {
+    this.pause();
     this.releaseBottom?.();
     this.releaseBottom = undefined;
     this.followed = undefined;

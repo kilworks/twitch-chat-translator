@@ -459,6 +459,7 @@ describe('a list at its bottom', () => {
     observe(): void {}
     disconnect(): void {
       live--;
+      resized = () => undefined;
     }
   }
 
@@ -471,12 +472,13 @@ describe('a list at its bottom', () => {
     const list = document.querySelector<HTMLElement>('.scrollable-area')!;
     list.style.overflowY = 'scroll';
     let height = total;
+    let box = 600;
     let hovered = false;
     Object.defineProperty(list, 'scrollHeight', { configurable: true, get: () => height });
-    Object.defineProperty(list, 'clientHeight', { get: () => 600 });
+    Object.defineProperty(list, 'clientHeight', { get: () => box });
     // A browser never scrolls past the end; jsdom keeps whatever it is given.
     let top = scrollTop;
-    const end = () => height - 600 - rounding;
+    const end = () => height - box - rounding;
     Object.defineProperty(list, 'scrollTop', { get: () => top, set: (v: number) => void (top = Math.min(v, end())) });
     vi.spyOn(list, 'matches').mockImplementation((sel: string) => sel === ':hover' && hovered);
     const observer = new ChatObserver(() => undefined);
@@ -486,6 +488,7 @@ describe('a list at its bottom', () => {
       list,
       observer,
       grow: (to: number) => ((height = to), (top = Math.min(top, end())), resized()),
+      enlarge: (to: number) => ((box = to), (top = Math.min(top, end())), list.dispatchEvent(new Event('scroll'))),
       arrive: () => list.querySelector('[role="log"]')!.append(document.createElement('div')),
       scroll: (to: number) => ((list.scrollTop = to), list.dispatchEvent(new Event('scroll'))),
       hover: (on: boolean) => ((hovered = on), on || list.dispatchEvent(new MouseEvent('mouseleave'))),
@@ -616,6 +619,33 @@ describe('a list at its bottom', () => {
     resized();
     expect(live).toBe(1);
     hover(false);
+    expect(list.scrollTop).toBe(4423);
+  });
+
+  it('still follows after the chat box got taller, when a pinned message closes', () => {
+    const { list, grow, enlarge } = attach(5000, 4400);
+    enlarge(650);
+    grow(5023);
+    expect(list.scrollTop).toBe(4373);
+  });
+
+  it('still follows after a wheel up that moved nothing', () => {
+    vi.useFakeTimers();
+    const { list, grow } = attach(5000, 4400);
+    list.dispatchEvent(new WheelEvent('wheel', { deltaY: -100 }));
+    vi.advanceTimersByTime(100);
+    grow(5023);
+    expect(list.scrollTop).toBe(4423);
+    vi.useRealTimers();
+  });
+
+  it('remembers while the tab is hidden that the list was at its bottom', () => {
+    const { list, observer, grow } = attach(5000, 4400);
+    observer.pause();
+    grow(5023);
+    observer.start();
+    resized();
+    expect(live).toBe(1);
     expect(list.scrollTop).toBe(4423);
   });
 
