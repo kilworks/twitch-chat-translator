@@ -516,7 +516,7 @@ No account, no proprietary backend server, and zero analytics by default. Full s
 | `api-free.deepl.com` / `api.deepl.com` | Only if user adds a DeepL key | Sanitized text + user's DeepL API key | Other provider keys, history |
 | `api.mymemory.translated.net` | Fallback when primary fails/stalls (`8 s`) | Sanitized text + optional user contact email (`storage.local`) | Usernames, channels, DeepL key |
 | User's custom `https://` Lingva host | Only if explicitly configured (off by default) | Sanitized text | Keys, emails, channels |
-| `gql.twitch.tv` | On entering a Twitch channel/VOD (all engine modes) | Channel login or VOD ID + public page Client-Id (to read broadcast language and numeric room ID) | User Twitch login, messages, drafts |
+| `gql.twitch.tv` | On entering a Twitch channel/VOD, then every 5 min in a visible tab while the language or room ID is missing (all engine modes) | Channel login or VOD ID + public page Client-Id (to read broadcast language and numeric room ID) | User Twitch login, messages, drafts |
 | `7tv.io`, `api.betterttv.net`, `api.frankerfacez.com` | On entering a channel (all engine modes, cached in memory) | Channel numeric Twitch room ID (to protect emote names) | User identity, messages, drafts |
 | `www.google-analytics.com` | **Opt-in only** (off by default; Firefox `< 140` never sends) | Once/day 2 aggregate count events (version, browser, UI/target lang, 7TV/BTTV/FFZ & on-device presence, engine/cache/error/skip counts, median/p95 latency, random install ID) | Message text, drafts, usernames, channels, keys |
 | `api.github.com` | **Manual zip installs only** (store builds never call it; max once per `6 h`) | Read-only latest release tag check (no host permission needed) | Any user identifier |

@@ -23,10 +23,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The last lines a paused channel received are no longer translated as if they came from the next channel you open.
 - A line, or the preview of what you write, whose translation was still on its way when you changed the language no longer comes back in the old one.
 - The writing preview leaves links and @names alone when they contain the name of an emote. A link came back broken and a name came back as a bare "@".
+- The writing preview leaves chat commands alone: "/w name message", "/ban name" or "!command text" was translated whole, name and command included, and Tab put that in the message box. Behind "/me", or a "!command" followed by three words or more, only the sentence is translated and the command stays as you typed it. A title or a name behind "!sr", "!songrequest", "!play", "!so" or "!shoutout" is never translated, in the chat either, however long it is.
+- A "!command" followed by a sentence in Japanese, Chinese or Thai is translated, in the chat and in the writing preview: these languages put no space between words, so the whole sentence counted as one word.
 - Resuming a channel, or starting it by hand, also translates the lines already on the screen.
 - The waiting mark "…" no longer stays on a line that was replaced by another, and a late failure no longer writes on the wrong message.
 - A question is no longer given the translation remembered for the same words without the question mark.
 - A bare link such as "example.com/page" is left out whole, and words with a dot that only look like a link are kept.
+- The writing preview follows a text pasted or cut with the mouse menu. It waited for the next key: nothing showed after a paste, and the old translation stayed up after a cut.
 - Your glossary writes "$" signs exactly as you typed them.
 - One blank answer from Google among others, or a slow group of messages, no longer makes the extension give up on that service. DeepL is tried again as soon as you correct its key.
 - When Chrome's on-device translation stops or stalls, the next line starts it again. Every line of that language used to fail until the page was reloaded.
@@ -40,7 +43,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A message made only of emoji is never sent to be translated. Those built from several signs (a heart on fire, a flag with a symbol, a keycap digit) were taken for words: under emoji spam they used up requests meant for real sentences.
 - Emoji spam and fast chats cost the page less: the language of a line is looked up once instead of three times, and a translation that comes back for a line that changed finds its place faster.
 - A chat opened from the dashboard or from Mod View in its own window knows its channel.
+- When Twitch does not answer as you open a channel, its language and its emote names are asked for again every five minutes. They were missing for the whole visit: "Channel language" wrote in English and emote names could be translated as words.
 - The README, its 42 translations and the user guide no longer promise a free DeepL key with 1,000,000 characters a month. DeepL's free plan gives 1,000,000 characters once, in total, and they do not come back.
+- With the "replace" style, the browser no longer checks the whole page for a line to hide each time the chat moves: on a test chat at 20 lines a second, this work took 79 ms instead of 352 over 8 seconds.
 
 ## [1.4.2] - 2026-12-22
 

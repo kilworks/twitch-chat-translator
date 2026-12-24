@@ -31,6 +31,7 @@ import {
   unmaskProtected,
   toucheEchange,
   sansEmotes,
+  splitCommand,
   rienAEchanger,
   motsPourMoteur,
   remettreEmotes,
@@ -244,10 +245,13 @@ export class ComposeController {
     // empty box then resolves to 'skip-empty' and the panel hides.
     composer.addEventListener('keyup', this.onInput);
     // Twitch's Slate cancels `beforeinput` and writes the DOM itself, so no `input`
-    // follows, and text that arrives without a key (a paste from the menu, dictation,
-    // a script) left the preview hidden until the next key (measured: 10 s, then up
+    // follows, and text that arrives without a key (dictation, a script) left the preview hidden until the next key (measured: 10 s, then up
     // 796 ms after the next keyup). `beforeinput` is fired before Slate cancels it.
     composer.addEventListener('beforeinput', this.onInput);
+    // Text pasted or cut with the mouse menu: no key, and the editor cancels the event, so
+    // neither `input` nor `beforeinput` follows (measured on Lexical and Slate, 2026-12-24).
+    composer.addEventListener('paste', this.onInput);
+    composer.addEventListener('cut', this.onInput);
     // Capture on window: Kick's own listener on the box runs before a bubbling
     // one, and blurred the box on Escape before we could stop it (measured).
     window.addEventListener('keydown', this.onKeydown, true);
@@ -272,6 +276,8 @@ export class ComposeController {
     unmountLangChip();
     this.composer?.removeEventListener('input', this.onInput);
     this.composer?.removeEventListener('keyup', this.onInput);
+    this.composer?.removeEventListener('paste', this.onInput);
+    this.composer?.removeEventListener('cut', this.onInput);
     this.composer?.removeEventListener('beforeinput', this.onInput);
     window.removeEventListener('keydown', this.onKeydown, true);
     window.removeEventListener('click', this.onWindowClick, true);
@@ -321,7 +327,9 @@ export class ComposeController {
       return;
     }
     const trimmed = raw.trim();
-    const words = sansEmotes(trimmed);
+    // The engine, the cache and every comparison see the sentence; the command goes back in front as typed.
+    const { command, body } = splitCommand(trimmed) ?? { command: '', body: '' };
+    const words = sansEmotes(body);
     const target = this.resolveTarget();
     const detected = words ? await detectLanguageWithBrowser(words) : undefined;
     // Drop if the user kept typing while the service worker / browser detector answered.
@@ -344,17 +352,16 @@ export class ComposeController {
       // 'skip-unchanged' → the panel already shows the right thing, leave it.
       if (action !== 'skip-unchanged') {
         updateComposePreview({ kind: 'hidden' });
-        if (action === 'skip-empty') {
-          this.lastSource = undefined;
-          this.sessionCounted = false;
-        }
+        // The text may come back once the command is taken off: it must not read as unchanged.
+        if (action === 'skip-empty' || action === 'skip-command') this.lastSource = undefined;
+        if (action === 'skip-empty') this.sessionCounted = false;
       }
       return;
     }
 
     // Instant path: in-tab cache hit, zero network, no spinner.
-    const cached = memCache.get(trimmed, target);
-    if (cached && rienAEchanger(trimmed, cached.translatedText)) {
+    const cached = memCache.get(body, target);
+    if (cached && rienAEchanger(body, cached.translatedText)) {
       this.lastSource = trimmed;
       updateComposePreview({ kind: 'hidden' });
       return;
@@ -362,8 +369,8 @@ export class ComposeController {
     if (cached) {
       setComposeThrottle(false);
       this.lastSource = trimmed;
-      this.lastTranslation = cached.translatedText;
-      updateComposePreview({ kind: 'ready', text: cached.translatedText, provider: cached.provider });
+      this.lastTranslation = command + cached.translatedText;
+      updateComposePreview({ kind: 'ready', text: this.lastTranslation, provider: cached.provider });
       countUsage('compose_preview');
       if (!this.sessionCounted) {
         this.sessionCounted = true;
@@ -384,7 +391,7 @@ export class ComposeController {
     const id = this.seq.next();
     // Protect @handles and URLs from being translated/mangled in your own message,
     // and send the words without the emotes (see motsPourMoteur).
-    const { masked, tokens } = maskProtected(motsPourMoteur(trimmed));
+    const { masked, tokens } = maskProtected(motsPourMoteur(body));
     updateComposePreview({ kind: 'loading' });
     try {
       const res = await send({
@@ -410,21 +417,21 @@ export class ComposeController {
 
       if (res.type === 'translate.result' && res.payload.ok) {
         const r = res.payload.result;
-        const finalText = remettreEmotes(unmaskProtected(r.translatedText, tokens), trimmed);
+        const finalText = remettreEmotes(unmaskProtected(r.translatedText, tokens), body);
         setComposeThrottle(false);
-        memCache.set(trimmed, target, {
+        memCache.set(body, target, {
           translatedText: finalText,
           detectedLang: r.detectedLang,
           provider: r.provider,
         });
         this.lastSource = trimmed;
-        if (rienAEchanger(trimmed, finalText)) {
+        if (rienAEchanger(body, finalText)) {
           this.lastTranslation = '';
           updateComposePreview({ kind: 'hidden' });
           return;
         }
-        this.lastTranslation = finalText;
-        updateComposePreview({ kind: 'ready', text: finalText, provider: r.provider });
+        this.lastTranslation = command + finalText;
+        updateComposePreview({ kind: 'ready', text: this.lastTranslation, provider: r.provider });
         countUsage('compose_preview');
         if (!this.sessionCounted) {
           this.sessionCounted = true;
