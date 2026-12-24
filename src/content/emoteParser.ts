@@ -6,11 +6,25 @@ import type { TextToken } from '~/shared/types';
 // is the composer's own markup for an emote (composeLogic).
 const EMOTE_RE = /\[emote:(\d+):([^\]]+)\]/g;
 const MENTION_RE = /(^|[\s,.!?])@([a-z0-9_]{2,32})/gi;
+/**
+ * Twitch shows Korean, Japanese and Chinese viewers under a name in their own script, and that is
+ * what a mention of them reads. Only the Latin rule existed, so "@하늘별 안녕" sent the name to be
+ * translated: the reader saw it as words, and a report carried them to a public post.
+ */
+const LOCAL_MENTION_RE = /(^|[\s,.!?])@([a-z0-9_]{2,32}|[\p{L}\p{M}\p{N}_]{2,25}(?=[\s,.!?:]|$))/giu;
+/** A lone "@小明你好" may be a name and its sentence glued together: it still goes to the engine. */
+const LONE_MENTION_RE = /^\s*@[\p{L}\p{M}\p{N}_]+[\s\p{P}\p{S}]*$/u;
+
+function matchMentions(content: string): IterableIterator<RegExpMatchArray> {
+  return content.matchAll(LONE_MENTION_RE.test(content) ? MENTION_RE : LOCAL_MENTION_RE);
+}
 // Bare domains too (`www.nordtvs.com`, `Eldorado.gg`, `discord.gg/xyz`): measured
 // on live chat they reached the engine, which has nothing to translate in them.
 // A short list of TLDs, not any dot: "ok.so" or "e.g." must stay words.
+// With its subdomains: left out, `clips.twitch.tv/x` sent "clips." to be translated.
+// Where the ending is also a word (me, be, gg), only before a path: "hola.amigo.me gusta" is a sentence.
 const URL_RE =
-  /\bhttps?:\/\/[^\s<>"']+|\bwww\.[^\s<>"']+|\b[a-z0-9-]{2,}\.(?:com|gg|tv|net|org|io|be|ly|me|pl|br|bet|xyz|app|link)\b(?:\/[^\s<>"']*)?/gi;
+  /\bhttps?:\/\/[^\s<>"']+|\bwww\.[^\s<>"']+|\b(?:[a-z0-9-]+\.){1,4}[a-z0-9-]{2,}\.(?:(?:com|tv|net|org|pl|br|xyz|app)\b(?:\/[^\s<>"']*)?|(?:gg|io|be|ly|me|link)\/[^\s<>"']+)|\b[a-z0-9-]{2,}\.(?:com|gg|tv|net|org|io|be|ly|me|pl|br|bet|xyz|app|link)\b(?:\/[^\s<>"']*)?/gi;
 
 /**
  * An emote name typed as a word (pepeLaugh, catJam, PogChamp): a lowercase
@@ -80,7 +94,7 @@ export function parseChatContent(content: string): ParsedContent {
     });
   }
 
-  for (const match of content.matchAll(MENTION_RE)) {
+  for (const match of matchMentions(content)) {
     if (match.index === undefined) continue;
     const lead = match[1] ?? '';
     const user = match[2] ?? '';
@@ -215,7 +229,7 @@ function stripInlineEmoteNames(text: string): string {
 export function mentionsOf(content: string): string[] {
   const seen = new Set<string>();
   const out: string[] = [];
-  for (const m of content.matchAll(MENTION_RE)) {
+  for (const m of matchMentions(content)) {
     const user = m[2] ?? '';
     if (seen.has(user.toLowerCase())) continue;
     seen.add(user.toLowerCase());
