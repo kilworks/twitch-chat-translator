@@ -166,6 +166,11 @@ describe('names and brands survive, 7TV emote names do not', () => {
       ['ERKEK ARKADASI GELDI catJam', 'ERKEK ARKADASI GELDI'],
       ['ERKEK ARKADASI GELDI catjam', 'ERKEK ARKADASI GELDI'],
       ['BRO THE MICROWAVE', 'BRO THE MICROWAVE'],
+      // The same word over again is no sentence.
+      ['YEP YEP BOBLUL', 'YEP YEP'],
+      ['CLAP CLAP KKONALUL', 'CLAP CLAP'],
+      ['YEP CLAP KKONALUL', 'YEP CLAP'],
+      ['BASED NOPE KKONALUL', 'BASED NOPE'],
       ['GIVE ME A BEARHUG PLEASE', 'GIVE ME A BEARHUG PLEASE'],
     ] as const) {
       expect(parseChatContent(line).realText).toBe(words);
@@ -227,6 +232,8 @@ describe('mentionsOf', () => {
   it('returns each @mention once, as typed', () => {
     expect(mentionsOf('@Bob merci @alice et @bob')).toEqual(['@Bob', '@alice']);
     expect(mentionsOf('mail me at a@b.com')).toEqual([]);
+    expect(mentionsOf('hi @mysite.com/drop come')).toEqual([]);
+    expect(mentionsOf('hi @mysite come')).toEqual(['@mysite']);
     expect(mentionsOf('no mention here')).toEqual([]);
   });
 });
