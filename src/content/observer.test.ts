@@ -472,7 +472,7 @@ describe('a list at its bottom', () => {
     list.style.overflowY = 'scroll';
     let height = total;
     let hovered = false;
-    Object.defineProperty(list, 'scrollHeight', { get: () => height });
+    Object.defineProperty(list, 'scrollHeight', { configurable: true, get: () => height });
     Object.defineProperty(list, 'clientHeight', { get: () => 600 });
     // A browser never scrolls past the end; jsdom keeps whatever it is given.
     let top = scrollTop;
@@ -504,9 +504,12 @@ describe('a list at its bottom', () => {
     grow(5023);
     grow(6000);
     expect(list.scrollTop).toBe(4200);
+    vi.useFakeTimers();
     scroll(5400);
+    vi.advanceTimersByTime(100);
     grow(6023);
     expect(list.scrollTop).toBe(5423);
+    vi.useRealTimers();
   });
 
   it('lets go at the first pixel up, whatever moved it, and at the wheel before that pixel', () => {
@@ -536,6 +539,17 @@ describe('a list at its bottom', () => {
     expect(list.scrollTop).toBe(4400);
     hover(false);
     expect(list.scrollTop).toBe(4423);
+  });
+
+  it('asks for no size when the chat scrolls, only once the page is laid out', () => {
+    vi.useFakeTimers();
+    const { list, scroll } = attach(5000, 4400);
+    const sizes = vi.spyOn(list, 'scrollHeight', 'get');
+    for (let i = 0; i < 20; i++) scroll(4400);
+    expect(sizes).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(100);
+    expect(sizes).toHaveBeenCalledTimes(1);
+    vi.useRealTimers();
   });
 
   it('lets go of the list on stop', () => {

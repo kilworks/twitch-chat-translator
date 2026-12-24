@@ -83,13 +83,25 @@ function keepAtBottom(list: Element): (() => void) | undefined {
   const gap = (): number => box.scrollHeight - box.scrollTop - box.clientHeight;
   let top = box.scrollTop;
   let atBottom = gap() < 1;
-  const follow = (): void => {
-    if (atBottom && !box.matches(':hover') && gap() >= 1) box.scrollTop = box.scrollHeight;
-  };
-  const onScroll = (): void => {
+  let pending: ReturnType<typeof setTimeout> | undefined;
+  /** Where the reader is, after they or the site scrolled. */
+  const judge = (): void => {
+    clearTimeout(pending);
+    pending = undefined;
     // A gap without a move up is a row that grew: still at the bottom, and about to be followed.
     if (gap() < 1) atBottom = true;
     else if (box.scrollTop < top) atBottom = false;
+    top = box.scrollTop;
+  };
+  // Read later, not here: on a fast chat the event comes with a new row not laid out yet, and
+  // asking for sizes then made a line of emoji spam cost five times more.
+  const onScroll = (): void => {
+    pending ??= setTimeout(judge, 100);
+  };
+  const follow = (): void => {
+    if (pending !== undefined) judge();
+    if (!atBottom || gap() < 1 || box.matches(':hover')) return;
+    box.scrollTop = box.scrollHeight;
     top = box.scrollTop;
   };
   // A smooth scroll starts after its wheel: following in between would cancel it.
@@ -103,6 +115,7 @@ function keepAtBottom(list: Element): (() => void) | undefined {
   const watcher = new ResizeObserver(follow);
   watcher.observe(list);
   return () => {
+    clearTimeout(pending);
     watcher.disconnect();
     box.removeEventListener('scroll', onScroll);
     box.removeEventListener('wheel', onWheel);
