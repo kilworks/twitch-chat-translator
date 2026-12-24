@@ -30,6 +30,9 @@ export const GOOGLE_CLIENTS = ['gtx', 'dict-chrome-ex'];
  */
 export const ROUTE_POLL_MS = 500;
 
+/** How often a page still without its channel's language or emote names asks Twitch again. */
+export const CHANNEL_META_RETRY_MS = 5 * 60_000;
+
 // Coalescing window: short enough to keep latency low on quiet chats; busy chats
 // hit BATCH_MAX_ITEMS well before this elapses, so batching is preserved.
 export const BATCH_WINDOW_MS = 180;

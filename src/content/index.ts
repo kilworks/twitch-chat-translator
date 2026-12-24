@@ -49,7 +49,7 @@ import { channelFromPath as extractChannelSlug, logPlatform, refresh7TV, ROW_SEL
 import { resolveBrowserLang, withFavorite } from '~/shared/languages';
 import { memoriserLangueChaine, vueDeChaine } from '~/shared/channelLang';
 import { readStarted, setStarted } from '~/shared/startedChannels';
-import { EXT_NAME, PAUSED_CHANNELS_MAX, ROUTE_POLL_MS } from '~/shared/constants';
+import { CHANNEL_META_RETRY_MS, EXT_NAME, PAUSED_CHANNELS_MAX, ROUTE_POLL_MS } from '~/shared/constants';
 import { msg as localised, setChatTable, setContentLocale } from './msg';
 import { send } from '~/shared/messages';
 
@@ -449,6 +449,43 @@ async function main(): Promise<void> {
     }, 12_000);
   }
 
+  let metaRetry: ReturnType<typeof setTimeout> | undefined;
+
+  /**
+   * The channel's broadcast language (the compose target in 'auto' mode, so the user
+   * writes in it with no setup) and its emote names, which need its room id.
+   *
+   * Asked again while either is missing: one failed answer from Twitch left the whole
+   * visit writing in English and translating emote names as words.
+   */
+  function askChannelMeta(slug: string): void {
+    const again = (): void => {
+      clearTimeout(metaRetry);
+      metaRetry = setTimeout(() => {
+        if (estOrphelin() || slug !== currentSlug) return;
+        // Nobody reads or writes in a hidden tab: wait for the next turn without a request.
+        if (document.hidden) again();
+        else askChannelMeta(slug);
+      }, CHANNEL_META_RETRY_MS);
+    };
+    void fetchChannelLangIso(slug).then((lang) => {
+      // The answer for a channel already left must not land on the one shown now.
+      if (estOrphelin() || slug !== currentSlug) return;
+      compose.setChannelLang(lang);
+      pipeline.setChannelLang(slug, lang);
+      if (!lang) again();
+    });
+    void fetchRoomId(slug)
+      .then((roomId) => {
+        if (!roomId && !estOrphelin() && slug === currentSlug) again();
+        return send({ type: 'emotes.get', roomId });
+      })
+      .then((r) => {
+        if (r.type === 'emotes' && currentSlug === slug) setChannelEmotes(r.names);
+      })
+      .catch(() => undefined);
+  }
+
   /**
    * `force` sert quand le slug n'a pas bouge mais que son verdict, si : sortir
    * la chaine courante de pause. Sans lui, la sortie anticipee sur
@@ -511,25 +548,11 @@ async function main(): Promise<void> {
     compose.start();
     scheduleHealthCheck(slug);
 
-    // Auto-detect the channel's chat language (Kick API) → the compose target in
-    // 'auto' mode, so the user writes in the channel's language with no setup.
-    void fetchChannelLangIso(slug).then((lang) => {
-      // The answer for a channel already left must not land on the one shown now.
-      if (estOrphelin() || slug !== currentSlug) return;
-      compose.setChannelLang(lang);
-      pipeline.setChannelLang(slug, lang);
-    });
-
     // The channel's emote names, so a viewer without 7TV, BTTV or FFZ does not get them
     // translated as words. The previous channel's list goes first: until the new one
     // arrives the name heuristics stand in.
     setChannelEmotes([]);
-    void fetchRoomId(slug)
-      .then((roomId) => send({ type: 'emotes.get', roomId }))
-      .then((r) => {
-        if (r.type === 'emotes' && currentSlug === slug) setChannelEmotes(r.names);
-      })
-      .catch(() => undefined);
+    askChannelMeta(slug);
   }
 
   // Compose preview is independent of the incoming-translation master switch, so
