@@ -55,6 +55,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Emoji spam and fast chats cost the page less: the language of a line is looked up once instead of three times, and a translation that comes back for a line that changed finds its place faster.
 - A chat opened from the dashboard or from Mod View in its own window knows its channel.
 - When Twitch does not answer as you open a channel, its language and its emote names are asked for again every five minutes. They were missing for the whole visit: "Channel language" wrote in English and emote names could be translated as words.
+- Writing Japanese or Chinese with an input method: Tab, Escape and Ctrl+Enter stay with it while it is composing a word, instead of inserting or closing the preview. Korean and Vietnamese, which have no list to pick from, keep these keys for the preview. In the language lists, the Enter that confirms a word no longer picks a language.
 - The README, its 42 translations and the user guide no longer promise a free DeepL key with 1,000,000 characters a month. DeepL's free plan gives 1,000,000 characters once, in total, and they do not come back.
 - With the "replace" style, the browser no longer checks the whole page for a line to hide each time the chat moves: on a test chat at 20 lines a second, this work took 79 ms instead of 352 over 8 seconds.
 - Options, Filters: picking one variant of a language in the allowlist takes the others too. "Portuguese (Brazil)" alone let no Portuguese message through.
