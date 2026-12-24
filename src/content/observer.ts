@@ -64,9 +64,136 @@ function dropStaleStamp(target: Node): void {
   target.removeAttribute('data-kt-tr');
 }
 
+/**
+ * Twitch scrolls to the newest message when one arrives, never when a row grows: a translation
+ * landing on the last line of a slow chat stayed under the fold until the next message (measured
+ * on a live page, 2026-12-24: a line 20 px taller was never followed).
+ *
+ * Whether the reader is at the bottom is known from their scrolling, not guessed from sizes: any
+ * move up leaves it, whatever made it. Nothing moves under a pointer resting on the chat: Twitch
+ * can be paused by it, a moderator may be about to click, and "translate on hover" would start
+ * the next line. The list catches up when the pointer leaves.
+ */
+function keepAtBottom(list: Element): (() => void) | undefined {
+  if (typeof ResizeObserver === 'undefined') return undefined;
+  let scroller = list.parentElement;
+  while (scroller && !/auto|scroll/.test(getComputedStyle(scroller).overflowY)) scroller = scroller.parentElement;
+  if (!scroller) return undefined;
+  const box = scroller;
+  const gap = (): number => box.scrollHeight - box.scrollTop - box.clientHeight;
+  let top = box.scrollTop;
+  let height = box.scrollHeight;
+  let view = box.clientHeight;
+  /** How far up the end of the list came since `top` was read: a line taken out, a pinned message closed. */
+  let removed = 0;
+  // Two pixels of slack: on a zoomed page the end of the list is a fraction, the sizes are rounded.
+  let atBottom = gap() < 2;
+  /** Where a list that got shorter left a reader who had gone up: its end reached them, they did not come back. */
+  let brought = -1;
+  let newest = list.lastElementChild;
+  let pending: ReturnType<typeof setTimeout> | undefined;
+  let sliding: ReturnType<typeof setTimeout> | undefined;
+  let moved = false;
+  const measure = (): void => {
+    const tall = box.scrollHeight;
+    const seen = box.clientHeight;
+    // A taller box moves the reader only when it reaches past the end of the list.
+    removed += Math.max(0, height - tall) + Math.max(0, Math.min(seen - view, top + seen - height + 2));
+    height = tall;
+    view = seen;
+  };
+  /** Where the reader is, after they or the site scrolled. */
+  const judge = (): void => {
+    clearTimeout(pending);
+    pending = undefined;
+    measure();
+    const now = box.scrollTop;
+    const left = height - now - view;
+    // The end coming up takes the reader with it, by that much at most: that is not them going up.
+    const up = now < top - removed;
+    // A gap without a move up is a row that grew: still at the bottom, and about to be followed.
+    if (!atBottom && removed > 0 && now <= top) brought = now;
+    else if (now !== top) brought = -1;
+    if (left < 1 || (left < 2 && !up)) atBottom ||= now !== brought;
+    else if (up) atBottom = false;
+    top = now;
+    removed = 0;
+  };
+  // Read later, not here: on a fast chat the event comes with a new row not laid out yet, and
+  // asking for sizes then made a line of emoji spam cost five times more.
+  const onScroll = (): void => {
+    moved = true;
+    pending ??= setTimeout(judge, 100);
+  };
+  const follow = (): void => {
+    const arrived = newest !== list.lastElementChild;
+    newest = list.lastElementChild;
+    // Twitch adds nothing under a reader who is up: they are back at its end.
+    if (arrived) brought = -1;
+    if (pending !== undefined || gap() < 2) judge();
+    else measure();
+    if (!atBottom || gap() < 1 || sliding !== undefined || box.matches(':hover')) return;
+    // A new message is the site's to scroll to, and 7TV or FFZ may slide to it: not cut short.
+    if (arrived) return waitForSlide();
+    box.scrollTop = height;
+    top = box.scrollTop;
+    removed = 0;
+  };
+  const waitForSlide = (): void => {
+    moved = false;
+    sliding = setTimeout(() => {
+      sliding = undefined;
+      // Told by the scroll events: reading the position here would lay the page out again.
+      if (moved) waitForSlide();
+      else follow();
+    }, 100);
+  };
+  // A smooth scroll starts after its wheel or key: following in between would cancel it.
+  const letGo = (): void => {
+    if (box.scrollTop <= 0) return;
+    atBottom = false;
+    // Either can move nothing (a box inside the chat took it): no scroll event would say so.
+    onScroll();
+  };
+  const comeBack = (): void => {
+    brought = -1;
+    onScroll();
+  };
+  const onWheel = (event: Event): void => {
+    const { deltaY, ctrlKey } = event as WheelEvent;
+    // With Ctrl, the wheel zooms the page.
+    if (deltaY < 0 && !ctrlKey) letGo();
+    // Down is asking for the end, even from there, where it moves nothing.
+    if (deltaY > 0 && !ctrlKey) comeBack();
+  };
+  const onKey = (event: Event): void => {
+    const { key, shiftKey } = event as KeyboardEvent;
+    if (/^(ArrowUp|PageUp|Home)$/.test(key) || (key === ' ' && shiftKey)) letGo();
+  };
+  box.addEventListener('scroll', onScroll, { passive: true });
+  box.addEventListener('wheel', onWheel, { passive: true });
+  box.addEventListener('keydown', onKey);
+  box.addEventListener('mouseleave', follow);
+  // Called right after layout, so nothing is recalculated for it.
+  const watcher = new ResizeObserver(follow);
+  watcher.observe(list);
+  return () => {
+    clearTimeout(pending);
+    clearTimeout(sliding);
+    watcher.disconnect();
+    box.removeEventListener('scroll', onScroll);
+    box.removeEventListener('wheel', onWheel);
+    box.removeEventListener('keydown', onKey);
+    box.removeEventListener('mouseleave', follow);
+  };
+}
+
 export class ChatObserver {
   private listObserver: MutationObserver | undefined;
   private containerWatcher: MutationObserver | undefined;
+  /** Outlives reset(): the reader of that list has not moved. */
+  private releaseBottom: (() => void) | undefined;
+  private followed: Element | undefined;
   private container: Element | undefined;
   private pollHandle: ReturnType<typeof setTimeout> | undefined;
   private misses = 0;
@@ -94,9 +221,17 @@ export class ChatObserver {
     this.tryAttach();
   }
 
-  stop(): void {
+  /** The tab is hidden: `start()` finds the reader of that list where they were. */
+  pause(): void {
     this.running = false;
     this.detach();
+  }
+
+  stop(): void {
+    this.pause();
+    this.releaseBottom?.();
+    this.releaseBottom = undefined;
+    this.followed = undefined;
   }
 
   reset(): void {
@@ -104,7 +239,7 @@ export class ChatObserver {
     if (this.running) this.tryAttach();
   }
 
-  /** Single teardown path: both observers are dropped together or neither is. */
+  /** Single teardown path: the observers are dropped together or none is. */
   private detach(): void {
     this.attachment += 1;
     // A pending poll is part of what is attached: left running, it attaches a
@@ -150,6 +285,12 @@ export class ChatObserver {
   private attach(container: Element): void {
     log.debug('attached to', container.tagName, container.className);
     this.container = container;
+    // Before the rows are handed over: a remembered translation is drawn at once.
+    if (this.followed !== container) {
+      this.releaseBottom?.();
+      this.releaseBottom = keepAtBottom(container);
+      this.followed = this.releaseBottom && container;
+    }
 
     const mine = this.attachment;
     for (const row of findAllRows(container)) {

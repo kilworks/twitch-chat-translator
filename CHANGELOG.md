@@ -37,6 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The numbers in the options follow what you do: engine states, the DeepL allowance of the current key, cleared cache and statistics, and a new day at midnight. The languages of the Activity tab have their names in your language.
 - A report of a wrong translation takes out links without "https" and the whole name of a person you mention.
 - A message written again after a moderator deleted its first copy is translated. It was taken for a repeat.
+- The newest message stays in view when its translation arrives. On a slow chat the translated line slid under the edge of the chat and stayed there until someone else wrote. That includes a translation that lands while the tab is hidden, or just after a pinned message closes.
 - The invitation to report goes away with the bar.
 - The counter of the bar no longer falls back to zero when the site redraws the chat.
 - A message made only of emoji is never sent to be translated. Those built from several signs (a heart on fire, a flag with a symbol, a keycap digit) were taken for words: under emoji spam they used up requests meant for real sentences.
