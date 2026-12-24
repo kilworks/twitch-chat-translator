@@ -50,6 +50,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - When Twitch does not answer as you open a channel, its language and its emote names are asked for again every five minutes. They were missing for the whole visit: "Channel language" wrote in English and emote names could be translated as words.
 - The README, its 42 translations and the user guide no longer promise a free DeepL key with 1,000,000 characters a month. DeepL's free plan gives 1,000,000 characters once, in total, and they do not come back.
 - With the "replace" style, the browser no longer checks the whole page for a line to hide each time the chat moves: on a test chat at 20 lines a second, this work took 79 ms instead of 352 over 8 seconds.
+- Writing in Japanese, Korean, Chinese, Hindi and the other languages with their own script: a short line such as "petit stream" is no longer spelled out by sound when you read in French, Spanish, Portuguese or Italian. Common stream phrases ("bon stream", "bonne année", "dommage", "que crack") are translated by what they mean.
 
 ## [1.4.2] - 2026-12-22
 
