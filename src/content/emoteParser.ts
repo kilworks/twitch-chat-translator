@@ -188,24 +188,24 @@ export function parseChatContent(content: string): ParsedContent {
 /**
  * Exact: the words that are an emote of this channel, and cheermotes. Case matters.
  * Channels also name emotes after words ("NO", "WAIT"), and one word lost turns a sentence
- * around: where the rest of the line is shouted, those in plain capitals stay.
+ * around: where the rest of the line is shouted, the plainest words stay.
  */
 function stripKnownEmotes(text: string): string {
   const words = text.replace(CHEER_RE, ' ').split(/\s+/).filter(Boolean);
   const rest = words.filter((w) => !channelEmotes.has(w));
-  const shouted = !/\p{Ll}/u.test(rest.join(' ')) && rest.some((w) => IN_CAPITALS.test(w) && !SHOUTS.has(bareWord(w)));
-  if (!shouted) return rest.join(' ');
-  return words.filter((w) => !channelEmotes.has(w) || isWordInCapitals(w)).join(' ');
+  const line = rest.join(' ');
+  const shouted = isShouted(line) || (!/\p{Ll}/u.test(line) && rest.some((w) => PLAIN_WORDS.has(w)));
+  return shouted ? words.filter((w) => !channelEmotes.has(w) || PLAIN_WORDS.has(w)).join(' ') : line;
 }
 
-/** Emotes in capitals that are no word in any language, by how they start or whole. */
-const NO_WORD = /^(?:KEK|LUL|OMEGA|PEPE|PEEPO|MONKA|POG|GIGA)|^(?:RIPBOZO|AINTNOWAY|SCHIZO|ICANT|BOOBA|HUHH+|PAUSERS)$/;
-
-/** A word in capitals, with the marks typed around it: "FAIR!!". */
-const IN_CAPITALS = /^\P{L}*\p{Lu}{2,}\P{L}*$/u;
-const isWordInCapitals = (word: string): boolean =>
-  /^[A-Z]{2,}$/.test(word) && !SHOUTS.has(word.toLowerCase()) && !NO_WORD.test(word) && !word.match(CAPS_EMOTE_RE);
-const bareWord = (word: string): string => word.replace(/^\P{L}+|\P{L}+$/gu, '').toLowerCase();
+/** The words a sentence stands on, for an emote named like one of them. Any other emote goes: a list of those that are no words never ends. */
+const PLAIN_WORDS = new Set(
+  (
+    'NO YES WAIT STOP WHY WHAT WHO HOW WHEN WHERE THE THIS THAT THESE THERE HERE HE SHE IT WE YOU THEY ME MY HIS HER YOUR HIM THEM ' +
+    'IS ARE WAS WERE BE NOT NEVER DO DID DONT CAN CANT WILL HAS HAVE HAD GET GOT LET GIVE TAKE COME LOOK HELP RUN PLEASE ' +
+    'AND OR BUT IF SO IN ON OUT OFF UP OF TO FOR WITH FROM ALL ONE MORE NOW AGAIN GOOD BAD NON OUI SI QUE'
+  ).split(' '),
+);
 
 const CAPS_EMOTE_RE = /\b[A-Z0-9]{2,}(LUL|KEK|JAM|HUG|LOVE|WAVE|DAB)\d*\b/g;
 
