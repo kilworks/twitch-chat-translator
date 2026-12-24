@@ -1,3 +1,4 @@
+import { LINK_RE, linkMark } from '~/shared/links';
 import type { TextToken } from '~/shared/types';
 
 // Emotes drawn by Twitch, 7TV, BTTV or FFZ are images and never reach this text
@@ -18,13 +19,6 @@ const LONE_MENTION_RE = /^\s*@[\p{L}\p{M}\p{N}_]+[\s\p{P}\p{S}]*$/u;
 function matchMentions(content: string): IterableIterator<RegExpMatchArray> {
   return content.matchAll(LONE_MENTION_RE.test(content) ? MENTION_RE : LOCAL_MENTION_RE);
 }
-// Bare domains too (`www.nordtvs.com`, `Eldorado.gg`, `discord.gg/xyz`): measured
-// on live chat they reached the engine, which has nothing to translate in them.
-// A short list of TLDs, not any dot: "ok.so" or "e.g." must stay words.
-// With its subdomains: left out, `clips.twitch.tv/x` sent "clips." to be translated.
-// Where the ending is also a word (me, be, gg), only before a path: "hola.amigo.me gusta" is a sentence.
-const URL_RE =
-  /\bhttps?:\/\/[^\s<>"']+|\bwww\.[^\s<>"']+|\b(?:[a-z0-9-]+\.){1,4}[a-z0-9-]{2,}\.(?:(?:com|tv|net|org|pl|br|xyz|app)\b(?:\/[^\s<>"']*)?|(?:gg|io|be|ly|me|link)\/[^\s<>"']+)|\b[a-z0-9-]{2,}\.(?:com|gg|tv|net|org|io|be|ly|me|pl|br|bet|xyz|app|link)\b(?:\/[^\s<>"']*)?/gi;
 
 /**
  * An emote name typed as a word (pepeLaugh, catJam, PogChamp): a lowercase
@@ -56,8 +50,12 @@ const CHEER_RE =
 export interface ParsedContent {
   /** Readable text with placeholders (`:emote:`, `[link]`, `@user`). */
   plain: string;
-  /** ONLY the human words, emotes / mentions / urls removed. What we translate. */
+  /** ONLY the human words, emotes / mentions / urls removed. What detection and the filters read. */
   realText: string;
+  /** realText with each link kept in place as a linkMark: what goes to the engine. */
+  linked: string;
+  /** The links, as typed, in the order of their marks. */
+  links: string[];
   tokens: TextToken[];
 }
 
@@ -83,7 +81,7 @@ export function parseChatContent(content: string): ParsedContent {
     });
   }
 
-  for (const match of content.matchAll(URL_RE)) {
+  for (const match of content.matchAll(LINK_RE)) {
     if (match.index === undefined) continue;
     if (overlaps(markers, match.index, match.index + match[0].length)) continue;
     markers.push({
@@ -142,8 +140,20 @@ export function parseChatContent(content: string): ParsedContent {
   // "peepoClap", "pepeLaugh" that are concatenated with real text. These are typically
   // camelCase/PascalCase with digits, or ALL-CAPS 3+ letter words that aren't real
   // words. We strip them to recover the translatable text underneath.
-  const realText = channelEmotes.size ? stripKnownEmotes(rawReal) : stripInlineEmoteNames(rawReal);
-  return { plain, realText, tokens };
+  const strip = (t: string): string => (channelEmotes.size ? stripKnownEmotes(t) : stripInlineEmoteNames(t));
+  const realText = strip(rawReal);
+  const links = tokens.flatMap((t) => (t.kind === 'url' ? [t.href] : []));
+  return { plain, realText, linked: links.length > 0 ? strip(withLinkMarks(tokens)) : realText, links, tokens };
+}
+
+/** The words of the line with each link kept as its mark, before emote names are stripped. */
+function withLinkMarks(tokens: TextToken[]): string {
+  let i = 0;
+  return tokens
+    .flatMap((t) => (t.kind === 'text' ? [t.value] : t.kind === 'url' ? [linkMark(i++)] : []))
+    .join(' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 /** Exact: the words that are an emote of this channel, and cheermotes. Case matters. */
