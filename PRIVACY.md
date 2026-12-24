@@ -59,7 +59,7 @@ your drafts go nowhere):
 | MyMemory | `api.mymemory.translated.net` | text only (plus your optional contact email if you enter one) |
 | Lingva (optional, off by default) | your own `https://` instance | text only |
 
-With on-device translation, chat text goes to none of them. The default engine mode is cloud first: chat text goes to the first provider of your list, and on-device translation steps in only if the cloud fails. Choose "On-device only" in the options and chat text goes nowhere.
+With on-device translation, chat text goes to none of them. The default engine mode is cloud first: chat text goes to the first provider of your list, and on-device translation steps in only if the cloud fails. Choose "On-device only" in the options and the chat you read is translated on your computer; your drafts in the compose preview, a line you translate again with its button, and a few lines the device hands back untranslated still go to the first provider of your list.
 
 ### The channel, to Twitch and to three emote services
 
@@ -115,9 +115,10 @@ These pieces of data live in your browser's extension storage:
   out of them.) In Chrome and Edge the extension also closes its storage to the
   scripts it runs inside Twitch pages, so a page cannot read them; Firefox has no
   such control, and there they are protected by the extension's own message checks
-  only. Neither does an export hold your Lingva server or the channels you
-  watched; the lists you wrote yourself (blocked words, blocked users, glossary)
-  are in it.
+  only. Neither does an export hold your Lingva server or your usage statistics
+  choice. It does hold your channel lists, the channels you paused, the language
+  kept for each channel, blocked words, blocked users and glossary: read it
+  before you share it.
 - A cache of recent translations (text + translation pair), keyed by text, on
   this device. Entries are deleted after the age and count set in the options
   (72 hours and 15,000 entries by default), checked once a day.
