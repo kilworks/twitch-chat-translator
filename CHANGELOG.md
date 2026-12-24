@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Options, About: "Report a bug" copies a form with your version, browser and engine and opens Discord. "Correct the interface text" does the same for a badly translated button.
 - After 200 translated lines on a page, the chat invites you once to report wrong translations. It never asks again.
 - These texts are translated in all 43 languages.
+- Options, Display: "Keep messages deleted by a moderator", off by default. On, a line deleted by a moderator, a timeout or a ban stays readable in the same line, marked "Deleted", with its words and its translation. A cleared chat keeps nothing. Turning it off removes every kept line.
 
 ### Fixed
 
