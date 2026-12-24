@@ -90,7 +90,7 @@ Neljä palvelua ketjussa: kun yksi pettää, seuraava ottaa vastuun. Järjestyks
 | Palvelu | Avain | Huomio |
 |---|---|---|
 | Google | ei tarvita | oletus, toimii heti alusta |
-| DeepL | ilmainen | paras eurooppalaisille kielille, [ilmainen avain](https://www.deepl.com/pro-api) miljoonaan merkkiin kuukaudessa |
+| DeepL | ilmainen | paras eurooppalaisille kielille, [ilmainen avain](https://www.deepl.com/pro-api) |
 | MyMemory | ei tarvita | varavaihtoehto |
 | Lingva | ei tarvita | varavaihtoehto, julkisella instanssilla, ellet osoita sitä omaasi |
 
@@ -140,7 +140,7 @@ Päivitä sivu. Jos se tapahtuu uudestaan, avaa [issue](https://github.com/kilwo
 jossa kerrot kanavan ja mitä teit ennen sitä.
 
 **Miten saan parempia käännöksiä?**
-Lisää ilmainen DeepL-avain asetuksissa. Ilmainen taso kattaa miljoona merkkiä kuukaudessa, ja DeepLiä käytetään vain niissä
+Lisää ilmainen DeepL-avain asetuksissa. DeepLiä käytetään vain niissä
 kielipareissa, joissa se päihittää ilmaiset moottorit.
 
 **Mitä näyttötapaa kannattaa käyttää?**

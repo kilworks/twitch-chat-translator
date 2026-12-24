@@ -90,7 +90,7 @@ Quatre serveis encadenats: quan un falla, el següent agafa el relleu. L'ordre e
 | Servei | Clau | Nota |
 |---|---|---|
 | Google | cap | el predeterminat, funciona de sèrie |
-| DeepL | gratuïta | la millor en idiomes europeus, [clau gratuïta](https://www.deepl.com/pro-api) per a 1 milió de caràcters al mes |
+| DeepL | gratuïta | la millor en idiomes europeus, [clau gratuïta](https://www.deepl.com/pro-api) |
 | MyMemory | cap | de reserva |
 | Lingva | cap | de reserva, en una instància pública tret que apuntis a la teva |
 
@@ -143,7 +143,7 @@ Recarrega la pàgina. Si torna a passar, obre una [incidència](https://github.c
 amb el canal i el que havies fet abans.
 
 **Com aconsegueixo millors traduccions?**
-Afegeix una clau gratuïta de DeepL als ajustos. El pla gratuït cobreix un milió de caràcters al mes, i DeepL
+Afegeix una clau gratuïta de DeepL als ajustos. DeepL
 només es gasta en els parells d'idiomes on supera els motors gratuïts.
 
 **Quin estil de visualització faig servir?**

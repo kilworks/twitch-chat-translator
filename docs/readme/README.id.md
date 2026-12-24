@@ -91,7 +91,7 @@ Empat penyedia, dirantai: saat satu gagal, yang berikutnya mengambil alih. Uruta
 | Penyedia | Kunci | Catatan |
 |---|---|---|
 | Google | tidak perlu | bawaan, langsung jalan |
-| DeepL | gratis | terbaik untuk bahasa Eropa, [kunci gratis](https://www.deepl.com/pro-api) untuk 1 juta karakter per bulan |
+| DeepL | gratis | terbaik untuk bahasa Eropa, [kunci gratis](https://www.deepl.com/pro-api) |
 | MyMemory | tidak perlu | cadangan |
 | Lingva | tidak perlu | cadangan, di instance publik kecuali kamu arahkan ke instance milikmu sendiri |
 
@@ -141,7 +141,7 @@ Muat ulang halaman. Kalau terjadi lagi, buka [issue](https://github.com/kilworks
 dengan menyebut channel dan apa yang kamu lakukan sebelumnya.
 
 **Bagaimana supaya terjemahannya lebih bagus?**
-Tambahkan kunci DeepL gratis di pengaturan. Paket gratisnya mencakup sejuta karakter per bulan, dan DeepL hanya dipakai
+Tambahkan kunci DeepL gratis di pengaturan. DeepL hanya dipakai
 untuk pasangan bahasa yang hasilnya mengalahkan mesin gratis.
 
 **Gaya tampilan mana yang sebaiknya dipakai?**

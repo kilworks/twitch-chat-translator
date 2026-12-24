@@ -97,7 +97,7 @@ Twitch Chat Translator shares **331 byte-identical files** (`sister.txt`) with [
 - **Multi-surface Twitch DOM & emote shield (`src/content/twitchApi.ts`, `selectors.ts`):** attaches across all 7 Twitch surfaces (`all_frames: true`), queries `gql.twitch.tv` for broadcast language and numeric room ID, fetches global and channel emote sets from `7tv.io`, `api.betterttv.net`, and `api.frankerfacez.com` (keeping last-known emote sets across `429`/`5xx`, retrying after `1 min`, aborting stalled calls at `20 s`), removes translations when a moderator deletes/bans/times out a message, and yields `Tab` to 7TV/BTTV autocomplete before inserting a compose translation.
 - **Deterministic pre-model rules in `content.js` (`161.0 KB` uncompressed, down `-40.4%` from `269.9 KB`):** exclusive script fences, data-driven OpenCC Han tables (`506` Traditional, `592` Simplified, `151` Japan-only), exponential-decay stream priors (`0.014 us/line`), Cantonese stream counter, `45`-form written laughter lexicon, combined keyboard-smash filter, and URL/`@mention`/emote protection.
 - **Lazy-loaded on-device linear classifier in the service worker (`public/lid/st3all-lin.bin`, `3.01 MB` int8, FNV-1a verified):** trained on `4,098,036` rows (`2.30M` augmented Tatoeba + `~360k` pseudo-labelled Kick & Twitch lines x5), running in **0.013 ms p50** (`0.044 ms p95`) with scalar temperature scaling (`T = 0.533974`) and `0.90` confidence gates before falling back to `chrome.i18n.detectLanguage`.
-- **Cloud-first 4-provider cascade with on-device fallback:** Google Translate -> DeepL (optional local-only 1M chars/mo free key) -> MyMemory (optional local contact email raising cap `5,000 -> 50,000` words/day) -> self-hosted HTTPS Lingva, plus Chromium's built-in `Translator` API as fallback (or primary on user choice).
+- **Cloud-first 4-provider cascade with on-device fallback:** Google Translate -> DeepL (optional key of your own, device-only) -> MyMemory (optional local contact email raising cap `5,000 -> 50,000` words/day) -> self-hosted HTTPS Lingva, plus Chromium's built-in `Translator` API as fallback (or primary on user choice).
 
 ### At-a-Glance Engineering Frontier Across All Axes
 
@@ -378,7 +378,7 @@ Four cloud engines plus Chromium's built-in on-device translator are chained in 
 | Provider | Key / Config | Quota & Cost | Measured Behavior & Role |
 |---|---|---|---|
 | **Google Translate** | None (default) | Free, no account | Default primary engine (`cloud-first` since `v1.2.0`). Lowest MQM penalty (`0.90` matched / `1.30` baseline); batch endpoint identical to single on `354/354` paired requests. |
-| **DeepL** | Free API key (`storage.local` only) | 1,000,000 chars/month free | Optional upgrade for European language pairs; `deeplSmartRouting` spends DeepL quota only on pairs where it outperforms free engines. Never synced or exported. |
+| **DeepL** | Your own API key (`storage.local` only) | Set by your DeepL plan | Optional upgrade for European language pairs; `deeplSmartRouting` spends DeepL quota only on pairs where it outperforms free engines. Never synced or exported. |
 | **MyMemory** | Optional local contact email | `5,000` words/day anonymous -> **`50,000` words/day** with email | Free fallback (`2.34` MQM penalty, `29.3%` serious; Polish hardest at `3.75`). Same-language refusal bug (`137/399` French lines) fixed in `v1.3.0`. |
 | **Lingva** | Self-hosted `https://` URL (off by default) | Depends on host | Public instances `lingva.ml` and `lingva.lunar.icu` were removed (`v1.1.2`, `v1.4.0`) after HTTP 500s and undisclosed traffic exposure. |
 | **Chrome Built-in Translator** | Chrome / Edge `138+` (1-click model download per pair) | Zero network, zero quota | Fastest (`22 ms` p50 live, `n=8`, vs `1,618 ms` cloud), fully offline, but scored worse than Google on all 6 tested languages (`1.38 vs 0.90`). Ships as automatic fallback under `cloud-first`, or primary under `on-device first` / `on-device only`. Absent on Firefox. |
@@ -611,7 +611,7 @@ Your source-language allowlist held back at least `3` of the last `10` lines. Th
 Refresh the page. If it recurs, open an [issue](https://github.com/kilworks/twitch-chat-translator/issues) with the surface (live, popout, embed, mod view, VOD) and whether you run 7TV, BTTV, or FFZ.
 
 **How do I get better translations on European languages?**
-Add a free [DeepL API key](https://www.deepl.com/pro-api) (`1,000,000` characters/month) in **Options -> Providers**. Your key stays on your device in `storage.local`, and `deeplSmartRouting` reserves it for language pairs where DeepL beats free engines.
+Add your own [DeepL API key](https://www.deepl.com/pro-api) (DeepL lists its plans and their allowances there) in **Options -> Providers**. Your key stays on your device in `storage.local`, and `deeplSmartRouting` reserves it for language pairs where DeepL beats free engines.
 
 **Does it work with 7TV, BTTV, FFZ, VODs, and clips?**
 Yes, with any combination of them or none at all. Their emote names are protected automatically, Tab defers to 7TV/BTTV emote completion, and VODs/clips translate identically to live chat.

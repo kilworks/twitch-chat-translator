@@ -90,7 +90,7 @@ Empat penyedia, dirantai: apabila satu gagal, yang seterusnya mengambil alih. Su
 | Penyedia | Kunci | Nota |
 |---|---|---|
 | Google | tiada | lalai, terus berfungsi |
-| DeepL | percuma | terbaik untuk bahasa Eropah, [kunci percuma](https://www.deepl.com/pro-api) untuk 1 juta aksara sebulan |
+| DeepL | percuma | terbaik untuk bahasa Eropah, [kunci percuma](https://www.deepl.com/pro-api) |
 | MyMemory | tiada | sandaran |
 | Lingva | tiada | sandaran, pada instance awam melainkan anda halakannya ke instance anda sendiri |
 
@@ -141,7 +141,7 @@ Muat semula halaman. Jika berlaku lagi, buka [issue](https://github.com/kilworks
 dengan nama saluran dan apa yang anda lakukan sebelumnya.
 
 **Bagaimana mendapatkan terjemahan yang lebih baik?**
-Tambah kunci DeepL percuma dalam tetapan. Peringkat percuma meliputi sejuta aksara sebulan, dan DeepL hanya digunakan
+Tambah kunci DeepL percuma dalam tetapan. DeepL hanya digunakan
 pada pasangan bahasa yang hasilnya mengatasi enjin percuma.
 
 **Gaya paparan mana yang patut saya guna?**

@@ -90,7 +90,7 @@ Fire tjenester i kjede: når en svikter, tar den neste over. Rekkefølgen bestem
 | Tjeneste | Nøkkel | Merknad |
 |---|---|---|
 | Google | ingen | standardvalget, fungerer rett ut av boksen |
-| DeepL | gratis | best på europeiske språk, [gratis nøkkel](https://www.deepl.com/pro-api) for 1 million tegn i måneden |
+| DeepL | gratis | best på europeiske språk, [gratis nøkkel](https://www.deepl.com/pro-api) |
 | MyMemory | ingen | reserve |
 | Lingva | ingen | reserve, på en offentlig instans med mindre du peker den mot din egen |
 
@@ -140,7 +140,7 @@ Last siden på nytt. Hvis det skjer igjen, åpne en [sak](https://github.com/kil
 med kanalen og hva du gjorde før.
 
 **Hvordan får jeg bedre oversettelser?**
-Legg til en gratis DeepL-nøkkel i innstillingene. Gratisnivået dekker en million tegn i måneden, og DeepL brukes bare
+Legg til en gratis DeepL-nøkkel i innstillingene. DeepL brukes bare
 på språkparene der det slår de gratis motorene.
 
 **Hvilken visningsstil bør jeg bruke?**

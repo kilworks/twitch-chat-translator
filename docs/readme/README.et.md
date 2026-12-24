@@ -90,7 +90,7 @@ Neli teenust ahelas: kui üks ei tööta, võtab järgmine üle. Järjekorra mä
 | Teenus | Võti | Märkus |
 |---|---|---|
 | Google | pole vaja | vaikevalik, töötab kohe karbist |
-| DeepL | tasuta | parim Euroopa keeltes, [tasuta võti](https://www.deepl.com/pro-api) 1 miljonile tähemärgile kuus |
+| DeepL | tasuta | parim Euroopa keeltes, [tasuta võti](https://www.deepl.com/pro-api) |
 | MyMemory | pole vaja | varuvariant |
 | Lingva | pole vaja | varuvariant, avalikus instantsis, kui sa ei suuna seda oma enda omale |
 
@@ -142,7 +142,7 @@ Värskenda lehte. Kui see juhtub uuesti, ava [issue](https://github.com/kilworks
 ja kirjuta kanal ning mida enne tegid.
 
 **Kuidas saada paremaid tõlkeid?**
-Lisa seadetes tasuta DeepL-i võti. Tasuta pakett katab miljon tähemärki kuus ning DeepL-i kasutatakse ainult nende keelepaaride
+Lisa seadetes tasuta DeepL-i võti. DeepL-i kasutatakse ainult nende keelepaaride
 puhul, kus see ületab tasuta mootorid.
 
 **Millist kuvastiili peaksin kasutama?**
