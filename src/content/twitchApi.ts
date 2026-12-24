@@ -1,4 +1,4 @@
-import { isSupportedLang, normalizeLang } from '~/shared/languages';
+import { isSupportedLang, langOfTag, tagOfLang } from '~/shared/languages';
 import { send } from '~/shared/messages';
 
 /**
@@ -76,7 +76,7 @@ async function fetchChannelMeta(slug: string): Promise<ChannelMeta> {
       const data = (await res.json()) as GqlResponse;
       const user = data.data?.user ?? data.data?.video?.owner ?? undefined;
       const rawLang = user?.broadcastSettings?.language;
-      const lang = rawLang ? normalizeLang(rawLang) : undefined;
+      const lang = rawLang ? langOfTag(rawLang) : undefined;
       const meta: CachedMeta = {
         roomId: user?.id ?? cached?.roomId,
         // Twitch also says OTHER and ASL: no engine translates to those, the last real one serves.
@@ -86,7 +86,7 @@ async function fetchChannelMeta(slug: string): Promise<ChannelMeta> {
       metaCache.set(slug, meta);
       if (meta.langIso) {
         try {
-          void send({ type: 'lastlang.set', slug, lang: meta.langIso }).catch(() => undefined);
+          void send({ type: 'lastlang.set', slug, lang: tagOfLang(meta.langIso) }).catch(() => undefined);
         } catch {
           /* no extension context (e.g. unit tests): non-fatal */
         }
@@ -115,7 +115,9 @@ export async function fetchChannelLangIso(slug: string): Promise<string | undefi
   if (live) return live;
   try {
     const res = await send({ type: 'lastlang.get', slug });
-    return res.type === 'lastlang' && res.lang && isSupportedLang(res.lang) ? res.lang : undefined;
+    // Older versions stored a bare `pt` for every Portuguese channel.
+    const last = res.type === 'lastlang' && res.lang ? langOfTag(res.lang) : undefined;
+    return last && isSupportedLang(last) ? last : undefined;
   } catch {
     return undefined;
   }
