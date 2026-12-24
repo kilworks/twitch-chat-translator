@@ -769,18 +769,20 @@ describe('injector artifacts', () => {
     it('hides the original for replace without waiting for the toggle', () => {
       const line = injectCss
         .split('\n')
-        .find((l) => l.includes('div:has(> .kt-translation-replace)'));
+        .find((l) => l.includes(':has(> .kt-translation-replace)'));
       expect(line, 'no hide rule reaches the replace style').toBeDefined();
       expect(line).not.toContain('.kt-hide-original');
     });
 
-    // A `div:has()` rule with nothing above it is re-checked on every mutation
-    // of Kick's page. Each one is scoped to something on the root, so it costs
-    // nothing until a line could match it.
-    it('scopes every div:has() rule to the root', () => {
-      const lines = injectCss.split('\n').filter((l) => l.includes('div:has('));
-      expect(lines.length).toBeGreaterThan(0);
-      for (const l of lines) expect(l).toMatch(/^(\.kt-hide-original|html\[data-kt-display='replace'\]) /);
+    // A `:has()` rule on a bare div is re-checked on every mutation of the page.
+    // Each one starts on the root and hangs off the stamp inject() writes, so it
+    // is only tried on the lines that carry a translation.
+    it('scopes every :has() rule on a translation to the root and to the stamp', () => {
+      const lines = injectCss.split('\n').filter((l) => l.includes(':has(> .kt-translation'));
+      expect(lines).toHaveLength(6);
+      for (const l of lines) {
+        expect(l).toMatch(/^(\.kt-hide-original|html\[data-kt-display='replace'\]) \[data-kt-tr\]:has\(/);
+      }
     });
 
     it('stamps the root when a replace line is drawn, whoever draws it', () => {
@@ -869,7 +871,7 @@ describe('7TV', () => {
     // rule inside this check instead of silently outside it.
     const rules = injectCss
       .split('\n')
-      .filter((l) => l.includes('chat-message-text') && l.includes('div:has('));
+      .filter((l) => l.includes('chat-message-text') && l.includes(':has('));
     expect(rules.length, 'no rule reaches the message text').toBeGreaterThan(0);
     for (const rule of rules) {
       expect(rule, `this rule ignores 7TV: ${rule.trim()}`).toContain('.text-token');
@@ -895,8 +897,12 @@ describe('the hide-original rules', () => {
   it('are reachable: inject() stamps the node it writes into', () => {
     const row = document.createElement('div');
     document.body.appendChild(row);
-    inject(row, result('hola'), settingsWith('below'));
-    expect(row.hasAttribute('data-kt-tr')).toBe(true);
+    for (const style of ['below', 'replace'] as const) {
+      row.removeAttribute('data-kt-tr');
+      inject(row, result('hola'), settingsWith(style));
+      expect(row.hasAttribute('data-kt-tr')).toBe(true);
+    }
+    applyDisplayStyle('below');
   });
 });
 

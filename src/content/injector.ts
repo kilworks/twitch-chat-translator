@@ -233,7 +233,7 @@ export function applyShowOriginal(showOriginal: boolean): void {
  *
  * Only the stylesheet reads it: the rule that hides Kick's text under a
  * replacing translation is scoped to it, so on every other style that
- * `div:has()` rule matches nothing and the browser stops re-checking it on
+ * `:has()` rule matches nothing and the browser stops re-checking it on
  * each chat mutation. See the comment above the rule in inject.css.
  */
 export function applyDisplayStyle(style: string): void {
