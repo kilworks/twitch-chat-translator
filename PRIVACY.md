@@ -1,6 +1,6 @@
 # Privacy Policy: Twitch Chat Translator
 
-_Last updated: 2026-12-22_
+_Last updated: 2026-12-24_
 
 Twitch Chat Translator is an independent project. It is not affiliated with or endorsed by Twitch.
 
@@ -44,11 +44,11 @@ nothing is ever sent there.
 
 ## What gets sent off-device
 
-### Chat text, to the translation engine you picked
+### Chat text, to the online engines in your settings
 
 To translate a chat message, its **text content** (after the extension sets
-aside emotes, URLs, and `@mentions`) is sent to the translation provider you
-configure. The same goes for the message you are typing while the compose
+aside emotes, URLs, and `@mentions`) is sent to the online engines in your
+settings, in the order you set: when one fails, the next one gets the line. The same goes for the message you are typing while the compose
 preview is on (it is on by default; turn it off in the popup or with Alt+W and
 your drafts go nowhere):
 
@@ -59,7 +59,7 @@ your drafts go nowhere):
 | MyMemory | `api.mymemory.translated.net` | text only (plus your optional contact email if you enter one) |
 | Lingva (optional, off by default) | your own `https://` instance | text only |
 
-With on-device translation, chat text goes to none of them. The default engine mode is cloud first: chat text goes to the first provider of your list, and on-device translation steps in only if the cloud fails. Choose "On-device only" in the options and the chat you read is translated on your computer; your drafts in the compose preview, a line you translate again with its button, and a few lines the device hands back untranslated still go to the first provider of your list.
+The default engine mode is cloud first: chat text goes to the first engine of your list, the next one when it fails, and on-device translation steps in only if they all fail. Choose "On-device only" in the options and the chat you read is translated on your computer; your drafts in the compose preview, a line you translate again with its button, and a few lines the device hands back untranslated still go to the online engines in your settings.
 
 ### The channel, to Twitch and to three emote services
 

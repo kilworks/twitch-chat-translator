@@ -51,7 +51,7 @@ the request carries the channel id and nothing else.
 Host permissions: translate.googleapis.com, api.deepl.com, api-free.deepl.com,
 api.mymemory.translated.net
 The translation engines the user picks: only the text being translated goes to
-the engine selected at that moment.
+them, the next one stepping in when one fails.
 
 Remote code
 None. All JavaScript ships inside the package. Nothing is fetched and executed
