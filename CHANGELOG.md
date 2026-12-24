@@ -32,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A question is no longer given the translation remembered for the same words without the question mark.
 - A bare link such as "example.com/page" is left out whole, and words with a dot that only look like a link are kept.
 - The writing preview follows a text pasted or cut with the mouse menu. It waited for the next key: nothing showed after a paste, and the old translation stayed up after a cut.
+- While the writing preview refreshes after you typed more, Tab no longer moves you out of the message box, and Escape closes the preview for good.
 - Your glossary writes "$" signs exactly as you typed them.
 - One blank answer from Google among others, or a slow group of messages, no longer makes the extension give up on that service. DeepL is tried again as soon as you correct its key.
 - When Chrome's on-device translation stops or stalls, the next line starts it again. Every line of that language used to fail until the page was reloaded.
@@ -40,6 +41,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A report of a wrong translation takes out links without "https" and the whole name of a person you mention.
 - A message written again after a moderator deleted its first copy is translated. It was taken for a repeat.
 - The newest message stays in view when its translation arrives. On a slow chat the translated line slid under the edge of the chat and stayed there until someone else wrote. That includes a translation that lands while the tab is hidden, or just after a pinned message closes.
+- A translation you double-click to copy no longer stays pale.
 - The invitation to report goes away with the bar.
 - The counter of the bar no longer falls back to zero when the site redraws the chat.
 - A message made only of emoji is never sent to be translated. Those built from several signs (a heart on fire, a flag with a symbol, a keycap digit) were taken for words: under emoji spam they used up requests meant for real sentences.
