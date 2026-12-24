@@ -169,6 +169,7 @@ export class ComposeController {
     if (next.composeEnabled && next.composeTargetLang !== prevTarget) {
       setComposeTargetLang(this.resolveTarget());
       this.lastSource = undefined;
+      this.seq.next(); // an answer on its way is in the language left behind
       void this.evaluate();
     }
     this.syncChip();
@@ -185,6 +186,7 @@ export class ComposeController {
     if (this.running && this.settings.composeTargetLang === 'auto') {
       setComposeTargetLang(this.resolveTarget());
       this.lastSource = undefined;
+      this.seq.next(); // an answer on its way is in the language left behind
       void this.evaluate();
     }
     this.syncChip();
