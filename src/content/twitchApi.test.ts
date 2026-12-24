@@ -71,6 +71,13 @@ describe('fetchChannelLangIso', () => {
     expect(await fetchChannelLangIso('kt-test-es')).toBe('es');
   });
 
+  it('takes a bare Portuguese for Brazilian, and leaves Portugal its own', async () => {
+    mockFetch(gqlUser('PT'));
+    expect(await fetchChannelLangIso('kt-test-pt')).toBe('pt-br');
+    mockFetch(gqlUser('PT-PT'));
+    expect(await fetchChannelLangIso('kt-test-ptpt')).toBe('pt');
+  });
+
   it('sends the page Client-Id and the login', async () => {
     const spy = vi.fn(async () => new Response(JSON.stringify(gqlUser('FR')), { status: 200 }));
     globalThis.fetch = spy as unknown as typeof fetch;
