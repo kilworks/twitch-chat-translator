@@ -1,3 +1,4 @@
+import { SLANG } from '~/shared/glossary';
 import type { TextToken } from '~/shared/types';
 
 // Emotes drawn by Twitch, 7TV, BTTV or FFZ are images and never reach this text
@@ -27,13 +28,51 @@ const URL_RE =
   /\bhttps?:\/\/[^\s<>"']+|\bwww\.[^\s<>"']+|\b(?:[a-z0-9-]+\.){1,4}[a-z0-9-]{2,}\.(?:(?:com|tv|net|org|pl|br|xyz|app)\b(?:\/[^\s<>"']*)?|(?:gg|io|be|ly|me|link)\/[^\s<>"']+)|\b[a-z0-9-]{2,}\.(?:com|gg|tv|net|org|io|be|ly|me|pl|br|bet|xyz|app|link)\b(?:\/[^\s<>"']*)?/gi;
 
 /**
+ * Real names that have the shape of an emote name once typed in chat, a lowercase stem
+ * then a capital: "macOS" is written that way, "youTube" is a missed first capital.
+ * Deleted, they left "I use every day" to translate. Compared without case, whole word only.
+ */
+const REAL_NAMES = [
+  // Sites, apps and brands
+  'YouTube', 'YouTuber', 'TikTok', 'TikToker', 'WhatsApp', 'FaceBook', 'FaceTime', 'SnapChat', 'LinkedIn', 'PayPal',
+  'GitHub', 'GitLab', 'OnlyFans', 'SoundCloud', 'StreamElements', 'StreamLabs', 'DoorDash', 'McDonald',
+  'RedBull', 'PlayStation', 'GameBoy', 'GameCube', 'GamePass', 'SteamDeck', 'AirPods', 'MacBook', 'AliExpress', 'BitCoin', 'MasterCard',
+  'GeForce', 'NVidia', 'OnePlus', 'PowerPoint', 'PhotoShop', 'AfterEffects', 'DeepSeek', 'DeepMind', 'JavaScript', 'TypeScript',
+  'WordPress', 'FreeBSD', 'MySQL', 'DeepL', 'FireFox', 'BlueSky', 'LibreOffice', 'OpenOffice', 'OneDrive', 'DropBox',
+  // Games
+  'CSGO', 'PokemonGO', 'GTAV', 'GTAVI', 'DayZ', 'WarZone', 'FortNite', 'MineCraft', 'OverWatch', 'BattleField', 'StarCraft', 'WarCraft',
+  'HearthStone', 'RimWorld', 'FaceIt', 'SpeedRun', 'SpeedRunner', 'RuneScape', 'EldenRing', 'GeoGuessr', 'BeamNG', 'TrackMania',
+  // Products that end with an acronym. Whole names, not "anything ending in PC": donkPC is an emote.
+  'macOS', 'iPadOS', 'watchOS', 'tvOS', 'visionOS', 'webOS', 'wearOS', 'steamOS', 'chromeOS', 'hyperOS', 'harmonyOS',
+  'openAI', 'metaAI', 'characterAI', 'googleAI', 'geminiAI', 'mistralAI', 'chatGPT', 'autoGPT',
+  'appleTV', 'googleTV', 'androidTV', 'fireTV', 'smartTV', 'youTubeTV', 'plutoTV', 'twitchTV', 'kickTV', 'lastFM',
+  'restAPI', 'twitchAPI', 'kickAPI', 'youTubeAPI', 'discordAPI', 'steamVR', 'metaVR', 'psVR', 'gtaRP', 'fiveM', 'redM', 'eaFC', 'fifaFC',
+  'liverpoolFC', 'chelseaFC', 'arsenalFC', 'barcelonaFC', 'bayernFC', 'portoFC',
+  'touchID', 'faceID', 'appleID', 'steamID', 'userID', 'playerID', 'discordID', 'gamingPC', 'miniPC',
+  // People
+  'LeBron', 'DeBruyne', 'VanDijk', 'DiCaprio', 'McGregor', 'McLaren', 'DeRozan', 'DeNiro',
+];
+
+/**
+ * What a lowercase stem and a capital can be besides an emote, as a pattern without the
+ * `i` flag (the composer splices it into a bigger one): a name of the list, or
+ * "zuschauerInnen", which is how German writes both genders.
+ */
+function notAnEmote(): string {
+  const anyCase = (name: string): string => name.replace(/[a-z]/gi, (c) => `[${c.toLowerCase()}${c.toUpperCase()}]`);
+  return String.raw`(?:(?:${REAL_NAMES.map(anyCase).join('|')})s?|[a-z]{4,}Innen)\b`;
+}
+
+/**
  * An emote name typed as a word (pepeLaugh, catJam, PogChamp): a lowercase
  * stem of two letters or more then a capital, or a PascalCase emote family.
  * Shared with the composer, which keeps these out of what the engine reads.
  * The measurement behind the shape is in stripInlineEmoteNames.
  */
-export const EMOTE_NAME_RE =
-  /\b(?:[a-z]{2,}[A-Z][a-zA-Z0-9]*|(?:Pepe|Peepo|Pepo|Pepega|Pog|Pause|Feels|Weird|Okay|Monka|Widepeepo)[A-Z][a-zA-Z0-9]*|BibleThump|ResidentSleeper|NotLikeThis|WutFace|DansGame|SeemsGood|HeyGuys|KomodoHype|CoolCat|TriHard|BabyRage)\b/g;
+export const EMOTE_NAME_RE = new RegExp(
+  String.raw`\b(?:(?=[a-z]{2,}[A-Z])(?!${notAnEmote()})[a-zA-Z][a-zA-Z0-9]*|(?:Pepe|Peepo|Pepo|Pepega|Pog|Pause|Feels|Weird|Okay|Monka|Widepeepo)[A-Z][a-zA-Z0-9]*|BibleThump|ResidentSleeper|NotLikeThis|WutFace|DansGame|SeemsGood|HeyGuys|KomodoHype|CoolCat|TriHard|BabyRage)\b`,
+  'g',
+);
 
 /**
  * The emote names of the channel on screen, channel and global sets of 7TV, BTTV and FFZ
@@ -155,6 +194,32 @@ function stripKnownEmotes(text: string): string {
     .join(' ');
 }
 
+const CAPS_EMOTE_RE = /\b[A-Z0-9]{2,}(LUL|KEK|JAM|HUG|LOVE|WAVE|DAB)\d*\b/g;
+
+/** Emotes of that shape by their stem: never words, so removed from a shouted sentence too. */
+const KNOWN_CAPS_EMOTE_RE =
+  /\b(?:RAT|DUCK|FROG|PEPO|POG|KEK|LUL|SAD|DANK|GACHI|GIGA|MEGA|HYPER|EXTREME|TRIPLE|WIDE|VIBE|ALIEN|CHIPI|TOP)(?:LUL|KEK|JAM|HUG|LOVE|WAVE|DAB)\d*\b/g;
+
+/** Chat shorthand and cheers: beside an emote they are no sentence ("GG WP", "LETS GO"). */
+const SHOUTS = new Set([
+  ...SLANG,
+  'lets', 'go', 'goo', 'gooo', 'lfg', 'ggwp', 'gl', 'hf', 'lol', 'omg', 'omfg', 'wtf', 'wth', 'idk', 'idc', 'tbh', 'imo', 'rn', 'irl', 'smh', 'af',
+  'btw', 'pls', 'plz', 'thx', 'ty', 'tysm', 'gn', 'gm', 'wb', 'brb', 'afk', 'nt', 'ns', 'mvp', 'rip', 'xd',
+]);
+// Slang that is also an ordinary word says there is a sentence.
+for (const w of ['based', 'aware', 'unaware', 'cringe', 'nope', 'yep', 'ratio', 'clap']) SHOUTS.delete(w);
+
+/**
+ * A sentence in capitals: no lowercase letter, and two capital words that are neither chat
+ * shorthand nor maybe emotes. Capital, not only "no lowercase": Korean or Arabic has neither.
+ * Read once the emotes typed with small letters are out: "THE MICROWAVE pepeLaugh" is shouted.
+ */
+function isShouted(text: string): boolean {
+  if (/\p{Ll}/u.test(text)) return false;
+  const words = text.replace(CAPS_EMOTE_RE, ' ').match(/(?<!\p{L})\p{Lu}{2,}(?!\p{L})/gu) ?? [];
+  return words.filter((w) => !SHOUTS.has(w.toLowerCase())).length > 1;
+}
+
 /**
  * Fallback before the channel's list is known: strip words that look like emote names.
  * Patterns:
@@ -213,8 +278,10 @@ function stripInlineEmoteNames(text: string): string {
       // Lithuanian and Portuguese (sejam, vejam). They now strip only when the
       // name is shouted in capitals, the way OMEGALUL and CATJAM are typed, or
       // when the stem is one of the emote families that wear these suffixes.
-      .replace(/\b[A-Z0-9]{2,}(LUL|KEK|JAM|HUG|LOVE|WAVE|DAB)\d*\b/g, ' ')
       .replace(/\b(pepe|peepo|widepeepo|monka|omega|cat|dog|blob)(lul|kek|jam|hug|love|wave|dab)\w*\b/gi, ' ')
+      .replace(KNOWN_CAPS_EMOTE_RE, ' ')
+      // In a sentence shouted whole, capitals say nothing: "ERKEK ARKADASI GELDI" is words.
+      .replace(CAPS_EMOTE_RE, (m, _suffix, _at, line: string) => (isShouted(line) ? m : ' '))
       .replace(/\s+/g, ' ')
       .trim()
   );
