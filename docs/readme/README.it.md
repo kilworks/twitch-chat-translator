@@ -90,7 +90,7 @@ Quattro provider in catena: quando uno fallisce, subentra il successivo. L'ordin
 | Provider | Chiave | Nota |
 |---|---|---|
 | Google | nessuna | quello predefinito, funziona subito |
-| DeepL | gratuita | la migliore sulle lingue europee, [chiave gratuita](https://www.deepl.com/pro-api) per 1 milione di caratteri al mese |
+| DeepL | gratuita | la migliore sulle lingue europee, [chiave gratuita](https://www.deepl.com/pro-api) |
 | MyMemory | nessuna | di riserva |
 | Lingva | nessuna | di riserva, su un'istanza pubblica a meno che tu non punti alla tua |
 
@@ -145,8 +145,8 @@ Ricarica la pagina. Se succede di nuovo, apri una [segnalazione](https://github.
 con il canale e cosa avevi fatto prima.
 
 **Come ottengo traduzioni migliori?**
-Aggiungi una chiave DeepL gratuita nelle impostazioni. Il piano gratuito copre un milione di caratteri al mese,
-e DeepL viene usato solo sulle coppie di lingue in cui batte i motori gratuiti.
+Aggiungi una chiave DeepL gratuita nelle impostazioni.
+DeepL viene usato solo sulle coppie di lingue in cui batte i motori gratuiti.
 
 **Quale stile di visualizzazione devo usare?**
 Sotto il messaggio. Gli altri tre funzionano, ma li stiamo ancora rifinendo.

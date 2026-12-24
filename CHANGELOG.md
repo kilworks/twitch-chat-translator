@@ -29,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The waiting mark "…" no longer stays on a line that was replaced by another, and a late failure no longer writes on the wrong message.
 - A question is no longer given the translation remembered for the same words without the question mark.
 - A bare link such as "example.com/page" is left out whole, and words with a dot that only look like a link are kept.
+- The writing preview follows a text pasted or cut with the mouse menu. It waited for the next key: nothing showed after a paste, and the old translation stayed up after a cut.
 - Your glossary writes "$" signs exactly as you typed them.
 - One blank answer from Google among others, or a slow group of messages, no longer makes the extension give up on that service. DeepL is tried again as soon as you correct its key.
 - When Chrome's on-device translation stops or stalls, the next line starts it again. Every line of that language used to fail until the page was reloaded.
@@ -41,6 +42,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A message made only of emoji is never sent to be translated. Those built from several signs (a heart on fire, a flag with a symbol, a keycap digit) were taken for words: under emoji spam they used up requests meant for real sentences.
 - Emoji spam and fast chats cost the page less: the language of a line is looked up once instead of three times, and a translation that comes back for a line that changed finds its place faster.
 - A chat opened from the dashboard or from Mod View in its own window knows its channel.
+- The README, its 42 translations and the user guide no longer promise a free DeepL key with 1,000,000 characters a month. DeepL's free plan gives 1,000,000 characters once, in total, and they do not come back.
 
 ## [1.4.2] - 2026-12-22
 

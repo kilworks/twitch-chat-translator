@@ -90,7 +90,7 @@ Zincirlenmiş dört sağlayıcı: biri başarısız olursa sıradaki devralır. 
 | Sağlayıcı | Anahtar | Not |
 |---|---|---|
 | Google | yok | varsayılan, kutudan çıktığı gibi çalışır |
-| DeepL | ücretsiz | Avrupa dillerinde en iyisi, ayda 1 milyon karakter için [ücretsiz anahtar](https://www.deepl.com/pro-api) |
+| DeepL | ücretsiz | Avrupa dillerinde en iyisi, [ücretsiz anahtar](https://www.deepl.com/pro-api) |
 | MyMemory | yok | yedek |
 | Lingva | yok | yedek, kendi örneğine yönlendirmedikçe herkese açık bir örnekte |
 
@@ -140,7 +140,7 @@ Sayfayı yenile. Tekrar olursa kanalı ve öncesinde ne yaptığını yazarak bi
 aç.
 
 **Daha iyi çeviriyi nasıl alırım?**
-Ayarlara ücretsiz bir DeepL anahtarı ekle. Ücretsiz paket ayda bir milyon karakteri kapsar, ve DeepL yalnızca
+Ayarlara ücretsiz bir DeepL anahtarı ekle. DeepL yalnızca
 ücretsiz motorları geçtiği dil çiftlerinde harcanır.
 
 **Hangi görüntüleme stilini kullanmalıyım?**

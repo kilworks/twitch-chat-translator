@@ -91,7 +91,7 @@ a vyskakovací okno odkazuje na nejnovější vydání.
 | Poskytovatel | Klíč | Poznámka |
 |---|---|---|
 | Google | žádný | výchozí, funguje rovnou |
-| DeepL | zdarma | nejlepší pro evropské jazyky, [bezplatný klíč](https://www.deepl.com/pro-api) na 1 milion znaků měsíčně |
+| DeepL | zdarma | nejlepší pro evropské jazyky, [bezplatný klíč](https://www.deepl.com/pro-api) |
 | MyMemory | žádný | záloha |
 | Lingva | žádný | záloha, na veřejné instanci, pokud ji nenasměrujete na vlastní |
 
@@ -145,7 +145,7 @@ Obnovte stránku. Pokud se to stane znovu, otevřete [issue](https://github.com/
 s kanálem a tím, co jste předtím dělali.
 
 **Jak získat lepší překlady?**
-Přidejte v nastavení bezplatný klíč DeepL. Bezplatný tarif pokrývá milion znaků měsíčně a DeepL se
+Přidejte v nastavení bezplatný klíč DeepL. DeepL se
 používá jen u jazykových dvojic, kde překoná bezplatné překladače.
 
 **Jaký styl zobrazení použít?**
