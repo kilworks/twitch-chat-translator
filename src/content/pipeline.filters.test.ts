@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // What the Filters tab decides about a line, from the row on screen to the service's answer.
-const { sendMock } = vi.hoisted(() => ({ sendMock: vi.fn() }));
+const { sendMock, memSet } = vi.hoisted(() => ({ sendMock: vi.fn(), memSet: vi.fn() }));
 vi.mock('~/shared/messages', () => ({ send: sendMock }));
 vi.mock('./injector', async (original) => ({ ...(await original<object>()), inject: vi.fn(), markSkipped: vi.fn(), showLangBlocked: vi.fn() }));
 vi.mock('./localEngine', () => ({
   localEngine: { present: () => localPresent, noteSeen: vi.fn(), isReady: () => true, translate: vi.fn(async () => 'une traduction du modèle') },
 }));
-vi.mock('./memcache', () => ({ memCache: { get: () => remembered, set: vi.fn() } }));
+vi.mock('./memcache', () => ({ memCache: { get: () => remembered, set: memSet } }));
 
 import { inject, markSkipped, showLangBlocked } from './injector';
 import { confidentLanguage, detectLanguage } from './langDetect';
@@ -55,6 +55,7 @@ beforeEach(() => {
   vi.mocked(inject).mockClear();
   vi.mocked(markSkipped).mockClear();
   vi.mocked(showLangBlocked).mockClear();
+  memSet.mockClear();
   answer('es');
 });
 
@@ -385,5 +386,106 @@ describe('a language that was only suggested', () => {
     await flush();
     expect(asked()).toBe(1);
     expect(inject).not.toHaveBeenCalled();
+  });
+});
+
+// A Chinese line no character names is asked past the caches only where an echo kept there could change what happens to it.
+describe('a Chinese line and the tab memory', () => {
+  const HAN = '集合';
+  const google = (detectedLang: string, ownVerdict?: true) => ({ translatedText: 'une traduction', detectedLang, provider: 'google', ...(ownVerdict ? { ownVerdict } : {}) });
+  const japanese = async (p: TranslationPipeline) => {
+    for (let i = 0; i < 30; i++) await p.onDomMessage(line(`これはテストメッセージです${i}`, `j${i}`));
+    await flush();
+    sendMock.mockClear();
+    vi.mocked(inject).mockClear();
+    memSet.mockClear();
+  };
+
+  it.each([{ readLangs: ['en'] }, { sourceLangAllowlist: ['en', 'es'] }, { readLangs: ['ko'], sourceLangAllowlist: ['ko'] }])(
+    'takes the answer it holds when the lists cannot act on Chinese or Japanese: %j',
+    async (over) => {
+      expect(confidentLanguage(HAN)).toBeUndefined();
+      remembered = google('zh');
+      await new TranslationPipeline(settings(over)).onDomMessage(line(HAN));
+      await flush();
+      expect(asked()).toBe(0);
+    },
+  );
+
+  it.each([{ readLangs: ['ja'] }, { sourceLangAllowlist: ['zh'] }, { readLangs: ['yue'] }])('takes an answer the service gave with no language supposed: %j', async (over) => {
+    remembered = google('zh', true);
+    await new TranslationPipeline(settings(over)).onDomMessage(line(HAN));
+    await flush();
+    expect(asked()).toBe(0);
+    expect(inject).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['an answer asked in a supposed language, or read from the worker\'s cache', google('ja')],
+    ['a model\'s answer', { translatedText: 'une traduction', detectedLang: 'ja', provider: 'local' }],
+  ])('asks again past %s where the lists act on Chinese or Japanese', async (_, held) => {
+    remembered = held;
+    await new TranslationPipeline(settings({ readLangs: ['ja'] })).onDomMessage(line(HAN));
+    await flush();
+    expect(asked()).toBe(1);
+  });
+
+  it('marks only an answer the service gave with no language supposed and not from its cache', async () => {
+    answer('ja');
+    const p = new TranslationPipeline(settings({ readLangs: ['ko'] }));
+    await japanese(p);
+    await p.onDomMessage(line(HAN));
+    await flush();
+    expect(sendMock.mock.calls.at(-1)?.[0].payload.sourceLangHint).toBe('ja');
+    expect(memSet.mock.calls.at(-1)?.[2]).not.toHaveProperty('ownVerdict');
+    await p.onDomMessage(line('hola a todos amigos'));
+    await flush();
+    expect(memSet.mock.calls.at(-1)?.[2]).toMatchObject({ ownVerdict: true });
+    sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: true, result: { ...google('es'), cached: true } } });
+    await p.onDomMessage(line('buenas tardes a todos'));
+    await flush();
+    expect(memSet.mock.calls.at(-1)?.[2]).not.toHaveProperty('ownVerdict');
+  });
+});
+
+// The phrase table answers without a service, so nothing named the language of a line no detector names
+// ("hello", "sorry", "por favor"): the row says which one it is.
+describe('a line the phrase table answers', () => {
+  const table = (translatedText: string, detectedLang: string) =>
+    sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: true, result: { translatedText, detectedLang, provider: 'local' } } });
+
+  it.each(['en', 'auto'])('leaves "hello" for a reader of English, the row saying so when the worker says %s', async (said) => {
+    expect(confidentLanguage('hello')).toBeUndefined();
+    table('こんにちは', said);
+    await new TranslationPipeline(settings({ targetLang: 'ja', readLangs: ['en'] })).onDomMessage(line('hello'));
+    await flush();
+    expect(asked()).toBe(1);
+    expect(inject).not.toHaveBeenCalled();
+    expect(reason()).toMatch(/already read/);
+  });
+
+  it('leaves "sorry" and "por favor" outside the languages let through', async () => {
+    const p = new TranslationPipeline(settings({ targetLang: 'ja', sourceLangAllowlist: ['fr'] }));
+    table('ごめんなさい', 'en');
+    await p.onDomMessage(line('sorry'));
+    table('お願いします', 'es');
+    await p.onDomMessage(line('por favor'));
+    await flush();
+    expect(asked()).toBe(2);
+    expect(inject).not.toHaveBeenCalled();
+  });
+
+  it('shows them where the lists allow their language', async () => {
+    table('こんにちは', 'en');
+    await new TranslationPipeline(settings({ targetLang: 'ja', readLangs: ['fr'], sourceLangAllowlist: ['en'] })).onDomMessage(line('hello'));
+    await flush();
+    expect(inject).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows a row shared by several languages as before', async () => {
+    table('やあ', 'auto');
+    await new TranslationPipeline(settings({ targetLang: 'ja', readLangs: ['fr'] })).onDomMessage(line('salut'));
+    await flush();
+    expect(inject).toHaveBeenCalledTimes(1);
   });
 });
