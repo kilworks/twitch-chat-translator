@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ChatObserver } from './observer';
+import { KeptLines } from './kept';
 import { nativeChat, nativeRow, seventvChat, seventvRow } from './twitchFixtures';
 
 interface Recorded {
@@ -219,6 +220,88 @@ describe('a deleted message', () => {
     obs.start();
     obs.stop();
     expect(seen).toEqual([]);
+  });
+});
+
+// Off by default. On, Twitch's deletion (a moderator, a timeout, a ban) leaves the words and their
+// translation readable in the same line, marked as deleted. Twitch marks the line where it stands.
+describe('keeping a deleted message', () => {
+  const fire = (liste: Element, rec: Partial<MutationRecord>) =>
+    created.find((r) => r.target === liste)!.cb!([rec as MutationRecord], {} as MutationObserver);
+  const translate = (m: { injectionTarget: Element; text: string }) => {
+    const tr = document.createElement('div');
+    tr.className = 'kt-translation';
+    const words = tr.appendChild(document.createElement('span'));
+    words.dir = 'auto';
+    words.textContent = `EN ${m.text}`;
+    m.injectionTarget.appendChild(tr);
+  };
+  const kept = (on: boolean) => {
+    const k = new KeptLines();
+    k.setEnabled(on);
+    return k;
+  };
+  const deleteNative = (liste: Element) => {
+    const body = liste.querySelector('[data-a-target="chat-line-message-body"]')!;
+    const placeholder = document.createElement('span');
+    placeholder.setAttribute('data-a-target', 'chat-deleted-message-placeholder');
+    placeholder.textContent = 'message deleted by a moderator.';
+    body.replaceWith(placeholder);
+    fire(liste, { type: 'childList', target: placeholder.parentElement!, addedNodes: [placeholder] as unknown as NodeList });
+  };
+  const block = (root: Element) => root.querySelector<HTMLElement>('.kt-kept');
+
+  it('keeps the words and the translation in the line Twitch put the placeholder in', () => {
+    document.body.innerHTML = nativeChat(nativeRow('palabras feas', 'bob'));
+    const obs = new ChatObserver(translate, () => false, kept(true));
+    obs.start();
+    const liste = document.querySelector('[role="log"]')!;
+    deleteNative(liste);
+    obs.stop();
+    expect(liste.querySelector('.kt-translation')).toBeNull();
+    const b = block(liste);
+    expect(b?.querySelector('.kt-kept-mark')?.textContent).toBe('Deleted');
+    expect(b?.querySelector('.kt-kept-text')?.textContent).toBe('palabras feas');
+    expect(b?.querySelector('.kt-kept-tr')?.textContent).toBe('EN palabras feas');
+    expect(liste.querySelectorAll('.kt-kept')).toHaveLength(1);
+  });
+
+  it('keeps them when 7TV marks the line deleted, once however often the class changes', () => {
+    document.body.innerHTML = seventvChat(seventvRow('palabras feas', 'bob'));
+    const obs = new ChatObserver(translate, () => false, kept(true));
+    obs.start();
+    const liste = document.querySelector('main.seventv-chat-list')!;
+    const msg = liste.querySelector('.seventv-user-message')!;
+    msg.classList.add('deleted');
+    fire(liste, { type: 'attributes', target: msg, attributeName: 'class', addedNodes: [] as unknown as NodeList });
+    fire(liste, { type: 'attributes', target: msg, attributeName: 'class', addedNodes: [] as unknown as NodeList });
+    obs.stop();
+    expect(liste.querySelectorAll('.kt-kept')).toHaveLength(1);
+    expect(block(liste)?.querySelector('.kt-kept-text')?.textContent).toBe('palabras feas');
+  });
+
+  it('off, changes nothing: the translation goes and nothing is kept', () => {
+    document.body.innerHTML = nativeChat(nativeRow('palabras feas', 'bob'));
+    const obs = new ChatObserver(translate, () => false, kept(false));
+    obs.start();
+    const liste = document.querySelector('[role="log"]')!;
+    deleteNative(liste);
+    obs.stop();
+    expect(liste.querySelector('.kt-translation')).toBeNull();
+    expect(block(liste)).toBeNull();
+  });
+
+  it('turned off, takes the kept line away', () => {
+    document.body.innerHTML = nativeChat(nativeRow('palabras feas', 'bob'));
+    const k = kept(true);
+    const obs = new ChatObserver(translate, () => false, k);
+    obs.start();
+    const liste = document.querySelector('[role="log"]')!;
+    deleteNative(liste);
+    obs.stop();
+    expect(block(liste)).not.toBeNull();
+    k.setEnabled(false);
+    expect(block(liste)).toBeNull();
   });
 });
 

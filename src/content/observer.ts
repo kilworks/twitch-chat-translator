@@ -11,6 +11,7 @@ import {
   pickInjectionTarget,
 } from './selectors';
 import { removeAllArtifacts } from './injector';
+import type { KeptLines } from './kept';
 import { DELETED_SELECTOR } from './platform/twitch';
 import { rootLogger } from '~/shared/logger';
 import { createMetrics } from '~/shared/metrics';
@@ -70,9 +71,13 @@ export class ChatObserver {
   /** True while a hidden tab should still be translated: "pause when hidden" is off. */
   private attachWhenHidden: () => boolean;
 
-  constructor(cb: Callback, attachWhenHidden: () => boolean = () => false) {
+  /** Deleted lines kept on screen, when the reader asked for it. */
+  private kept: KeptLines | undefined;
+
+  constructor(cb: Callback, attachWhenHidden: () => boolean = () => false, kept?: KeptLines) {
     this.cb = cb;
     this.attachWhenHidden = attachWhenHidden;
+    this.kept = kept;
   }
 
   start(): void {
@@ -219,7 +224,11 @@ export class ChatObserver {
     // Deleted by a moderator, a timeout or a ban: the translation goes too, and the row is
     // never translated again.
     if (isDeletedRow(row)) {
-      removeAllArtifacts(pickInjectionTarget(row));
+      const target = pickInjectionTarget(row);
+      // Kept, when asked, before the translation it shows is taken out. Twitch marks the line
+      // where it stands (a class, or its placeholder), so the block goes into the line.
+      this.kept?.keepHere(row, target);
+      removeAllArtifacts(target);
       row.setAttribute(PROCESSED_MARK, `${INSTANCE}:deleted`);
       return;
     }
@@ -251,10 +260,12 @@ export class ChatObserver {
     row.setAttribute(PROCESSED_MARK, mark);
     // Bound memory on long sessions (hours of fast chat).
     if (this.seenIds.size > 4000) this.cap(3000);
+    const target = pickInjectionTarget(row);
+    this.kept?.remember(row, target, text, username);
 
     this.cb({
       rowElement: row,
-      injectionTarget: pickInjectionTarget(row),
+      injectionTarget: target,
       id,
       text,
       usernameGuess: username || undefined,
