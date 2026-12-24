@@ -106,7 +106,7 @@ Twitch Chat Translator 与 [Kick Chat Translator](https://github.com/kilworks/ki
 | **Twitch 多页面形态与表情护盾** | `v1.0.0`（剪辑跳过 `42/45` 行；429 清空表情缓存） | 7 种形态 (`all_frames: true`)、3 套 DOM、7TV/BTTV/FFZ 过期缓存兜底、Slate Tab 让位、房管删帖同步 | 剪辑回放覆盖 **6.7% -> 100%** (`3/45 -> 45/45`)；表情集合抗 `429`/`5xx`（`1 分钟`重试、`20 s` 超时）；与剧场模式 `0` 冲突 (`Alt+Shift+T`) | `twitch-dom`、`twitch-compose`、`twitch-live`、`translate-seventv`、`scripts/dom-drift.ts` | 即便在仅本地模式下仍用频道房间 ID 请求 `gql.twitch.tv` 及 `7tv.io`/`BTTV`/`FFZ`（已在 `PRIVACY.md` 明示） |
 | **翻译引擎级联** | 默认 `local-first`，`lingva.lunar.icu` | 默认 `cloud-first`（Google -> DeepL -> MyMemory -> 自定义 Lingva）+ 本地兜底 | MQM 罚分：**0.90** (Google) vs **1.38** (Chrome Translator) vs **2.34** (MyMemory) vs **2.82** (Gemini Nano)；不必要重试 **598 -> 310 (-48%)** | 盲测 MQM 评委（`454` 至 `686` 译文，kappa `0.73 至 0.81`）；`2,900` 真实行 | 云端延迟（`450 至 1,618 ms`）高于本地（`22 ms` p50，`n=8`）；DeepL 未测 MQM（无密钥） |
 | **打包体积与高速聊天开销** | `1,010.7 KB` `popup.js` (`v1.0.0`)，`269.9 KB` `content.js` (`v1.3.0`)，立即显示 `"..."` | `162.9 KB` `popup.js`（单语言按需加载）、`161.0 KB` `content.js`、延迟 `"..."`、`40 ms` 合并器 | `popup.js` **-84.0%**；`content.js` **-40.4%**；`25` 消息/秒等待闪烁 **780 -> 145/分 (-81.4%)**、任务 **-30%**、布局 **-60%**；单行 **0.2 ms p50**（`55 倍`帧裕量） | `audit-poids`、`row-cost.mjs`、`cold-start.mjs`、`probe-long-session.mjs`（`1,200` 消息） | 首次 LID 调用在 SW 内有一次性 `37 ms` 解码（`+15 MB` SW 堆内存） |
-| **安全与隐私攻击面** | MyMemory 邮箱存于 `storage.sync` (`v1.4.0`)，DeepL 密钥同步风险 | `storage.local` 密钥、Chromium `TRUSTED_CONTEXTS`、`10` 类 SW 白名单、`0` WAR、签名溯源 | **0** 不可信 `innerHTML` 写入点；**0** 生产 `npm audit` 漏洞；**2/2** 逐字节一致压缩包；导出剔除密钥、已看频道与 GA4 选项 | `probe-key-storage`、`probe-render-sinks`、`probe-archive`、OpenSSF Scorecard | Firefox 缺少 `TRUSTED_CONTEXTS`（靠 SW 白名单隔离）；手动上传应用商店（CI 不存任何商店凭据） |
+| **安全与隐私攻击面** | MyMemory 邮箱存于 `storage.sync` (`v1.4.0`)，DeepL 密钥同步风险 | `storage.local` 密钥、Chromium `TRUSTED_CONTEXTS`、`10` 类 SW 白名单、`0` WAR、签名溯源 | **0** 不可信 `innerHTML` 写入点；**0** 生产 `npm audit` 漏洞；**2/2** 逐字节一致压缩包；导出剔除密钥与 GA4 选项 | `probe-key-storage`、`probe-render-sinks`、`probe-archive`、OpenSSF Scorecard | Firefox 缺少 `TRUSTED_CONTEXTS`（靠 SW 白名单隔离）；手动上传应用商店（CI 不存任何商店凭据） |
 
 ### 生产状态与坦诚局限
 
@@ -173,7 +173,7 @@ Twitch Chat Translator 与 [Kick Chat Translator](https://github.com/kilworks/ki
 | **显示** | 翻译目标语言、**显示样式**（**下方** `below`、**行内** `inline`、**替换** `replace`、**悬停时** `hover`）、**保留原文**与**显示源语言标记**、**文字大小**、**行距**、**字体**、**强调色**、**聊天主题**（跟随 Twitch / 始终深色 / 始终浅色）、**启用输入预览**、**点击预览时**行为，以及自动翻译或**仅在我于工具栏开启后才翻译频道**模式。 |
 | **翻译服务** | 拖拽调整引擎顺序并实时显示正常/已暂停状态、翻译策略（**优先云端，必要时用本地（推荐）**、**优先本地，必要时用云端**、**仅本地（不向网络发送任何内容）**）、仅存本机的 DeepL **API 密钥**、可选本地 MyMemory **联系电子邮件（可选）**（限额 `5,000 -> 50,000` 词/天），以及可选自建 `https://` Lingva 实例 URL。 |
 | **筛选** | **忽略聊天机器人**开关、**用户黑名单**、**频道白名单（只在这些频道翻译）**与**频道黑名单**（被排除频道在实况、弹窗、房管视图与 VOD 中均显示“此处不翻译”）、整词匹配的**隐藏包含以下内容的消息**、**源语言白名单**勾选芯片，以及**术语表**替换规则。 |
-| **高级** | IndexedDB **缓存条目上限**（默认 `15,000`）与**译文保留时间（小时）**（默认 `72` 小时）、**并发翻译数**、**单频道请求上限（次/分钟）**，以及 JSON **导出设置** / **导入设置**（严格剔除 DeepL 密钥、MyMemory 邮箱、Lingva URL、已看频道与统计授权）。 |
+| **高级** | IndexedDB **缓存条目上限**（默认 `15,000`）与**译文保留时间（小时）**（默认 `72` 小时）、**并发翻译数**、**单频道请求上限（次/分钟）**，以及 JSON **导出设置** / **导入设置**（严格剔除 DeepL 密钥、MyMemory 邮箱、Lingva URL 与统计授权；已暂停的频道和各频道的语言会保存在文件中）。 |
 | **活动** | 实时统计计数器（已翻译的消息、来自缓存、各翻译服务分布、聊天中出现的语言）与**“读取判定”**，一个保留最近 50 条记录的内存环形缓冲区，逐条说明为何翻译或跳过。 |
 | **关于** | 已安装版本、端到端翻译概览、**分享匿名使用统计**自愿开关，以及指向公开研究仓库的**其背后的研究**链接。 |
 | **快捷键与聊天栏** | `Alt+Shift+T` 切换聊天翻译（刻意避开 Twitch 剧场模式快捷键 `Alt+T`）；`Alt+W` 切换输入预览。输入框下方的语言快捷按钮用于选择发言语言；顶部状态栏用于选择阅读语言。 |
@@ -517,12 +517,12 @@ Twitch 的聊天环境需要五项 Kick 上不存在的平台专属机制：
 | `www.google-analytics.com` | **仅限主动开启**（默认关闭；Firefox `< 140` 永不发送） | 每日一次、2 条聚合计数事件（版本、浏览器、界面/目标语言、7TV/BTTV/FFZ 与本地翻译存在状态、引擎/缓存/错误/跳过计数、中位/p95 延迟、随机安装 ID） | 消息正文、草稿、用户名、频道名、密钥 |
 | `api.github.com` | **仅限手动 zip 安装包**（商店版绝不调用；最多每 `6 h` 一次） | 只读查询最新 Release 标签（无需主机权限） | 任何用户标识 |
 
-*在**仅本地（不向网络发送任何内容）**模式下（Chrome/Edge `138+`），聊天消息与草稿不会发往上述任何翻译服务商；但扩展仍会查询 `gql.twitch.tv` 及三个表情服务以获取频道语言与表情名称。*
+*在**仅本地（收到的聊天）**模式下（Chrome/Edge `138+`），收到的聊天消息不会发往上述任何翻译服务商，但有三种例外：输入预览中的草稿、用按钮重新翻译的消息，以及设备未翻译就返回的少量消息，仍会发送到云端引擎；扩展也仍会查询 `gql.twitch.tv` 及三个表情服务以获取频道语言与表情名称。*
 
 ### 10.2 密钥隔离、DOM 安全与供应链
 
 - **存储分域：** 常规偏好存于 `storage.sync`；**DeepL API 密钥**与 **MyMemory 联系邮箱**严格存于本机独占的 `storage.local`（`v1.4.1` 自动从 sync 迁出），绝不跨设备同步。每日统计与最近 `200` 个观看频道的直播语言同样仅留本地。
-- **导出/导入脱敏：** 导出设置会剔除 DeepL 密钥、MyMemory 邮箱、自定义 Lingva 地址、已看频道列表与 GA4 授权；导入设置绝不会覆盖上述任何字段。
+- **导出/导入脱敏：** 导出设置会剔除 DeepL 密钥、MyMemory 邮箱、自定义 Lingva 地址与 GA4 授权；导入设置绝不会覆盖上述任何字段。频道名单、已暂停的频道和各频道的语言会保存在文件中，选项页也有说明。
 - **内容脚本防火墙：** 在 Chrome/Brave/Edge 上，`chrome.storage` 访问级别锁定为 `TRUSTED_CONTEXTS`，阻止 `twitch.tv` 页面脚本访问扩展存储。Twitch 标签页仅通过包含 **10 种消息类型**与 **6 个可写设置项**的白名单与 Service Worker 通信，且永远不会收到 DeepL 密钥、MyMemory 邮箱或自定义 Lingva URL。
 - **零 `web_accessible_resources`：** `scripts/bundle-content.ts` 打包出单个自包含内容脚本，将样式表中全部 22 处 `url()` 图标内联为 `data:` SVG（`0` 处 `getURL` 引用、`0` 处动态导入）。
 - **XSS 与双向文本隔离：** `probe-render-sinks.mjs` 验证全项目存在 **0** 处不可信 `innerHTML` 写入点（所有聊天与服务商返回字符串均挂载为文本节点；唯一 `innerHTML` 仅写入静态内置 SVG 图标）。翻译结果行与输入预览均附带 `dir="auto"`（`unicode-bidi: isolate`）。

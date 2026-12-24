@@ -207,14 +207,27 @@ export function parseChatContent(content: string): ParsedContent {
   return { plain, realText, linked: links.length > 0 ? strip(words.join('').replace(/\s+/g, ' ').trim()) : realText, links, mentions: [...mentions.values()], tokens };
 }
 
-/** Exact: the words that are an emote of this channel, and cheermotes. Case matters. */
+/**
+ * Exact: the words that are an emote of this channel, and cheermotes. Case matters.
+ * Channels also name emotes after words ("NO", "WAIT"), and one word lost turns a sentence
+ * around: where the rest of the line is shouted, the plainest words stay.
+ */
 function stripKnownEmotes(text: string): string {
-  return text
-    .replace(CHEER_RE, ' ')
-    .split(/\s+/)
-    .filter((w) => w && !channelEmotes.has(w))
-    .join(' ');
+  const words = text.replace(CHEER_RE, ' ').split(/\s+/).filter(Boolean);
+  const rest = words.filter((w) => !channelEmotes.has(w));
+  const line = rest.join(' ');
+  const shouted = isShouted(line) || (!/\p{Ll}/u.test(line) && rest.some((w) => PLAIN_WORDS.has(w)));
+  return shouted ? words.filter((w) => !channelEmotes.has(w) || PLAIN_WORDS.has(w)).join(' ') : line;
 }
+
+/** The words a sentence stands on, for an emote named like one of them. Any other emote goes: a list of those that are no words never ends. */
+const PLAIN_WORDS = new Set(
+  (
+    'NO YES WAIT STOP WHY WHAT WHO HOW WHEN WHERE THE THIS THAT THESE THERE HERE HE SHE IT WE YOU THEY ME MY HIS HER YOUR HIM THEM ' +
+    'IS ARE WAS WERE BE NOT NEVER DO DID DONT CAN CANT WILL HAS HAVE HAD GET GOT LET GIVE TAKE COME LOOK HELP RUN PLEASE ' +
+    'AND OR BUT IF SO IN ON OUT OFF UP OF TO FOR WITH FROM ALL ONE MORE NOW AGAIN GOOD BAD NON OUI SI QUE'
+  ).split(' '),
+);
 
 const CAPS_EMOTE_RE = /\b[A-Z0-9]{2,}(LUL|KEK|JAM|HUG|LOVE|WAVE|DAB)\d*\b/g;
 

@@ -271,6 +271,31 @@ describe('with the channel emote list loaded', () => {
     expect(parseChatContent('kekw iPhone LeBron').realText).toBe('kekw iPhone LeBron');
   });
 
+  // Channels name emotes after words: "NO" lost turns a shouted sentence around.
+  it('keeps the words of a sentence shouted in capitals', () => {
+    setChannelEmotes(['NO', 'WAIT', 'KEKW', 'KEKL', 'OMEGADANCE', 'RIPBOZO', 'OMEGALUL', 'AYAYA', 'catJAM', 'Life']);
+    for (const [line, words] of [
+      ['NO WAIT THIS IS NOT FAIR', 'NO WAIT THIS IS NOT FAIR'],
+      ['NO STOP', 'NO STOP'],
+      ['NO WAIT THIS IS NOT FAIR catJAM KEKW', 'NO WAIT THIS IS NOT FAIR'],
+      ['OMEGALUL HE LOST AGAIN', 'HE LOST AGAIN'],
+      ['KEKL HE LOST AGAIN OMEGADANCE', 'HE LOST AGAIN'],
+      ['RIPBOZO HE LOST AGAIN', 'HE LOST AGAIN'],
+      // No list of emotes is ever whole: only a plain word is kept.
+      ['AYAYA HE LOST AGAIN', 'HE LOST AGAIN'],
+      // One acronym is no shouted sentence.
+      ['NO LCK 안녕하세요', 'LCK 안녕하세요'],
+      // Emotes alone, or around a cheer, stay emotes.
+      ['NO WAIT NO', ''],
+      ['NO NO KEKW', ''],
+      ['WAIT GG', 'GG'],
+      ['NO you did not', 'you did not'],
+      ['NO 안녕하세요', '안녕하세요'],
+    ] as const) {
+      expect(parseChatContent(line).realText).toBe(words);
+    }
+  });
+
   it('no longer guesses once the list is known', () => {
     setChannelEmotes(['KEKW']);
     // pepeLaugh is caught by the name heuristic, which is only the fallback now.
