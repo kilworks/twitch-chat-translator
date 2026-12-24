@@ -187,3 +187,24 @@ describe('changing the output language while a preview is on its way', () => {
     expect(ui.inserted).toEqual(['EN[manana jugamos con los suscriptores]']);
   });
 });
+
+// Right click, then Paste or Cut: the editor writes the box itself and only this event reaches us.
+describe('the mouse menu', () => {
+  it('previews a text pasted without a key', async () => {
+    const el = composer();
+    el.dispatchEvent(new Event('paste'));
+    el.textContent = 'que tal va la partida amigos';
+    await vi.advanceTimersByTimeAsync(COMPOSE_DEBOUNCE_MS + 10);
+    expect(ui.state).toBe('ready');
+    expect(net.asked).toEqual(['que tal va la partida amigos']);
+  });
+
+  it('takes the preview down once the text is cut', async () => {
+    const el = composer();
+    await previewFor(el, 'nos vemos luego en el directo');
+    el.dispatchEvent(new Event('cut'));
+    el.textContent = '';
+    await vi.advanceTimersByTimeAsync(COMPOSE_DEBOUNCE_MS + 10);
+    expect(ui.state).toBe('hidden');
+  });
+});
