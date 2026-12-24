@@ -32,6 +32,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A message written again after a moderator deleted its first copy is translated. It was taken for a repeat.
 - The invitation to report goes away with the bar.
 - The counter of the bar no longer falls back to zero when the site redraws the chat.
+- A message made only of emoji is never sent to be translated. Those built from several signs (a heart on fire, a flag with a symbol, a keycap digit) were taken for words: under emoji spam they used up requests meant for real sentences.
+- Emoji spam and fast chats cost the page less: the language of a line is looked up once instead of three times, and a translation that comes back for a line that changed finds its place faster.
 - A chat opened from the dashboard or from Mod View in its own window knows its channel.
 
 ## [1.4.2] - 2026-12-22
