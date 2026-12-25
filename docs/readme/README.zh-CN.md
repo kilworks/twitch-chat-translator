@@ -92,7 +92,7 @@
 
 Twitch Chat Translator 与 [Kick Chat Translator](https://github.com/kilworks/kick-chat-translator) 共享 **325 个逐字节完全相同的文件**（`sister.txt`），并将这套经实证验证的核心与专属 Twitch 页面层（`src/content/selectors.ts`、`src/content/twitchApi.ts`、`src/content/compose.ts`、`src/shared/bots.ts`）结合：
 
-- **多页面形态 Twitch DOM 与表情护盾 (`src/content/twitchApi.ts`, `selectors.ts`)：** 接入全部 7 种 Twitch 形态（`all_frames: true`），经由 `gql.twitch.tv` 读取频道直播语言与数字房间 ID，从 `7tv.io`、`api.betterttv.net` 与 `api.frankerfacez.com` 拉取全局及频道表情集合（遇到 `429`/`5xx` 保留上次可用集合，`1 分钟`后重试，卡死请求 `20 秒`中止），当房管删消息/封禁/禁言时同步移除译文，并在插入输入译文前先将 `Tab` 让给 7TV/BTTV 自动补全。
+- **多页面形态 Twitch DOM 与表情护盾 (`src/content/twitchApi.ts`, `selectors.ts`)：** 接入全部 7 种 Twitch 形态（`all_frames: true`），经由 `gql.twitch.tv` 读取频道直播语言、数字房间 ID 与当前游戏，从 `7tv.io`、`api.betterttv.net` 与 `api.frankerfacez.com` 拉取全局及频道表情集合（遇到 `429`/`5xx` 保留上次可用集合，`1 分钟`后重试，卡死请求 `20 秒`中止），当房管删消息/封禁/禁言时同步移除译文，并在插入输入译文前先将 `Tab` 让给 7TV/BTTV 自动补全。
 - **`content.js` 内的确定性前置规则（未压缩 `161.0 KB`，较 `269.9 KB` 缩减 `-40.4%`）：** 排他脚本围栏、数据驱动 OpenCC 汉字表（`506` 繁、`592` 简、`151` 日文独有）、指数衰减频道流先验（`0.014 us/行`）、粤语流计数器、`45` 种书面笑声词典、组合式乱敲键盘过滤器，以及 URL/`@提及`/表情保护。
 - **Service Worker 中按需加载的本地线性分类器（`public/lid/st3all-lin.bin`，`3.01 MB` int8，FNV-1a 校验）：** 基于 `4,098,036` 行训练（`2.30M` 增强 Tatoeba + `~360k` 伪标注 Kick 与 Twitch 聊天行 x5），单行耗时 **0.013 ms p50**（`0.044 ms p95`），采用标量温度缩放（`T = 0.533974`）与 `0.90` 置信度门控，未过阈值时回退至 `chrome.i18n.detectLanguage`。
 - **云端优先的四服务商级联与本地兜底：** Google Translate -> DeepL（可选，使用你自己的密钥，仅存本机）-> MyMemory（可选本地联系邮箱将限额由 `5,000` 提至 `50,000` 词/天）-> 自建 HTTPS Lingva，加上 Chromium 内置 `Translator` API 作为兜底（或按用户选择作为首选）。
@@ -512,12 +512,12 @@ Twitch 的聊天环境需要五项 Kick 上不存在的平台专属机制：
 | `api-free.deepl.com` / `api.deepl.com` | 仅当用户填写了 DeepL 密钥 | 脱敏文本 + 用户的 DeepL API 密钥 | 其他服务商密钥、历史记录 |
 | `api.mymemory.translated.net` | 主引擎失败或超时（`8 s`）时兜底 | 脱敏文本 + 可选本地联系邮箱（`storage.local`） | 用户名、频道名、DeepL 密钥 |
 | 用户自建 `https://` Lingva 主机 | 仅当用户显式配置（默认关闭） | 脱敏文本 | 密钥、邮箱、频道名 |
-| `gql.twitch.tv` | 进入 Twitch 频道或 VOD 时（所有引擎模式） | 频道登录名或 VOD ID + 公共页面 Client-Id（用于读取直播语言和数字房间 ID） | 用户 Twitch 登录态、消息、草稿 |
+| `gql.twitch.tv` | 进入 Twitch 频道或 VOD 时（所有引擎模式） | 频道登录名或 VOD ID + 公共页面 Client-Id（用于读取直播语言、数字房间 ID 和当前游戏） | 用户 Twitch 登录态、消息、草稿 |
 | `7tv.io`、`api.betterttv.net`、`api.frankerfacez.com` | 进入频道时（所有引擎模式，仅缓存于内存） | 频道的数字 Twitch 房间 ID（用于保护表情名称） | 用户身份、消息、草稿 |
 | `www.google-analytics.com` | **仅限主动开启**（默认关闭；Firefox `< 140` 永不发送） | 每日一次、2 条聚合计数事件（版本、浏览器、界面/目标语言、7TV/BTTV/FFZ 与本地翻译存在状态、引擎/缓存/错误/跳过计数、中位/p95 延迟、随机安装 ID） | 消息正文、草稿、用户名、频道名、密钥 |
 | `api.github.com` | **仅限手动 zip 安装包**（商店版绝不调用；最多每 `6 h` 一次） | 只读查询最新 Release 标签（无需主机权限） | 任何用户标识 |
 
-*在**仅本地（收到的聊天）**模式下（Chrome/Edge `138+`），收到的聊天消息不会发往上述任何翻译服务商，但有三种例外：输入预览中的草稿、用按钮重新翻译的消息，以及设备未翻译就返回的少量消息，仍会发送到云端引擎；扩展也仍会查询 `gql.twitch.tv` 及三个表情服务以获取频道语言与表情名称。*
+*在**仅本地（收到的聊天）**模式下（Chrome/Edge `138+`），收到的聊天消息不会发往上述任何翻译服务商，但有三种例外：输入预览中的草稿、用按钮重新翻译的消息，以及设备未翻译就返回的少量消息，仍会发送到云端引擎；扩展也仍会查询 `gql.twitch.tv` 及三个表情服务以获取频道语言、当前游戏与表情名称。*
 
 ### 10.2 密钥隔离、DOM 安全与供应链
 

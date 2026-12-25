@@ -1,6 +1,6 @@
 # Privacy Policy: Twitch Chat Translator
 
-_Last updated: 2026-12-22_
+_Last updated: 2026-12-24_
 
 Twitch Chat Translator is an independent project. It is not affiliated with or endorsed by Twitch.
 
@@ -44,11 +44,11 @@ nothing is ever sent there.
 
 ## What gets sent off-device
 
-### Chat text, to the translation engine you picked
+### Chat text, to the online engines in your settings
 
 To translate a chat message, its **text content** (after the extension sets
-aside emotes, URLs, and `@mentions`) is sent to the translation provider you
-configure. The same goes for the message you are typing while the compose
+aside emotes, URLs, and `@mentions`) is sent to the online engines in your
+settings: when one fails, the next one gets the line. The same goes for the message you are typing while the compose
 preview is on (it is on by default; turn it off in the popup or with Alt+W and
 your drafts go nowhere):
 
@@ -59,7 +59,7 @@ your drafts go nowhere):
 | MyMemory | `api.mymemory.translated.net` | text only (plus your optional contact email if you enter one) |
 | Lingva (optional, off by default) | your own `https://` instance | text only |
 
-With on-device translation, chat text goes to none of them. The default engine mode is cloud first: chat text goes to the first provider of your list, and on-device translation steps in only if the cloud fails. Choose "On-device only" in the options and the chat you read is translated on your computer; your drafts in the compose preview, a line you translate again with its button, and a few lines the device hands back untranslated still go to the first provider of your list.
+The default engine mode is cloud first: chat text goes to the online engines in your settings, and on-device translation steps in only if they all fail. Choose "On-device only" in the options and the chat you read is translated on your computer; your drafts in the compose preview, a line you translate again with its button, and a few lines the device hands back untranslated still go to the online engines in your settings.
 
 ### The channel, to Twitch and to three emote services
 
@@ -67,8 +67,8 @@ These requests happen in every engine mode, on-device included, and they are
 the only place a channel is named:
 
 - **Twitch** (`gql.twitch.tv`, the interface the Twitch page itself uses): to
-  know the language the streamer broadcasts in, the extension sends the
-  channel's login name (on a VOD page, the video's number) and the Client-Id
+  know the language the streamer broadcasts in and the game being played, the
+  extension sends the channel's login name (on a VOD page, the video's number) and the Client-Id
   the page itself uses. It does not send your Twitch login.
 - **7TV** (`7tv.io`), **BetterTTV** (`api.betterttv.net`) and **FrankerFaceZ**
   (`api.frankerfacez.com`): to keep emote names out of translations, even for
