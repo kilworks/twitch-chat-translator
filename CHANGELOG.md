@@ -84,7 +84,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - With the "replace" style, the browser no longer checks the whole page for a line to hide each time the chat moves: on a test chat at 20 lines a second, this work took 79 ms instead of 352 over 8 seconds.
 - Options, Filters: picking one variant of a language in the allowlist takes the others too. "Portuguese (Brazil)" alone let no Portuguese message through.
 - Options, Filters: an address pasted in a list of names, such as "twitch.tv/name", counts as the name. It matched nothing, and in the channel allowlist it stopped every translation.
-- A small word that is also the name of an emote of the channel stays when it stands inside a sentence: "I had to work the next morning" was sent without its "work". At either end of a line it is still taken for the emote.
+- A small word that is also the name of an emote of the channel stays when it stands inside a sentence: "I had to work the next morning" was sent without its "work". At either end of a line it is still taken for the emote, except after a word such as "of" or "at".
 - A word that is also the name of an emote of the channel stays in a sentence written in capitals: "NO WAIT THIS IS NOT FAIR" no longer loses its "NO".
 - Writing in Japanese, Korean, Chinese, Hindi and the other languages with their own script: a short line such as "petit stream" is no longer spelled out by sound when you read in French, Spanish, Portuguese or Italian. Common stream phrases ("bon stream", "bonne année", "dommage", "que crack") are translated by what they mean.
 - A laugh no longer decides the language of a line: "abi ne bu kkkkk" was taken for Portuguese and "no puedo mas wkwk" for Indonesian. The words are read without it.

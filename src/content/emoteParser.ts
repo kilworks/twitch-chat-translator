@@ -223,26 +223,31 @@ export function parseChatContent(content: string, keep?: KeepWords): ParsedConte
  */
 function stripKnownEmotes(text: string): string {
   const words = text.replace(CHEER_RE, ' ').split(/\s+/).filter(Boolean);
-  const rest = words.filter((w, i) => !channelEmotes.has(w) || isWordInside(words, i));
+  const rest = words.filter((w) => !channelEmotes.has(w));
   const line = rest.join(' ');
   const shouted = isShouted(line) || (!/\p{Ll}/u.test(line) && rest.some((w) => PLAIN_WORDS.has(w)));
-  return shouted ? words.filter((w) => !channelEmotes.has(w) || PLAIN_WORDS.has(w)).join(' ') : line;
+  return words.filter((w, i) => !channelEmotes.has(w) || (shouted ? PLAIN_WORDS.has(w) : isWordInside(words, i))).join(' ');
 }
 
 /** What always has a word after it: "2 hours of sleep", "im at work". */
 const LEADS_A_WORD = /^(?:an?|the|of|to|at|for|from|with|by|my|your|his|our|their)$/i;
+/** Small names that are no word though they could be read as one. A name without a vowel (xdd) is none either. */
+const SMALL_EMOTE = /^(?:[^aeiouy]+|buh+|uuh|plink|plonk|bleh|ome|forsen\w*|sadge|xdding|lule|(?:peepo|pepe|monka|cat(?:jam|kiss)|wideduck)\w*)$/;
 
 /**
  * Channels also name emotes "work", "sleep" or "fox". In small letters, between two words or after one
  * that calls for it, that is the word. Emotes stand at the ends of a line or in a row.
+ * shortcut: a small emote missing from SMALL_EMOTE is sent when typed mid-sentence; a word lost costs more.
  */
 function isWordInside(words: readonly string[], i: number): boolean {
+  const word = words[i] ?? '';
   const before = words[i - 1];
   const after = words[i + 1];
-  if (before === undefined || !/^\p{Ll}{2,}$/u.test(words[i] ?? '')) return false;
+  if (before === undefined || after === word || !/^[a-z]{2,}$/.test(word) || SMALL_EMOTE.test(word)) return false;
   if (LEADS_A_WORD.test(before)) return true;
-  const isWord = (w: string | undefined): boolean => w !== undefined && /\p{L}/u.test(w) && !channelEmotes.has(w);
-  return isWord(before) && !/[.!?…]$/.test(before) && isWord(after);
+  // A link or kept name travels as a mark (\uE000...): no word of the sentence.
+  const isWord = (w: string | undefined): boolean => w !== undefined && /\p{L}/u.test(w) && !w.includes('\uE000') && !channelEmotes.has(w);
+  return isWord(before) && !/[.!?…,;:]$/.test(before) && isWord(after);
 }
 
 /** The words a sentence stands on, for an emote named like one of them. Any other emote goes: a list of those that are no words never ends. */
