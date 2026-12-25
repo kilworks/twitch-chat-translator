@@ -366,6 +366,27 @@ describe('with the channel emote list loaded', () => {
       // Without its NO, the line said the opposite.
       ['NO work today', 'NO work today'],
       ['i have NO KEKW sleep', 'i have NO sleep'],
+      // Repeated is side by side as typed: an emote, an emoji, a name or a link between the two makes them two words.
+      ['im at work KEKW work sucks', 'im at work work sucks'],
+      ['off to sleep 😂 sleep well', 'off to sleep 😂 sleep well'],
+      ['going to work @bob work is hard', 'going to work work is hard'],
+      ['going to work https://example.com/a work is hard', 'going to work work is hard'],
+      ['i am going to sleep sleep sleep', 'i am going to sleep'],
+      ['i need sleep lol', 'i need sleep lol'],
+      ['we can clap', 'we can clap'],
+      ['@bob we can clap', 'we can clap'],
+      ['KEKW let everybody clap', 'let everybody clap'],
+      ['can you clap', 'can you clap'],
+      // It reads both ways: in doubt the word stays.
+      ['he made me clap', 'he made me clap'],
+      ['can you please clap', 'can you please clap'],
+      ['we should all clap', 'we should all clap'],
+      ['why did he clap', 'why did he clap'],
+      ['then we can clap', 'then we can clap'],
+      ['오늘 work ㅋㅋ', '오늘 work ㅋㅋ'],
+      ['i love work Cheer100 work is hard', 'i love work work is hard'],
+      ['clap if you agree', 'clap if you agree'],
+      ['clap along with us', 'clap along with us'],
     ])('keeps it as part of the sentence: %s', (line, words) => {
       setChannelEmotes(NAMES);
       expect(parseChatContent(line).realText).toBe(words);
@@ -379,7 +400,9 @@ describe('with the channel emote list loaded', () => {
       ['sleep sleep sleep', ''],
       ['i am so tired sleep sleep', 'i am so tired'],
       ['sleep sleep i am so tired', 'i am so tired'],
+      // Spammed in turn with another emote, with no word behind.
       ['i am so tired sleep KEKW sleep', 'i am so tired'],
+      ['today we work clap', 'today we work'],
       ['he lost again sleep', 'he lost again'],
       ['he lost again fox sleep', 'he lost again'],
       ['he lost again sleep KEKW', 'he lost again'],
@@ -394,6 +417,16 @@ describe('with the channel emote list loaded', () => {
       ['lol sleep', 'lol'],
       ['hahaha sleep', 'hahaha'],
       ['GG sleep', 'GG'],
+      // A laugh or a cheer behind it makes no sentence of it.
+      ['he lost! sleep lol', 'he lost! lol'],
+      ['he lost! sleep gg', 'he lost! gg'],
+      ['nice to see you clap', 'nice to see you'],
+      ['yes we can clap', 'yes we can'],
+      ['he just did clap', 'he just did'],
+      ['what can you do clap', 'what can you do'],
+      ['clap the best streamer ever', 'the best streamer ever'],
+      ['clap my favorite streamer', 'my favorite streamer'],
+      ['clap me when i win', 'me when i win'],
       ['clap he won', 'he won'],
       ['clap it was great', 'it was great'],
       ['안녕하세요 sleep', '안녕하세요'],
@@ -404,8 +437,10 @@ describe('with the channel emote list loaded', () => {
 
     it('reads the same beside a link or a kept name', () => {
       setChannelEmotes(NAMES);
+      expect(parseChatContent('going to work @bob work is hard').linked).toBe(`going to work ${linkMark(0)} work is hard`);
+      expect(parseChatContent('i need sleep[emote:1:Kappa]sleep well @bob').linked).toBe(`i need sleep sleep well ${linkMark(0)}`);
       expect(parseChatContent('i need sleep https://example.com/a').linked).toMatch(/^i need sleep /);
-      for (const line of ['he lost again https://example.com/a sleep', 'he lost! @bob sleep']) expect(parseChatContent(line).linked, line).not.toContain('sleep');
+      for (const line of ['he lost again https://example.com/a sleep', 'he lost! @bob sleep', 'well played @bob! sleep', 'did you see https://example.com/a? sleep']) expect(parseChatContent(line).linked, line).not.toContain('sleep');
       expect(parseChatContent('https://example.com/a sleep').linked).not.toContain('sleep');
       const keep = (text: string, links: readonly string[]) => ({ text: text.replace('mario', linkMark(links.length)), links: [...links, 'mario'] });
       expect(parseChatContent('mario sleep', keep).linked).toBe(`${linkMark(0)} sleep`);
