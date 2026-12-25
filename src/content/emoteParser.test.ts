@@ -365,6 +365,7 @@ describe('with the channel emote list loaded', () => {
       ['pls work', 'pls work'],
       // Without its NO, the line said the opposite.
       ['NO work today', 'NO work today'],
+      ['i have NO KEKW sleep', 'i have NO sleep'],
     ])('keeps it as part of the sentence: %s', (line, words) => {
       setChannelEmotes(NAMES);
       expect(parseChatContent(line).realText).toBe(words);
@@ -394,6 +395,7 @@ describe('with the channel emote list loaded', () => {
       ['hahaha sleep', 'hahaha'],
       ['GG sleep', 'GG'],
       ['clap he won', 'he won'],
+      ['clap it was great', 'it was great'],
       ['안녕하세요 sleep', '안녕하세요'],
     ])('still removes the emote: %s', (line, words) => {
       setChannelEmotes(NAMES);

@@ -240,7 +240,8 @@ function stripKnownEmotes(text: string, linkCount: number): string {
   if (said.every((w) => isEmote(w) || !/\p{L}/u.test(w) || isCheer(w))) return line;
   const kept = new Set(judged.filter((i, at) => isEmote(words[i] ?? '') && (GESTURE.test(words[i] ?? '') ? isGestureSaid(words, i, said, at) : isWordOfSentence(said, at))));
   // "NO work today" without its NO says the opposite.
-  return words.filter((w, i) => !isEmote(w) || kept.has(i) || (/^(?:NO|NOT|NEVER)$/.test(w) && kept.has(i + 1))).join(' ');
+  const isBeforeKept = (i: number): boolean => kept.has(words.findIndex((w, j) => j > i && speaks(w) && (!isEmote(w) || kept.has(j))));
+  return words.filter((w, i) => !isEmote(w) || kept.has(i) || (/^(?:NO|NOT|NEVER)$/.test(w) && isBeforeKept(i))).join(' ');
 }
 
 const isCheer = (word: string): boolean => {
@@ -289,7 +290,7 @@ const GESTURE = /^(?:clap|nod|bonk)$/;
 /** What calls for a gesture. A pronoun only behind a verb: "let him clap", not "thank you clap". */
 const BEFORE_GESTURE =
   /(?:^|\s)(?:lets?|let's|please|pls|can|can'?t|don'?t|did(?:n'?t)?|do|does(?:n'?t)?|will|won'?t|would|should|must|gonna|i|we|they|and|or|just|slow|big)$|(?:^|\s)(?:lets?|let's|makes?|made|help|watch|see|we|they|can|will|would|should|did)\s(?:you|he|she|him|her|them|us|me|all|every(?:one|body))$|^(?:all|chat|every(?:one|body))$/i;
-const AFTER_GESTURE = /^(?:for|if|with|to|at|your|my|the|back|like|when|every(?:one|body)|chat|him|her|them|me|us|it|and|along|once|twice|please)$/i;
+const AFTER_GESTURE = /^(?:for|if|with|to|at|your|my|the|back|like|when|every(?:one|body)|chat|him|her|them|me|us|and|along|once|twice|please)$/i;
 
 /** A gesture stays between two words, or beside one that calls for it ("clap for him", "lets all clap"). */
 function isGestureSaid(words: readonly string[], i: number, said: readonly string[], at: number): boolean {
