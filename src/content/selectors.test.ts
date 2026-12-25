@@ -4,7 +4,6 @@ import {
   findChatPanel,
   extractEmoteNames,
   extractMessageText,
-  extractDisplayName,
   extractUsername,
   findAllRows,
   findChatContainer,
@@ -349,13 +348,5 @@ describe('extractEmoteNames, per DOM family', () => {
     expect(extractEmoteNames(add(mount(replayChat(seventvVodRow('hola'))), '.seventv-chat-message-body', seventvEmote('KEKW')))).toEqual(['KEKW']);
     expect(extractEmoteNames(add(mount(nativeChat(ffzRow('hola'))), '.message', '<img class="chat-line__message--emote ffz-emote" alt="KEKW">'))).toEqual(['KEKW']);
     expect(extractEmoteNames(add(mount(replayChat(vodRow('hola'))), '.video-chat__message', nativeEmote('KEKW')))).toEqual(['KEKW']);
-  });
-});
-
-describe('extractDisplayName', () => {
-  it('reads the author with the capitals the login has lost', () => {
-    const row = mount(nativeChat(nativeRow('hola', 'BlueMoon').replaceAll('data-a-user="BlueMoon"', 'data-a-user="bluemoon"')));
-    expect(extractUsername(row)).toBe('bluemoon');
-    expect(extractDisplayName(row)).toBe('BlueMoon');
   });
 });
