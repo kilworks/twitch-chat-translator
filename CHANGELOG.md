@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - A small word that is also the name of an emote of the channel now stays at the start and at the end of a line too: "sleep well" and "i need sleep" were sent without their "sleep". Alone, repeated, or after a sentence already complete ("he lost again sleep"), it is still removed as the emote. In doubt the word stays, so an emote may now and then be translated as text.
+- Many more ordinary words are translated when someone of the chat has them for a name: with a "HoneyComb", a "MatchMaking" or a "GateKeeping" in the chat, "honeycomb", "matchmaking" and "gatekeeping" stayed in English. "bluemoon" for "BlueMoon" is still kept as a name.
+- A name that ends with one digit, typed with its capital ("Shadow7"), stays as typed in the translation, as "Bob_99" does. "1v1" is always translated as a word.
+- The name of the game is kept beside such a name: in "i think Kevin7 plays Rust better", "Rust" was translated.
 
 ## [1.5.0] - 2026-12-25
 
