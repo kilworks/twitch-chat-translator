@@ -69,7 +69,7 @@ Live daily chart auto-updated from `origin/stats` (store totals count every inst
 6. [Translation Engines, MQM Quality Evaluations, and Provider Failure Modes](#6-translation-engines-mqm-quality-evaluations-and-provider-failure-modes)
 7. [Live Chat Linguistics: Brevity, Transliteration, Laughter, Keyboard Smash, and Emote Noise](#7-live-chat-linguistics-brevity-transliteration-laughter-keyboard-smash-and-emote-noise)
 8. [Runtime Performance, Heap Stability, and Twitch Multi-Surface DOM Engineering](#8-runtime-performance-heap-stability-and-twitch-multi-surface-dom-engineering)
-9. [Bundle Engineering, Release Chronology (v1.0.0 to v1.4.2), and the 6-Platform Sister Family](#9-bundle-engineering-release-chronology-v100-to-v142-and-the-6-platform-sister-family)
+9. [Bundle Engineering, Release Chronology (v1.0.0 to v1.5.0), and the 6-Platform Sister Family](#9-bundle-engineering-release-chronology-v100-to-v150-and-the-6-platform-sister-family)
 10. [Privacy, Security Surface, Secret Isolation, and Supply-Chain Provenance](#10-privacy-security-surface-secret-isolation-and-supply-chain-provenance)
 11. [Verification Engineering: 2,550+ Unit Tests, 44 Offline Browser Gates, and Live Usage Telemetry](#11-verification-engineering-2550-unit-tests-44-offline-browser-gates-and-live-usage-telemetry)
 12. [Complete Catalog of Rejected Hypotheses, Dead Ends, and Bugs Caught by Witnesses](#12-complete-catalog-of-rejected-hypotheses-dead-ends-and-bugs-caught-by-witnesses)
@@ -112,7 +112,7 @@ Twitch Chat Translator shares **331 byte-identical files** (`sister.txt`) with [
 
 ### Production Status and Honest Caveats
 
-`Twitch Chat Translator v1.4.2` is live on both the Chrome Web Store and Mozilla Add-ons (`208` total store users on 2026-12-19, `+48` users in 7 days, `47.6k` opt-in chat lines translated over 7 days). Six explicit limits apply to the measurements below:
+`Twitch Chat Translator v1.5.0` is live on both the Chrome Web Store and Mozilla Add-ons (`208` total store users on 2026-12-19, `+48` users in 7 days, `47.6k` opt-in chat lines translated over 7 days). Six explicit limits apply to the measurements below:
 
 1. **Stratified vs natural language mix.** The primary multilingual chat benchmarks (`2,000` + `963` + `5,248` lines) are stratified by declared stream language (`>= 30`/language where available). They measure per-language accuracy and error cost, not natural global Twitch traffic proportions.
 2. **Model-only judges and annotators.** MQM translation penalties and chat-language gold labels come from pairs of independent blind LLM judges/annotators (kappa `0.95 to 0.96` on language, `0.73 to 0.81` on MQM), not paid native human annotators. Declared Twitch/Kick channel language metadata itself disagreed with annotators on **11.0%** of Japanese and **4.5%** of Chinese Han-only lines.
@@ -470,7 +470,7 @@ Twitch's chat surface requires five platform-specific mechanisms that do not exi
 
 ---
 
-## 9. Bundle Engineering, Release Chronology (v1.0.0 to v1.4.2), and the 6-Platform Sister Family
+## 9. Bundle Engineering, Release Chronology (v1.0.0 to v1.5.0), and the 6-Platform Sister Family
 
 ![Bundle Weight Trajectory and Sister Parity Growth (TCT v1.0.0 to v1.4.1)](figures/fig7_bundle_and_engineering_evolution.png)
 *Figure 7: (a) Two structural cuts shrank `popup.js` from `1,010.7 KB -> 162.9 KB` (`-84.0%`, `v1.1.2` lazy 1-locale load) and `content.js` from `269.9 KB -> 161.0 KB` (`-40.4%`, `v1.4.0` `st3all-lin` in SW). (b) Unit test files grew from `90` (`v1.0.0`) to `143` (`2,550+` passing tests at `v1.4.1`). (c) `sister.txt` convergence locked `325` byte-identical paths across KCT and TCT, verified on every PR by `.github/workflows/sister.yml`.*
@@ -481,17 +481,18 @@ Twitch's chat surface requires five platform-specific mechanisms that do not exi
 
 | Public Repository (`kilworks/...`) | Platform | Version | Store Status | Platform-Specific Architecture |
 |---|---|---|---|---|
-| **[twitch-chat-translator](https://github.com/kilworks/twitch-chat-translator)** *(this repo)* | Twitch (`www`/`m`/`dashboard.twitch.tv`) | **1.4.2** | [CWS](https://chromewebstore.google.com/detail/twitch-chat-translator/cbfmiinjkceibkpdodaegnmpbeiempib) & [AMO](https://addons.mozilla.org/firefox/addon/twitch-chat-translator-pkkls/) | 7 surfaces (`all_frames: true`); `gql.twitch.tv` + `7tv.io`/`BTTV`/`FFZ` APIs w/ 429 cache fallback; mod deletion sync; Tab defers to 7TV/BTTV; `Alt+Shift+T`; Firefox `>= 121`; opt-in GA4. |
+| **[twitch-chat-translator](https://github.com/kilworks/twitch-chat-translator)** *(this repo)* | Twitch (`www`/`m`/`dashboard.twitch.tv`) | **1.5.0** | [CWS](https://chromewebstore.google.com/detail/twitch-chat-translator/cbfmiinjkceibkpdodaegnmpbeiempib) & [AMO](https://addons.mozilla.org/firefox/addon/twitch-chat-translator-pkkls/) | 7 surfaces (`all_frames: true`); `gql.twitch.tv` + `7tv.io`/`BTTV`/`FFZ` APIs w/ 429 cache fallback; mod deletion sync; Tab defers to 7TV/BTTV; `Alt+Shift+T`; Firefox `>= 121`; opt-in GA4. |
 | **[kick-chat-translator](https://github.com/kilworks/kick-chat-translator)** | Kick (`kick.com`) | **3.9.2** | [CWS](https://chromewebstore.google.com/detail/kick-chat-translator/nkkjmbkmacbdkboijmnhjnblcaiclhni) & [AMO](https://addons.mozilla.org/firefox/addon/kick-chat-translator/) | Live & VOD replays; TanStack Virtual `keepAtBottom` + `2 s` guard; 7TV emotes; `Alt+T` / `Alt+W`; `all_frames: false`; Firefox `>= 121`; opt-in GA4. |
 | **[douyin-chat-translator](https://github.com/kilworks/douyin-chat-translator)** | Douyin (`live.douyin.com`) | **1.0.0** | [CWS](https://chromewebstore.google.com/detail/douyin-chat-translator-by/djahhidpfdeeppcjcpmmbkjhfdkhjmia) / AMO review | Virtual list (`~20` rows); avoids hashed classes; skips gift/follow notices; fixed Chinese room lang; `followBottom.ts`; no telemetry; Firefox `>= 128`. |
 | **[bilibili-chat-translator](https://github.com/kilworks/bilibili-chat-translator)** | Bilibili (`live.bilibili.com`) | **1.0.0** | [CWS](https://chromewebstore.google.com/detail/bilibili-chat-translator/eafomclgcpopmplgmhkhfbdljffolmnf) / AMO review | Plain `#chat-items` list (`300`-row cap); skips `.gift-item`/`.chat-emoticon`; fixed Chinese room lang; `followBottom.ts`; no telemetry; Firefox `>= 128`. |
 | **[soop-chat-translator](https://github.com/kilworks/soop-chat-translator)** | SOOP (`play.sooplive.com`) | **1.0.0** | [CWS](https://chromewebstore.google.com/detail/soop-chat-translator-by-k/gadeogiimembkjpkgdbnnokgcabfcohc) / AMO review | `#chat_area` (`200`-row cap); Korean default room lang; `followBottom.ts` counters `>60 px` cutoff; ignores SOOP native translator; no telemetry; Firefox `>= 128`. |
 | **[youtube-chat-translator](https://github.com/kilworks/youtube-chat-translator)** | YouTube (`youtube.com/live_chat*`) | **1.0.0** | Manual zip release | Polymer light DOM (`yt-live-chat-text-message-renderer` & Super Chats); `#chatframe` + popout (`all_frames: true`); `followBottom.ts`; no telemetry; Firefox `>= 128`. |
 
-### 9.2 Release Chronology (`v1.0.0` to `v1.4.2`: 288 Commits, 12 Releases)
+### 9.2 Release Chronology (`v1.0.0` to `v1.5.0`: 632 Commits, 13 Releases)
 
 | Version (Date) | Headline Architectural Changes & Exact Measured Gains |
 |---|---|
+| **1.5.0** (`2026-12-25`) | Report a wrong translation from the chat (flag, then Discord); filters for languages already read, blocked users' messages and messages deleted by a moderator; blocked words found in disguise (`f1sh`), on both sides of a comma and as emotes; names, games, links and `@names` kept as typed in their place; about `110` slang expressions in `12` languages; `196` of `225` lines ending in a foreign laugh read right (`161` before); romaji sent to Google in kana. |
 | **1.4.2** (`2026-12-22`) | The shared ceiling (`800` lines/min by default) is charged after each channel's own budget, so refused lines of one chat no longer starve the others; repeated lines in flight are free again; Google rests `1.5 s` to `10 s` when it refuses lines asked one by one; `1,000 ms` `"..."` delay; popup says "Not started on this channel" under manual start. |
 | **1.4.1** (`2026-12-17`) | Moved MyMemory contact email out of `storage.sync` to device-only `storage.local`; withheld Lingva URL from Twitch pages; export drops GA4 choice; 7TV/BTTV/FFZ `429`/`5xx` keeps cached emotes (`1 min` retry, `20 s` timeout); composer fixes (adjacent emotes, `"Other"`/sign-language channel fallback, channel switch, detached overlays); midnight idle GA4 flush. |
 | **1.4.0** (`2026-12-12`) | Shipped **`st3all-lin`** (`3.01 MB` int8, FNV-1a) in SW replacing `franc-min`: `test2` cost **-58% Brave / -49% Chrome / -43% Firefox**, `content.js` **269,928 -> 160,989 B (-40.4%)**; case-folded LID cache; MyMemory contact email (`5,000 -> 50,000` words/day); removed dead `lingva.lunar.icu` & unused `deeplBudgetPct`. |
