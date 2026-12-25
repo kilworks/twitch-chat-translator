@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { linkMark } from '~/shared/links';
 import { mentionsOf, parseChatContent, setChannelEmotes } from './emoteParser';
 
 describe('realText (what we actually translate)', () => {
@@ -305,7 +306,7 @@ describe('with the channel emote list loaded', () => {
       ['yeah i didnt really sleep either', 'yeah i didnt really sleep either'],
       ['i associate that song with fox bc of that KEKW', 'i associate that song with fox bc of that'],
       ['im at work xdd', 'im at work'],
-      // At either end, held, or in a row, it is the emote.
+      // Alone, held, or in a row, it is the emote.
       ['I made it in time xdd', 'I made it in time'],
       ['buh he lost again', 'he lost again'],
       ['he lost again clap clap clap', 'he lost again'],
@@ -329,6 +330,70 @@ describe('with the channel emote list loaded', () => {
     }
     // A link is no word of the sentence: the engine reads what the filters read.
     expect(parseChatContent('look at this clip clap https://example.com/a').linked).not.toContain('clap');
+  });
+
+  describe('a small word at an end of the line', () => {
+    const NAMES = ['NO', 'work', 'sleep', 'fox', 'xdd', 'buh', 'clap', 'KEKW', 'catJAM'];
+
+    it.each([
+      ['sleep well', 'sleep well'],
+      ['i need sleep', 'i need sleep'],
+      ['work is so hard today', 'work is so hard today'],
+      ['he has no work', 'he has no work'],
+      ['did it work', 'did it work'],
+      ['sleep 8 hours', 'sleep 8 hours'],
+      ['오늘 work 때문에', '오늘 work 때문에'],
+      ['let him sleep', 'let him sleep'],
+      ['good night, sleep well', 'good night, sleep well'],
+      ['im so tired. sleep well everyone', 'im so tired. sleep well everyone'],
+      ['i need... sleep', 'i need... sleep'],
+      ['look at mr. fox', 'look at mr. fox'],
+      ['eat, play, sleep', 'eat, play, sleep'],
+      ['i cant work or sleep', 'i cant work or sleep'],
+      ["j'ai trop de work", "j'ai trop de work"],
+      // The emotes around it go, the word stays.
+      ['i need sleep KEKW', 'i need sleep'],
+      ['catJAM sleep well xdd', 'sleep well'],
+      ['i need sleep buh', 'i need sleep'],
+      ['i need sleep clap clap', 'i need sleep'],
+      // A gesture stays beside a word that calls for it.
+      ['clap for him', 'clap for him'],
+      ['lets all clap', 'lets all clap'],
+    ])('keeps it as part of the sentence: %s', (line, words) => {
+      setChannelEmotes(NAMES);
+      expect(parseChatContent(line).realText).toBe(words);
+    });
+
+    it.each([
+      ['sleep', ''],
+      ['sleep KEKW', ''],
+      ['sleep work', ''],
+      ['sleep 😂', '😂'],
+      ['sleep sleep sleep', ''],
+      ['i am so tired sleep sleep', 'i am so tired'],
+      ['sleep sleep i am so tired', 'i am so tired'],
+      ['i am so tired sleep KEKW sleep', 'i am so tired'],
+      ['he lost again sleep', 'he lost again'],
+      ['he lost again fox sleep', 'he lost again'],
+      ['he lost again sleep KEKW', 'he lost again'],
+      ['that was so funny fox', 'that was so funny'],
+      ['he lost! sleep', 'he lost!'],
+      ['i am done for today. sleep', 'i am done for today.'],
+      ['he won clap', 'he won'],
+      ['clap he won', 'he won'],
+      ['안녕하세요 sleep', '안녕하세요'],
+    ])('still removes the emote: %s', (line, words) => {
+      setChannelEmotes(NAMES);
+      expect(parseChatContent(line).realText).toBe(words);
+    });
+
+    it('reads the same beside a link or a kept name', () => {
+      setChannelEmotes(NAMES);
+      expect(parseChatContent('i need sleep https://example.com/a').linked).toMatch(/^i need sleep /);
+      expect(parseChatContent('https://example.com/a sleep').linked).not.toContain('sleep');
+      const keep = (text: string, links: readonly string[]) => ({ text: text.replace('mario', linkMark(links.length)), links: [...links, 'mario'] });
+      expect(parseChatContent('mario sleep', keep).linked).toBe(`${linkMark(0)} sleep`);
+    });
   });
 
   it('no longer guesses once the list is known', () => {

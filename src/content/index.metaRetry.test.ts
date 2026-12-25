@@ -58,18 +58,18 @@ describe('a channel opened while Twitch does not answer', () => {
         sendMessage: (m: { type: string; roomId?: string }, done: (r: unknown) => void) => {
           if (m.type !== 'emotes.get') return done({ type: 'ack' });
           rooms.push(m.roomId);
-          done({ type: 'emotes', names: m.roomId ? ['zzwave'] : [] });
+          done({ type: 'emotes', names: m.roomId ? ['Zzwave'] : [] });
         },
       },
     });
     history.replaceState(null, '', '/kt_live');
     document.body.innerHTML = '<div class="chat-scrollable-area__message-container"></div>';
     const { parseChatContent } = await import('./emoteParser');
-    const kept = (): string => parseChatContent('zzwave hello friend').realText;
+    const kept = (): string => parseChatContent('Zzwave hello friend').realText;
     await import('./index');
     await vi.advanceTimersByTimeAsync(100);
     expect(applied).toEqual([undefined]);
-    expect(kept()).toContain('zzwave');
+    expect(kept()).toContain('Zzwave');
 
     const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
     await vi.advanceTimersByTimeAsync(CHANNEL_META_RETRY_MS);
@@ -95,7 +95,7 @@ describe('a channel opened while Twitch does not answer', () => {
     answer = { lang: 'ja', room: '42' };
     await vi.advanceTimersByTimeAsync(CHANNEL_META_RETRY_MS);
     expect(rooms.at(-1)).toBe('42');
-    expect(kept(), 'the emote name is a word no more').not.toContain('zzwave');
+    expect(kept(), 'the emote name is a word no more').not.toContain('Zzwave');
 
     const total = asked.length;
     await vi.advanceTimersByTimeAsync(3 * CHANNEL_META_RETRY_MS);
