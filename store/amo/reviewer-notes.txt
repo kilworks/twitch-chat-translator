@@ -22,8 +22,8 @@ No remote code: no eval, no new Function on fetched text, no remote script, no
 hosted module. The only
 network calls are the translation engines the user selects (translate.googleapis.com,
 api-free.deepl.com, api.deepl.com, api.mymemory.translated.net),
-twitch.tv itself and gql.twitch.tv (the channel's broadcast language and
-id, with the Client-Id the page already uses, read from the page at runtime), the
+twitch.tv itself and gql.twitch.tv (the channel's broadcast language,
+id and current game, with the Client-Id the page already uses, read from the page at runtime), the
 emote lists of 7tv.io, api.betterttv.net and api.frankerfacez.com (names only, so they
 are never translated), and one GET to the project's own GitHub releases endpoint
 for the update notice, made only by a copy that is not the AMO one.
