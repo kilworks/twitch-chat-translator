@@ -296,6 +296,30 @@ describe('with the channel emote list loaded', () => {
     }
   });
 
+  // A channel with emotes named "work" and "sleep": "I had to the next morning and went to on like 2 hours of".
+  it('keeps a small word that stands inside the sentence, and still removes the emotes around it', () => {
+    setChannelEmotes(['work', 'sleep', 'fox', 'xdd', 'buh', 'clap', 'KEKW', 'catJAM']);
+    for (const [line, words] of [
+      ['I had to work the next morning and went to work on like 2 hours of sleep', 'I had to work the next morning and went to work on like 2 hours of sleep'],
+      ['the other day at work over and over', 'the other day at work over and over'],
+      ['yeah i didnt really sleep either', 'yeah i didnt really sleep either'],
+      ['i associate that song with fox bc of that KEKW', 'i associate that song with fox bc of that'],
+      ['im at work xdd', 'im at work'],
+      // At either end, held, or in a row, it is the emote.
+      ['I made it in time xdd', 'I made it in time'],
+      ['buh he lost again', 'he lost again'],
+      ['he lost again clap clap clap', 'he lost again'],
+      ['he lost clap clap so good', 'he lost so good'],
+      ['he lost! buh so good', 'he lost! so good'],
+      ['sleep', ''],
+      ['work xdd', ''],
+      // Capitals inside a name are no word.
+      ['he is catJAM dancing', 'he is dancing'],
+    ] as const) {
+      expect(parseChatContent(line).realText, line).toBe(words);
+    }
+  });
+
   it('no longer guesses once the list is known', () => {
     setChannelEmotes(['KEKW']);
     // pepeLaugh is caught by the name heuristic, which is only the fallback now.
