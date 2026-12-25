@@ -341,6 +341,7 @@ describe('with the channel emote list loaded', () => {
       ['work is so hard today', 'work is so hard today'],
       ['he has no work', 'he has no work'],
       ['did it work', 'did it work'],
+      ['is it too work', 'is it too work'],
       ['sleep 8 hours', 'sleep 8 hours'],
       ['오늘 work 때문에', '오늘 work 때문에'],
       ['let him sleep', 'let him sleep'],
@@ -359,6 +360,11 @@ describe('with the channel emote list loaded', () => {
       // A gesture stays beside a word that calls for it.
       ['clap for him', 'clap for him'],
       ['lets all clap', 'lets all clap'],
+      ['let him clap', 'let him clap'],
+      ['go sleep', 'go sleep'],
+      ['pls work', 'pls work'],
+      // Without its NO, the line said the opposite.
+      ['NO work today', 'NO work today'],
     ])('keeps it as part of the sentence: %s', (line, words) => {
       setChannelEmotes(NAMES);
       expect(parseChatContent(line).realText).toBe(words);
@@ -380,6 +386,13 @@ describe('with the channel emote list loaded', () => {
       ['he lost! sleep', 'he lost!'],
       ['i am done for today. sleep', 'i am done for today.'],
       ['he won clap', 'he won'],
+      ['thank you clap', 'thank you'],
+      ['well done everyone clap', 'well done everyone'],
+      ['he lost again 😂 sleep', 'he lost again 😂'],
+      ['he won！ sleep', 'he won！'],
+      ['lol sleep', 'lol'],
+      ['hahaha sleep', 'hahaha'],
+      ['GG sleep', 'GG'],
       ['clap he won', 'he won'],
       ['안녕하세요 sleep', '안녕하세요'],
     ])('still removes the emote: %s', (line, words) => {
@@ -390,6 +403,7 @@ describe('with the channel emote list loaded', () => {
     it('reads the same beside a link or a kept name', () => {
       setChannelEmotes(NAMES);
       expect(parseChatContent('i need sleep https://example.com/a').linked).toMatch(/^i need sleep /);
+      for (const line of ['he lost again https://example.com/a sleep', 'he lost! @bob sleep']) expect(parseChatContent(line).linked, line).not.toContain('sleep');
       expect(parseChatContent('https://example.com/a sleep').linked).not.toContain('sleep');
       const keep = (text: string, links: readonly string[]) => ({ text: text.replace('mario', linkMark(links.length)), links: [...links, 'mario'] });
       expect(parseChatContent('mario sleep', keep).linked).toBe(`${linkMark(0)} sleep`);

@@ -1,4 +1,5 @@
 import { SLANG } from '~/shared/glossary';
+import { isLaughter } from '~/shared/laughter';
 import { LINK_RE, linkMark, trimLink, withoutMarks } from '~/shared/links';
 import { SHOUTED_END } from '~/shared/normalize';
 import type { TextToken } from '~/shared/types';
@@ -190,13 +191,13 @@ export function parseChatContent(content: string, keep?: KeepWords): ParsedConte
   // "peepoClap", "pepeLaugh" that are concatenated with real text. These are typically
   // camelCase/PascalCase with digits, or ALL-CAPS 3+ letter words that aren't real
   // words. We strip them to recover the translatable text underneath.
-  const strip = (t: string, said = false): string => (channelEmotes.size ? stripKnownEmotes(t, said) : stripInlineEmoteNames(t));
+  const links: string[] = [];
+  const strip = (t: string): string => (channelEmotes.size ? stripKnownEmotes(t, links.length) : stripInlineEmoteNames(t));
   const realText = strip(rawReal);
   // "merci à @a et @b pour le raid", its names taken out, went to the engine as "merci à et pour le raid".
   const first = tokens.findIndex((t) => t.kind === 'url' || (t.kind === 'text' && /[\p{L}\p{N}]/u.test(t.value)));
   const typed = markers.map((m) => content.slice(m.start, m.end));
   const mentions = new Map<string, string>();
-  const links: string[] = [];
   let marker = 0;
   const words = tokens.map((t, i): string => {
     if (t.kind === 'text') return t.value;
@@ -212,33 +213,40 @@ export function parseChatContent(content: string, keep?: KeepWords): ParsedConte
   });
   const joined = words.join('').replace(/\s+/g, ' ').trim();
   const kept = keep?.(joined, links);
-  if (kept && kept.links.length > links.length) return { plain, realText, linked: strip(kept.text, realText !== ''), links: kept.links, mentions: [...mentions.values()], tokens };
-  return { plain, realText, linked: links.length > 0 ? strip(joined, realText !== '') : realText, links, mentions: [...mentions.values()], tokens };
+  if (kept && kept.links.length > links.length) return { plain, realText, linked: strip(kept.text), links: kept.links, mentions: [...mentions.values()], tokens };
+  return { plain, realText, linked: links.length > 0 ? strip(joined) : realText, links, mentions: [...mentions.values()], tokens };
 }
 
 /**
  * Exact: the words that are an emote of this channel, and cheermotes. Case matters.
  * Channels also name emotes after words ("NO", "WAIT"), and one word lost turns a sentence
  * around: where the rest of the line is shouted, the plainest words stay.
+ * The first `linkCount` marks are links and @names, no words of the line; a mark after them is a kept name, one of its words.
  */
-function stripKnownEmotes(text: string, said: boolean): string {
+function stripKnownEmotes(text: string, linkCount: number): string {
   const words = text.replace(CHEER_RE, ' ').split(/\s+/).filter(Boolean);
-  const rest = words.filter((w) => !channelEmotes.has(w));
+  const isEmote = (w: string): boolean => channelEmotes.has(w);
+  const rest = words.filter((w) => !isEmote(w));
   const line = rest.join(' ');
   const shouted = isShouted(line) || (!/\p{Ll}/u.test(line) && rest.some((w) => PLAIN_WORDS.has(w)));
-  if (shouted) return words.filter((w) => !channelEmotes.has(w) || PLAIN_WORDS.has(w)).join(' ');
-  // Judged without the emotes that can be no word: "i need sleep KEKW" ends with "sleep".
-  const left = words.filter((w) => !channelEmotes.has(w) || mayBeWord(w));
-  let at = -1;
-  return words
-    .filter((w, i) => {
-      if (!channelEmotes.has(w)) at++;
-      else if (!mayBeWord(w)) return false;
-      else return GESTURE.test(w) ? isGestureSaid(words, i, left, ++at) : isWordOfSentence(left, ++at, said);
-      return true;
-    })
-    .join(' ');
+  if (shouted) return words.filter((w) => !isEmote(w) || PLAIN_WORDS.has(w)).join(' ');
+
+  const linkMarks = Array.from({ length: linkCount }, (_, i) => linkMark(i));
+  // The line as it is judged: without links, emojis, nor the emotes that can be no word. "i need sleep KEKW" ends with "sleep".
+  const speaks = (w: string): boolean => /[\p{L}\p{N}.!?。！？]/u.test(w) && !linkMarks.some((m) => w.includes(m));
+  const judged = words.flatMap((w, i) => (speaks(w) && (!isEmote(w) || mayBeWord(w)) ? [i] : []));
+  const said = judged.map((i) => words[i] ?? '');
+  // Beside a laugh or a cheer alone ("lol sleep") there is no sentence.
+  if (said.every((w) => isEmote(w) || !/\p{L}/u.test(w) || isCheer(w))) return line;
+  const kept = new Set(judged.filter((i, at) => isEmote(words[i] ?? '') && (GESTURE.test(words[i] ?? '') ? isGestureSaid(words, i, said, at) : isWordOfSentence(said, at))));
+  // "NO work today" without its NO says the opposite.
+  return words.filter((w, i) => !isEmote(w) || kept.has(i) || (/^(?:NO|NOT|NEVER)$/.test(w) && kept.has(i + 1))).join(' ');
 }
+
+const isCheer = (word: string): boolean => {
+  const w = word.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+  return /^(?:lol+|xd+|ggwp)$/.test(w) || isLaughter(w) || (SLANG.has(w) && SHOUTS.has(w));
+};
 
 /** What always has a word after it: "2 hours of sleep", "im at work". */
 const LEADS_A_WORD = /^(?:an?|the|of|to|at|for|from|with|by|my|your|his|our|their)$/i;
@@ -253,46 +261,44 @@ function mayBeWord(name: string): boolean {
   return /^[a-z]{2,}$/.test(name) && !SMALL_EMOTE.test(name);
 }
 
-// A link or kept name travels as a mark (\uE000...): no word of the sentence.
-const isMark = (w: string): boolean => w.includes('\uE000');
-/** A word of a line that small Latin letters can belong to: "sleep" beside Korean is the emote. */
-const isSaid = (w: string): boolean => /\p{Script=Latin}/u.test(w) && !isMark(w) && !channelEmotes.has(w);
 const isRepeated = (words: readonly string[], i: number): boolean => words[i - 1] === words[i] || words[i + 1] === words[i];
 
 /** The last words of a line that says all it had to: what follows is added to it. Short on purpose. */
-const CLOSES = /(?:\S\s+\S+\s+(?:again|too|lol|lmf?ao|haha(?:ha)*|tho|though)|\b(?:so|too) (?:funny|cute|sad|annoying|boring|crazy|lucky|true|cool|scary)|(?:[!?]|(?<!\.|\b(?:mrs?|ms|dr|st|vs))\.)["')\]]*)$/i;
+const CLOSES =
+  /(?:\S\s+\S+\s+(?:again|lol|lmf?ao|haha(?:ha)*|tho|though)|\b(?:so|too) (?:funny|cute|sad|annoying|boring|crazy|lucky|true|cool|scary)|(?:[!?。！？]|(?<!\.|\b(?:mrs?|ms|dr|st|vs))\.)["')\]]*)$/i;
 
 /**
  * Part of the sentence, at its ends too ("sleep well", "i need sleep"), unless it is the emote for sure:
- * alone, repeated, or after a sentence already complete. In doubt the word stays: a sentence cut short
- * costs more than an emote left as text. `said`: the line has words, though all may be marks here.
+ * alone, repeated, beside another script only, or after a sentence already complete. In doubt the word
+ * stays: a sentence cut short costs more than an emote left as text.
  */
-function isWordOfSentence(words: readonly string[], i: number, said: boolean): boolean {
+function isWordOfSentence(words: readonly string[], i: number): boolean {
   if (isRepeated(words, i)) return false;
   if (LEADS_A_WORD.test(words[i - 1] ?? '')) return true;
   // The other emotes around it say nothing: "he lost again fox sleep".
   const before = words.slice(0, i).filter((w) => !channelEmotes.has(w));
   const after = words.slice(i + 1).filter((w) => !channelEmotes.has(w));
-  // Between two words of any script, or on a line with a Latin one: "sleep 8 hours".
-  const belongs = (w: string): boolean => isSaid(w) || (said && isMark(w));
-  const isLetters = (w: string | undefined): boolean => w !== undefined && /\p{L}/u.test(w) && !isMark(w);
-  if (isLetters(before.at(-1)) && isLetters(after[0])) return true;
-  if (!before.some(belongs) && !after.some(belongs)) return false;
-  return after.some(isSaid) || !CLOSES.test(before.join(' '));
+  const isLetters = (w: string | undefined): boolean => /\p{L}/u.test(w ?? '');
+  const isLatin = (w: string): boolean => /\p{Script=Latin}/u.test(w);
+  if (after.some(isLatin) || (isLetters(before.at(-1)) && isLetters(after[0]))) return true;
+  return before.some(isLatin) && !CLOSES.test(before.join(' '));
 }
 
 /** Names of a gesture: in a chat they are the emote far more often than the word. */
 const GESTURE = /^(?:clap|nod|bonk)$/;
-const BEFORE_GESTURE = /^(?:lets?|please|pls|all|every(?:one|body)?|can|can'?t|don'?t|did(?:n'?t)?|do|does(?:n'?t)?|will|won'?t|would|should|must|gonna|i|we|you|they|me|him|her|them|us|and|or|just|slow|big|one)$/i;
+/** What calls for a gesture. A pronoun only behind a verb: "let him clap", not "thank you clap". */
+const BEFORE_GESTURE =
+  /(?:^|\s)(?:lets?|let's|please|pls|can|can'?t|don'?t|did(?:n'?t)?|do|does(?:n'?t)?|will|won'?t|would|should|must|gonna|i|we|they|and|or|just|slow|big)$|(?:^|\s)(?:lets?|let's|makes?|made|help|watch|see|we|they|can|will|would|should|did)\s(?:you|he|she|him|her|them|us|me|all|every(?:one|body))$|^(?:all|chat|every(?:one|body))$/i;
 const AFTER_GESTURE = /^(?:for|if|with|to|at|your|my|the|back|like|when|every(?:one|body)|chat|him|her|them|me|us|it|and|along|once|twice|please)$/i;
 
 /** A gesture stays between two words, or beside one that calls for it ("clap for him", "lets all clap"). */
-function isGestureSaid(words: readonly string[], i: number, left: readonly string[], at: number): boolean {
-  if (isRepeated(left, at)) return false;
+function isGestureSaid(words: readonly string[], i: number, said: readonly string[], at: number): boolean {
+  if (isRepeated(said, at)) return false;
   const before = words[i - 1] ?? '';
   const after = words[i + 1] ?? '';
-  if (LEADS_A_WORD.test(before) || BEFORE_GESTURE.test(before) || AFTER_GESTURE.test(after)) return true;
-  const isWord = (w: string): boolean => /\p{L}/u.test(w) && !isMark(w) && !channelEmotes.has(w);
+  if (LEADS_A_WORD.test(before) || BEFORE_GESTURE.test(words.slice(0, i).join(' ')) || AFTER_GESTURE.test(after)) return true;
+  // A link or kept name travels as a mark (\uE000...): no word of the sentence.
+  const isWord = (w: string): boolean => /\p{L}/u.test(w) && !w.includes('\uE000') && !channelEmotes.has(w);
   return isWord(before) && !/[.!?…,;:]$/.test(before) && isWord(after);
 }
 
