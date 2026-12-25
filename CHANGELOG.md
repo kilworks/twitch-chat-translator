@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-12-25
+
 ### Fixed
 
 - A small word that is also the name of an emote of the channel now stays at the start and at the end of a line too: "sleep well" and "i need sleep" were sent without their "sleep". Alone, repeated, or after a sentence already complete ("he lost again sleep"), it is still removed as the emote. In doubt the word stays, so an emote may now and then be translated as text.
