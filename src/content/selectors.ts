@@ -164,6 +164,11 @@ export function extractUsername(row: Element): string | undefined {
   return undefined;
 }
 
+/** The author as the row shows them, capitals included: the login in the attributes has none. */
+export function extractDisplayName(row: Element): string | undefined {
+  return pickFirst(row, USERNAME_SELECTORS)?.textContent?.trim() || undefined;
+}
+
 /** Where a translation goes: inside the message's own container, or the row itself. */
 export function pickInjectionTarget(row: Element): Element {
   for (const sel of INJECTION_TARGETS) {
