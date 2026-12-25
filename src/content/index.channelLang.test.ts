@@ -31,6 +31,7 @@ vi.mock('./kickApi', async (orig) => ({
 const vues: string[] = [];
 vi.mock('./pipeline', () => ({
   TranslationPipeline: class {
+    setChannelGame(): void {}
     setChannelLang(): void {}
     dispose(): void {}
     updateSettings(s: Settings): void {

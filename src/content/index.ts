@@ -41,7 +41,7 @@ import {
   pickFirst,
   pickInjectionTarget,
 } from './selectors';
-import { fetchChannelLangIso, fetchRoomId } from './twitchApi';
+import { fetchChannelGame, fetchChannelLangIso, fetchRoomId } from './twitchApi';
 import { setChannelEmotes } from './emoteParser';
 import { FILTER_KEYS, LANG_BLOCKED_ASK, settingsDiffer, START_ASK, START_SET } from './filters';
 import { localEngine } from './localEngine';
@@ -453,6 +453,31 @@ async function main(): Promise<void> {
 
   let metaRetry: ReturnType<typeof setTimeout> | undefined;
 
+  let gameRefresh: ReturnType<typeof setTimeout> | undefined;
+
+  /**
+   * The game of the broadcast, whose name its chat keeps as typed. Asked again while the channel is
+   * shown, since a streamer changes game; a hidden tab waits for the next turn without a request.
+   */
+  function askChannelGame(slug: string): void {
+    clearTimeout(gameRefresh);
+    // Off, paused or not started here: nothing is asked, and turning it on asks again (attachForRoute).
+    if (!vueLocale().enabled) return;
+    const here = (): boolean => !estOrphelin() && slug === currentSlug;
+    const again = (): void => {
+      gameRefresh = setTimeout(() => {
+        if (!here() || !vueLocale().enabled) return;
+        if (document.hidden) again();
+        else askChannelGame(slug);
+      }, CHANNEL_META_RETRY_MS);
+    };
+    void fetchChannelGame(slug).then((game) => {
+      if (!here()) return;
+      pipeline.setChannelGame(slug, game);
+      again();
+    });
+  }
+
   /**
    * The channel's broadcast language (the compose target in 'auto' mode, so the user
    * writes in it with no setup) and its emote names, which need its room id.
@@ -480,6 +505,7 @@ async function main(): Promise<void> {
       compose.setChannelLang(lang);
       pipeline.setChannelLang(slug, lang);
     });
+    askChannelGame(slug);
     void fetchRoomId(slug)
       .then(async (roomId) => {
         if (!roomId && here()) again();
