@@ -139,7 +139,7 @@ All benchmarks and changes follow five pre-registered engineering rules shared a
 
 1. **Install the extension** from the Chrome Web Store or Mozilla Add-ons and open any Twitch stream (`www.twitch.tv`, `m.twitch.tv`, or `dashboard.twitch.tv`). A purple status bar at the top of the chat confirms it is active.
 2. **Read in your language.** Every incoming message gets its translation right underneath in your browser's language across live streams, popout chat, embeds, moderator view, the stream manager, VODs, and clips.
-3. **Reply in the channel's language.** Type a reply in your own language. A live preview above the chat box shows the translation in the channel's broadcast language (read from Twitch via `gql.twitch.tv`). Press **Tab**, **Ctrl/Cmd+Enter**, or click the preview to swap it into the box.
+3. **Reply in the channel's language.** Type a reply in your own language. A live preview above the chat box shows the translation in the channel's broadcast language (read from Twitch via `gql.twitch.tv`). Press **Tab**, **Ctrl/Cmd+Enter**, or click the preview to swap it into the box. The emotes, links and `@names` of your draft stay as you typed them, whichever engine answers.
 
 If you also run **7TV** or **BetterTTV**, **Tab** finishes an emote first and inserts the translation only when autocomplete had nothing to complete. **Ctrl/Cmd+Enter** and clicking the preview always insert the translation.
 
