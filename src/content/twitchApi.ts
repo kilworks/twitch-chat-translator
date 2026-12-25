@@ -27,7 +27,7 @@ export interface ChannelMeta {
   roomId?: string;
   /** The channel's broadcast language as a supported ISO-2 code. */
   langIso?: string;
-  /** The game of the live broadcast, as Twitch names it. */
+  /** The game of the live broadcast, or of the video on a VOD, as Twitch names it. */
   game?: string;
 }
 
@@ -41,7 +41,8 @@ interface UserNode {
   stream?: { game?: { displayName?: string | null } | null } | null;
 }
 interface GqlResponse {
-  data?: { user?: UserNode | null; video?: { owner?: UserNode | null } | null };
+  data?: { user?: UserNode | null; video?: { game?: { displayName?: string | null } | null; owner?: UserNode | null } | null } | null;
+  errors?: unknown[];
 }
 
 // The language is a setting the streamer can change; re-ask after this long.
@@ -54,10 +55,11 @@ const inflight = new Map<string, Promise<ChannelMeta>>();
 // worker: a content script has no storage of its own to keep it in.
 
 function queryFor(slug: string): { query: string; variables: Record<string, string> } {
-  const fields = 'id broadcastSettings{language} stream{game{displayName}}';
+  const fields = 'id broadcastSettings{language}';
+  // On a VOD, the game is the video's: the owner's live stream may be playing another one.
   if (slug.startsWith('videos/'))
-    return { query: `query($v:ID!){video(id:$v){owner{${fields}}}}`, variables: { v: slug.slice(7) } };
-  return { query: `query($l:String!){user(login:$l){${fields}}}`, variables: { l: slug } };
+    return { query: `query($v:ID!){video(id:$v){game{displayName} owner{${fields}}}}`, variables: { v: slug.slice(7) } };
+  return { query: `query($l:String!){user(login:$l){${fields} stream{game{displayName}}}}`, variables: { l: slug } };
 }
 
 async function fetchChannelMeta(slug: string): Promise<ChannelMeta> {
@@ -77,14 +79,18 @@ async function fetchChannelMeta(slug: string): Promise<ChannelMeta> {
       });
       if (!res.ok) return cached ?? {};
       const data = (await res.json()) as GqlResponse;
-      const user = data.data?.user ?? data.data?.video?.owner ?? undefined;
+      const video = data.data?.video;
+      const user = data.data?.user ?? video?.owner ?? undefined;
+      // Only a real answer about the channel says it plays nothing: an error, or no channel, keeps the last game.
+      const answered = Boolean(user) && !data.errors?.length;
+      const game = video ? video.game?.displayName : user?.stream?.game?.displayName;
       const rawLang = user?.broadcastSettings?.language;
       const lang = rawLang ? langOfTag(rawLang) : undefined;
       const meta: CachedMeta = {
         roomId: user?.id ?? cached?.roomId,
         // Twitch also says OTHER and ASL: no engine translates to those, the last real one serves.
         langIso: lang && isSupportedLang(lang) ? lang : cached?.langIso,
-        game: user?.stream?.game?.displayName || undefined,
+        game: answered ? game || undefined : cached?.game,
         at: Date.now(),
       };
       metaCache.set(slug, meta);

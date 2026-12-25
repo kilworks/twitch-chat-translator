@@ -217,4 +217,33 @@ describe('fetchChannelGame', () => {
     mockFetch({ data: { user: { id: '10', broadcastSettings: { language: 'en' }, stream: null } } });
     expect(await fetchChannelGame('kt_test_game_off')).toBeUndefined();
   });
+
+  it("names the video's game on a VOD, never the live one", async () => {
+    mockFetch({ data: { video: { game: { displayName: 'Rust' }, owner: { id: '11', broadcastSettings: { language: 'en' }, stream: { game: { displayName: 'Among Us' } } } } } });
+    expect(await fetchChannelGame('videos/kt-test-1')).toBe('Rust');
+    const body = vi.mocked(globalThis.fetch).mock.calls[0]?.[1]?.body as string;
+    expect(body).toContain('video(id:$v){game{displayName}');
+    expect(body).not.toContain('stream');
+    mockFetch({ data: { video: { game: null, owner: { id: '12', broadcastSettings: { language: 'en' }, stream: { game: { displayName: 'Among Us' } } } } } });
+    expect(await fetchChannelGame('videos/kt-test-2')).toBeUndefined();
+  });
+
+  it('keeps the last game through an answer with errors or without the channel', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      const live = { data: { user: { id: '13', broadcastSettings: { language: 'en' }, stream: { game: { displayName: 'Among Us' } } } } };
+      mockFetch(live);
+      expect(await fetchChannelGame('kt_test_game_keep')).toBe('Among Us');
+      for (const answer of [{ errors: [{ message: 'service timeout' }] }, { data: { user: null } }, { data: null }]) {
+        vi.setSystemTime(Date.now() + 6 * 60_000);
+        mockFetch(answer);
+        expect(await fetchChannelGame('kt_test_game_keep'), JSON.stringify(answer)).toBe('Among Us');
+      }
+      vi.setSystemTime(Date.now() + 6 * 60_000);
+      mockFetch({ data: { user: { id: '13', broadcastSettings: { language: 'en' }, stream: null } } });
+      expect(await fetchChannelGame('kt_test_game_keep')).toBeUndefined();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
