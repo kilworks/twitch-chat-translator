@@ -758,4 +758,13 @@ describe('a row with nothing to translate', () => {
     expect(told).toEqual([[emote, false]]);
     obs.stop();
   });
+
+  it('is not told as a recycled row when the same message is read again', () => {
+    const got: boolean[] = [];
+    const obs = new ChatObserver((m) => void got.push(m.reused), () => false, undefined, () => true);
+    obs.start();
+    obs.reset();
+    expect(got).toEqual([false, false]);
+    obs.stop();
+  });
 });
