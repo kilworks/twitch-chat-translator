@@ -48,6 +48,8 @@ export type RuntimeMessage =
   | { type: 'hint.set'; value: number | boolean }
   /** On-device language classification in the service worker (public/lid/st3all-lin.bin). */
   | { type: 'lid.detect'; text: string }
+  /** A table of public/spelling, asked by the first line that needs it (content/nativeSpelling.ts). */
+  | { type: 'spelling.table'; lang: string }
   | { type: 'ping' };
 
 export type RuntimeResponse =
@@ -64,6 +66,7 @@ export type RuntimeResponse =
   | { type: 'lastlang'; lang?: string }
   | { type: 'hint'; value?: number | boolean }
   | { type: 'lid.result'; payload?: LidPrediction }
+  | { type: 'spelling.table'; payload?: string }
   | { type: 'ack' }
   | { type: 'error'; payload: { message: string } };
 
