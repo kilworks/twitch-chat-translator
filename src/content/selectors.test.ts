@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   buildSyntheticId,
+  CHAT_PANEL_SELECTOR,
   findChatPanel,
   extractEmoteNames,
   extractMessageText,
@@ -9,6 +10,7 @@ import {
   findAllRows,
   findChatContainer,
   findComposer,
+  isReplayRow,
   isShown,
   matchesMessageRow,
   pickFirst,
@@ -17,8 +19,12 @@ import {
 } from './selectors';
 import { detectExtensions } from './platform';
 import {
+  clipChat,
+  clipEmote,
+  clipRow,
   ffzNoticeLine,
   ffzRow,
+  mobileChat,
   nativeChat,
   nativeMeRow,
   nativeEmote,
@@ -190,6 +196,25 @@ describe('row and container selectors', () => {
   });
 });
 
+describe('the lines of a clip', () => {
+  it('are read, text and author, as a recorded chat', () => {
+    document.body.innerHTML = clipChat(clipRow('hola', 'ana') + clipRow('que tal', 'eva') + clipRow('adios', 'leo', clipEmote('Kappa')));
+    const list = findChatContainer(document);
+    const rows = list ? findAllRows(list) : [];
+    expect(rows.map((r) => [extractUsername(r), extractMessageText(r)])).toEqual([['ana', 'hola'], ['eva', 'que tal'], ['leo', 'adios']]);
+    expect(rows.every(isReplayRow)).toBe(true);
+    expect(rows.map(extractEmoteNames)).toEqual([[], [], ['Kappa']]);
+  });
+
+  it('keep the translation inside the row, and take no bar over the video', () => {
+    const row = mount(clipChat(clipRow('hola')));
+    expect(pickInjectionTarget(row)).toBe(row);
+    row.insertAdjacentHTML('beforeend', '<div class="kt-translation"><span>hello</span></div>');
+    expect(findAllRows(document.body)).toEqual([row]);
+    expect(findChatPanel(document)).toBeNull();
+  });
+});
+
 describe('findChatContainer', () => {
   it('finds the list of each family', () => {
     document.body.innerHTML = nativeChat(nativeRow('a'));
@@ -227,6 +252,13 @@ describe('findChatPanel', () => {
   it('finds the replay panel', () => {
     document.body.innerHTML = replayChat(vodRow('a'));
     expect(findChatPanel(document)?.classList.contains('video-chat')).toBe(true);
+  });
+
+  it('finds the box around the list on the mobile site, and only there', () => {
+    document.body.innerHTML = mobileChat(nativeRow('a'));
+    expect(findChatPanel(document)?.getAttribute('data-which')).toBe('host');
+    document.body.innerHTML = nativeChat(nativeRow('a'));
+    expect(document.querySelector('[role="log"]')?.closest(CHAT_PANEL_SELECTOR)?.classList.contains('chat-room__content')).toBe(true);
   });
 
   it('returns null when there is no chat panel at all', () => {

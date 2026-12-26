@@ -457,7 +457,6 @@ html[data-kt-scheme='light'] .kt-translation-replace {
   font-family: var(--kt-font-ui);
   font-size: var(--kt-fs-md);
   color: var(--kt-text-2);
-  cursor: pointer;
   user-select: none;
   position: relative;
   z-index: 50;
@@ -887,6 +886,18 @@ html[data-kt-scheme='light'] .kt-src-flag {
 }
 html[data-kt-scheme='light'] .kt-retry {
   color: rgb(var(--kt-green-ink-rgb) / 0.9);
+}
+/* The lines of a clip lie on the video, white on black in both of Twitch's themes: the dark
+   palette's words serve there. Resolved again here, `:root` resolved them with the light ones. */
+html[data-kt-scheme='light'] [class*="chatColumn--"] {
+  --kt-text-rgb: 255 255 255;
+  --kt-muted-rgb: 159 166 173;
+  --kt-danger-rgb: 240 78 78;
+  --kt-green-ink-rgb: var(--kt-green-rgb);
+  --kt-text: rgb(var(--kt-text-rgb));
+  --kt-text-2: rgb(var(--kt-text-rgb) / 0.78);
+  --kt-muted: rgb(var(--kt-muted-rgb));
+  --kt-danger: rgb(var(--kt-danger-rgb));
 }
 html[data-kt-scheme='light'] .kt-float {
   background: var(--kt-veil);

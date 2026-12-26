@@ -54,6 +54,16 @@ export function vodRow(text: string, user = 'viewer_four', time = '0:05'): strin
   return `<li class="InjectLayout-sc-1i43xsx-0 iUNIaK"><div class="Layout-sc-1xcs6mc-0 gTtfg vod-message"><div class="Layout-sc-1xcs6mc-0 jylwjN vod-message__header"><div><button><div><p class="CoreText-sc-1txzju1-0 iZVuiT">${time}</p></div></button></div></div><div class="Layout-sc-1xcs6mc-0 YRvnc"><div class="Layout-sc-1xcs6mc-0 cFxJWE"><div class="Layout-sc-1xcs6mc-0 dmulkQ"><a class="tw-link video-chat__message-author" href="/${esc(user)}"><span><span class="chat-author__display-name" data-a-target="chat-message-username" data-a-user="${esc(user)}" data-test-selector="message-username">${esc(user)}</span></span></a><div class="Layout-sc-1xcs6mc-0 cqnpHZ video-chat__message"><span class="InjectLayout-sc-1i43xsx-0 jnPoKn">:</span><span class=""><span class="text-fragment" data-a-target="chat-message-text">${esc(text)}</span></span></div></div></div></div></div></li>`;
 }
 
+/** A clip's line over the video (clip page, 2026-12-26): no class or attribute names the row. */
+export function clipRow(text: string, user = 'viewer_eight', extra = ''): string {
+  return `<div class="Layout-sc-1xcs6mc-0 fCfPqd"><span class="CoreText-sc-1txzju1-0 eotgzE"><span><div class="InjectLayout-sc-1i43xsx-0 bvEAgn"><img alt="Subscriber badge" class="chat-badge" src="data:,"></div></span><span><span class="chat-author__display-name" data-a-target="chat-message-username" data-a-user="${esc(user)}" data-test-selector="message-username" style="color: rgb(139, 88, 255);">${esc(user)}</span></span><span class="InjectLayout-sc-1i43xsx-0 jnPoKn">:</span><span><span class="text-fragment" data-a-target="chat-message-text">${esc(text)}</span>${extra}</span></span></div>`;
+}
+
+/** An emote of a clip's line. */
+export function clipEmote(name: string): string {
+  return `<div class="Layout-sc-1xcs6mc-0 iWtEWD"><div class="InjectLayout-sc-1i43xsx-0 bohlnR"><div tabindex="0" class="Layout-sc-1xcs6mc-0 ggUGNq"><img alt="${esc(name)}" class="image--MnE5S chat-line__message--emote" src="data:,"></div></div></div>`;
+}
+
 /** RECON/7tv/vod: 7TV's patch of a replay row. */
 export function seventvVodRow(text: string, user = 'viewer_five', msgId = '59248f01-de96-4054-913b-3f04ddd6132f'): string {
   return `<div class="InjectLayout-sc-1i43xsx-0 iUNIaK seventv-chat-vod-message-patched"><div data-v-a886b5f1="" class="seventv-chat-vod-message-wrapper"><span class="seventv-chat-vod-message-timestamp">00:00</span><span class="seventv-user-message" msg-id="${msgId}" state="IDLE"><div class="seventv-chat-user"><span class="seventv-chat-user-username"><span><span>${esc(user)}</span></span></span></div><span>: </span><span class="seventv-chat-message-body"><span class="text-token">${esc(text)}</span></span></span></div></div>`;
@@ -69,7 +79,17 @@ export function seventvChat(rows: string): string {
   return `<div class="Layout-sc-1xcs6mc-0 jeukXd chat-room__content"><div tabindex="0" aria-label="Chat messages" class="chat-list--default"><seventv-container class="seventv-chat-list"><div class="scrollable-container seventv-chat-scroller"><div class="scrollable-contents"><div id="seventv-message-container" class="seventv-message-container"><main data-v-85115af9="" class="seventv-chat-list">${rows}</main></div></div></div></seventv-container></div></div>`;
 }
 
-/** The replay panel around VOD or clip rows. */
+/** The chat of m.twitch.tv (2026-12-26): only the wrapper of the page and the scroller have a name. */
+export function mobileChat(rows: string): string {
+  return `<main id="page-main-content-wrapper"><div class="Layout-sc-1xcs6mc-0 gOvLCO"><div class="Layout-sc-1xcs6mc-0 InjectLayout-sc-1i43xsx-0 cEeCjq" data-which="host"><div class=""></div><div class="scrollable-area" data-a-target="chat-scroller"><div class="Layout-sc-1xcs6mc-0 YitJG chat-scrollable-area__message-container" data-test-selector="chat-scrollable-area__message-container" role="log">${rows}</div></div></div></div></main>`;
+}
+
+/** The lines of a clip, at most a handful, in a block laid over the video. */
+export function clipChat(rows: string): string {
+  return `<div class="Layout-sc-1xcs6mc-0 bottom--ab12"><div class="Layout-sc-1xcs6mc-0 chatColumn--ab12 chatColumnDropped--ab12" style="--chat-drop: 0px;"><div aria-hidden="true" class="Layout-sc-1xcs6mc-0 ldKsHV">${rows}</div></div></div>`;
+}
+
+/** The replay panel around VOD rows. */
 export function replayChat(rows: string): string {
   return `<div class="Layout-sc-1xcs6mc-0 iGiUbs video-chat"><div class="video-chat__message-list-wrapper" tabindex="-1"><div class="Layout-sc-1xcs6mc-0 iEuTMk"><ul class="InjectLayout-sc-1i43xsx-0 gDoJZA">${rows}</ul></div></div></div>`;
 }

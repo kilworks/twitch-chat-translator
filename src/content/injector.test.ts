@@ -4,10 +4,12 @@ import { defaultSettings } from '~/shared/settings';
 import type { Settings } from '~/shared/settings';
 import type { TranslationResult } from '~/shared/types';
 import { HANDLED_SELECTOR, applyDisplayStyle, applyShowOriginal, armHoverTranslate, incrementFloatingCount, inject, markSkipped, mountFloatingBar, updateActiveProvider, removeAllArtifacts, showError, showLangBlocked, showLoading, showThrottleIndicator, showToast, unmountFloatingBar, updateFloatingBar } from './injector';
+import { CLIP_LIST_SELECTOR } from './platform/twitch';
 import { nativeChat } from './twitchFixtures';
 // Read from disk: vitest runs with CSS processing off, so `?inline` imports
 // resolve to an empty string and would make these assertions pass on anything.
 const injectCss = readFileSync('src/content/inject.css', 'utf8');
+const themeCss = readFileSync('src/shared/theme.css', 'utf8');
 
 const result = (translatedText: string): TranslationResult => ({
   messageId: '1',
@@ -538,6 +540,21 @@ describe('injector artifacts', () => {
       const panneau = ruleFor(injectCss, '.kt-lang-panel');
       expect(panneau).toMatch(/--kt-lp-accent:\s*var\(--kt-green-ink\)/);
       expect(panneau).not.toMatch(/#[0-9a-fA-F]{3}|rgba?\(/);
+    });
+
+    // The lines of a clip are white on the video whatever Twitch's theme: ink on paper vanished there.
+    it('keeps the dark palette on the lines of a clip in the light theme', () => {
+      const clip = ruleFor(injectCss, `html[data-kt-scheme='light'] ${CLIP_LIST_SELECTOR}`);
+      for (const token of ['text', 'muted']) {
+        const dark = new RegExp(`--kt-${token}-rgb: [\\d ]+;`).exec(themeCss)?.[0];
+        expect(dark).toBeTruthy();
+        expect(clip).toContain(dark);
+      }
+    });
+
+    it('shows a hand on the buttons of the bar only: the bar itself does nothing', () => {
+      expect(ruleFor(injectCss, '.kt-float')).not.toContain('cursor');
+      expect(ruleFor(injectCss, '.kt-float-power')).toContain('cursor: pointer');
     });
 
     // Control for the one above: the desktop must no longer decide anything.
