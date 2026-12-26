@@ -436,6 +436,19 @@ describe('what a Twitch tab may ask the worker', () => {
     expect((await ask({ type: 'cache.clear' }, OPTIONS_PAGE)).type).toBe('ack');
   });
 
+  it('hands a Twitch tab the spelling tables of the package, and no other file', async () => {
+    const { ask } = await loadWorker(stored, key);
+    await settle();
+    const read: string[] = [];
+    vi.stubGlobal('fetch', async (url: string) => (read.push(url), { ok: true, text: async () => 'table' }));
+    expect(await ask({ type: 'spelling.table', lang: 'el' }, TWITCH_TAB)).toEqual({ type: 'spelling.table', payload: 'table' });
+    for (const lang of ['fr', '../manifest', 12, undefined]) {
+      expect(await ask({ type: 'spelling.table', lang } as unknown as RuntimeMessage, TWITCH_TAB)).toEqual({ type: 'spelling.table', payload: undefined });
+    }
+    expect(read).toHaveLength(1);
+    expect(read[0]).toMatch(/spelling\/el\.txt$/);
+  });
+
   it('answers lid.detect for valid strings and rejects oversized or non-string payloads', async () => {
     const { ask } = await loadWorker(stored, key);
     await settle();
