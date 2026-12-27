@@ -326,6 +326,13 @@ async function main(): Promise<void> {
   }
   localEngine.onChange(refreshChip);
 
+  const paintBar = (): void => updateFloatingBar(vueLocale(), isWaiting(), !settings.enabled);
+  /** A change made on the bar, which shows it before it is written: refused (sync quota), the bar goes back to what is true. */
+  const patchFromBar = (patch: Partial<Settings>): void =>
+    void patchSettings(patch).catch(() => {
+      if (!estOrphelin()) paintBar();
+    });
+
   let barPolling = false;
   function mountBar(): void {
     if (!settings.showFloatingBar) return;
@@ -353,7 +360,7 @@ async function main(): Promise<void> {
             const slug = currentSlug;
             // Hors d'une chaine il n'y a rien a mettre en pause localement, donc
             // le bouton retombe sur l'interrupteur general.
-            if (!slug) return void patchSettings({ enabled });
+            if (!slug) return patchFromBar({ enabled });
             // Switched off for every channel (popup, shortcut): on here means on again, or the
             // bar read "Translating" over a chat nothing reads.
             const general = enabled && !settings.enabled ? { enabled } : {};
@@ -364,15 +371,16 @@ async function main(): Promise<void> {
               // Paused before manual start was chosen: starting it here lifts that too.
               const resume = enabled && settings.pausedChannels.includes(slug) ? { pausedChannels: sansElle } : {};
               const patch = { ...general, ...resume };
-              if (Object.keys(patch).length > 0) void patchSettings(patch);
+              if (Object.keys(patch).length > 0) patchFromBar(patch);
               return;
             }
-            void patchSettings({
-              ...general,
-              pausedChannels: enabled
-                ? sansElle
-                : [slug, ...sansElle].slice(0, PAUSED_CHANNELS_MAX),
-            });
+            // Full: dropping the oldest would turn that channel back on without a word.
+            if (!enabled && sansElle.length >= PAUSED_CHANNELS_MAX) {
+              paintBar();
+              showToast(localised('barPausedFull', 'Not paused: $N$ channels are already paused', [String(sansElle.length)]));
+              return;
+            }
+            patchFromBar({ ...general, pausedChannels: enabled ? sansElle : [slug, ...sansElle] });
           },
           // Picking on the bar seeds the favourites, the same way picking in
           // the composer already did. That is the whole configuration step for
@@ -380,7 +388,7 @@ async function main(): Promise<void> {
           // switches between rise to the top by being used, and nobody has to
           // go and declare them on a settings page.
           onTargetLang: (targetLang) =>
-            void patchSettings({
+            patchFromBar({
               targetLang,
               ...(settings.rememberChannelLang && currentSlug
                 ? {
@@ -405,7 +413,7 @@ async function main(): Promise<void> {
           },
           onUsageAnswer: (share) => void patchSettings({ usageStats: share, usageStatsAsked: true }),
           onHelpAsked: () => void patchSettings({ helpAsked: true }),
-        }, isWaiting());
+        }, isWaiting(), !settings.enabled);
         refreshChip();
         barPolling = false;
         return;
@@ -556,7 +564,7 @@ async function main(): Promise<void> {
     const vue = vueLocale(settings, slug);
     pipeline.updateSettings(vue);
     compose.updateSettings(vue);
-    updateFloatingBar(vue, isWaiting());
+    updateFloatingBar(vue, isWaiting(), !settings.enabled);
 
     if (!slug) {
       observer.stop();
@@ -859,7 +867,7 @@ async function main(): Promise<void> {
     // Ahead of everything that redraws below, so the bar and the chip come back
     // in the language that was just chosen rather than one change late.
     const locale = setContentLocale(next.uiLang);
-    updateFloatingBar(vue, isWaiting());
+    updateFloatingBar(vue, isWaiting(), !settings.enabled);
     applyShowOriginal(next.showOriginal);
     applyDisplayStyle(next.displayStyle);
     // Off takes every kept line away at once.
@@ -868,7 +876,7 @@ async function main(): Promise<void> {
     refreshChip();
     void loadChatTable(locale).then(() => {
       if (estOrphelin()) return;
-      updateFloatingBar(vueLocale(), isWaiting());
+      paintBar();
       refreshChip();
       relabelKept(document);
     });
