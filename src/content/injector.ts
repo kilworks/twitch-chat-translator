@@ -57,9 +57,13 @@ export function showToast(message: string): void {
   if (existing) existing.remove();
   const el = document.createElement('div');
   el.className = 'kt-toast';
-  el.dir = chatDir(); // "Ctrl+V" inside a right-to-left sentence stays where it was written
   el.setAttribute('role', 'status');
-  el.textContent = message;
+  // The direction goes on the sentence, so "Ctrl+V" stays where it was written. On the notice it
+  // would flip its inset too, and send it across the page from the chat.
+  const text = document.createElement('div');
+  text.dir = chatDir();
+  text.textContent = message;
+  el.appendChild(text);
   document.body.appendChild(el);
   setTimeout(() => el.remove(), 3200);
 }
