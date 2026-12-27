@@ -33,12 +33,6 @@
    "messages": 3,
    "channels": 1,
    "known": true
-  },
-  {
-   "login": "bausenbot",
-   "messages": 2,
-   "channels": 1,
-   "known": false
   }
  ],
  "knownChecked": [
