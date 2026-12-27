@@ -80,7 +80,7 @@ egyetlen valódi ember beceneve sem.</sub>
 Töltsd le a böngésződnek való zipet a [Releases](https://github.com/kilworks/twitch-chat-translator/releases/latest) oldalról, és csomagold ki.
 
 - Chrome, Brave, Edge (`…-chromium.zip`): nyisd meg a `chrome://extensions` oldalt, kapcsold be a fejlesztői módot, kattints a Kicsomagolt betöltése gombra, válaszd ki a mappát.
-- Firefox 121+ (`…-firefox.zip`): nyisd meg az `about:debugging#/runtime/this-firefox` oldalt, kattints az Ideiglenes bővítmény betöltése gombra, válaszd a `manifest.json` fájlt.
+- Firefox 128+ (`…-firefox.zip`): nyisd meg az `about:debugging#/runtime/this-firefox` oldalt, kattints az Ideiglenes bővítmény betöltése gombra, válaszd a `manifest.json` fájlt.
   A Firefox újraindításkor elfelejti az ideiglenes bővítményt.
 
 Az így telepített példány nem frissül magától: ha van újabb verzió, az ikonján jelvény jelenik meg, a felugró

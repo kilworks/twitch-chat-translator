@@ -80,7 +80,7 @@ resnične osebe.</sub>
 Prenesite zip za svoj brskalnik iz [Releases](https://github.com/kilworks/twitch-chat-translator/releases/latest) in ga razpakirajte.
 
 - Chrome, Brave, Edge (`…-chromium.zip`): odprite `chrome://extensions`, vklopite razvijalski način, kliknite Naloži razpakirano, izberite mapo.
-- Firefox 121+ (`…-firefox.zip`): odprite `about:debugging#/runtime/this-firefox`, kliknite Naloži začasni dodatek, izberite `manifest.json`.
+- Firefox 128+ (`…-firefox.zip`): odprite `about:debugging#/runtime/this-firefox`, kliknite Naloži začasni dodatek, izberite `manifest.json`.
   Firefox ob ponovnem zagonu pozabi začasni dodatek.
 
 Tako nameščena kopija se ne posodablja sama: ko obstaja novejša različica, se na njeni ikoni pokaže značka,

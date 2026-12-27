@@ -82,7 +82,7 @@
 Κατέβασε το zip για το πρόγραμμα περιήγησής σου από τα [Releases](https://github.com/kilworks/twitch-chat-translator/releases/latest) και αποσυμπίεσέ το.
 
 - Chrome, Brave, Edge (`…-chromium.zip`): άνοιξε `chrome://extensions`, ενεργοποίησε τη λειτουργία προγραμματιστή, πάτα Load unpacked και διάλεξε τον φάκελο.
-- Firefox 121+ (`…-firefox.zip`): άνοιξε `about:debugging#/runtime/this-firefox`, πάτα Load Temporary Add-on και διάλεξε το `manifest.json`.
+- Firefox 128+ (`…-firefox.zip`): άνοιξε `about:debugging#/runtime/this-firefox`, πάτα Load Temporary Add-on και διάλεξε το `manifest.json`.
   Το Firefox ξεχνά ένα προσωρινό πρόσθετο όταν επανεκκινεί.
 
 Ένα αντίγραφο που εγκαθίσταται έτσι δεν ενημερώνεται μόνο του: το εικονίδιό του δείχνει σήμα όταν υπάρχει νεότερη

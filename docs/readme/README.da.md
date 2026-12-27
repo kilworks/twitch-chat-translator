@@ -77,7 +77,7 @@ beskederne er opfundet, og oversættelserne besvares lokalt, så intet rigtigt b
 Hent zip-filen til din browser fra [Releases](https://github.com/kilworks/twitch-chat-translator/releases/latest) og pak den ud.
 
 - Chrome, Brave, Edge (`…-chromium.zip`): åbn `chrome://extensions`, slå Udviklertilstand til, klik på Indlæs upakket og vælg mappen.
-- Firefox 121+ (`…-firefox.zip`): åbn `about:debugging#/runtime/this-firefox`, klik på Indlæs midlertidigt tilføjelsesprogram og vælg `manifest.json`.
+- Firefox 128+ (`…-firefox.zip`): åbn `about:debugging#/runtime/this-firefox`, klik på Indlæs midlertidigt tilføjelsesprogram og vælg `manifest.json`.
   Firefox glemmer et midlertidigt tilføjelsesprogram, når det genstarter.
 
 En kopi installeret på den måde opdaterer ikke sig selv: Dens ikon viser et badge, når der findes en nyere

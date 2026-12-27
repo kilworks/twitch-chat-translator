@@ -77,7 +77,7 @@ messages sont fictifs et les traductions sont servies en local, donc aucun pseud
 Télécharge le zip de ton navigateur sur [Releases](https://github.com/kilworks/twitch-chat-translator/releases/latest) et décompresse-le.
 
 - Chrome, Brave, Edge (`…-chromium.zip`) : ouvre `chrome://extensions`, active le mode développeur, clique sur Charger l'extension non empaquetée, choisis le dossier.
-- Firefox 121+ (`…-firefox.zip`) : ouvre `about:debugging#/runtime/this-firefox`, clique sur Charger un module complémentaire temporaire, choisis `manifest.json`.
+- Firefox 128+ (`…-firefox.zip`) : ouvre `about:debugging#/runtime/this-firefox`, clique sur Charger un module complémentaire temporaire, choisis `manifest.json`.
   Firefox oublie un module temporaire quand il redémarre.
 
 Une copie installée ainsi ne se met pas à jour toute seule : son icône affiche un badge quand une version plus

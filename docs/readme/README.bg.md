@@ -78,7 +78,7 @@
 Свалете zip архива за своя браузър от [Releases](https://github.com/kilworks/twitch-chat-translator/releases/latest) и го разархивирайте.
 
 - Chrome, Brave, Edge (`…-chromium.zip`): отворете `chrome://extensions`, включете режима за разработчици, натиснете Load unpacked и изберете папката.
-- Firefox 121+ (`…-firefox.zip`): отворете `about:debugging#/runtime/this-firefox`, натиснете Load Temporary Add-on и изберете `manifest.json`.
+- Firefox 128+ (`…-firefox.zip`): отворете `about:debugging#/runtime/this-firefox`, натиснете Load Temporary Add-on и изберете `manifest.json`.
   Firefox забравя временното разширение, когато се рестартира.
 
 Копие, инсталирано по този начин, не се обновява само: иконата му показва значка, когато има по-нова версия,

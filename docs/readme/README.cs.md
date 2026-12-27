@@ -78,7 +78,7 @@ skutečného člověka.</sub>
 Stáhněte zip pro svůj prohlížeč z [Releases](https://github.com/kilworks/twitch-chat-translator/releases/latest) a rozbalte ho.
 
 - Chrome, Brave, Edge (`…-chromium.zip`): otevřete `chrome://extensions`, zapněte Režim pro vývojáře, klikněte na Načíst rozbalené a vyberte složku.
-- Firefox 121+ (`…-firefox.zip`): otevřete `about:debugging#/runtime/this-firefox`, klikněte na Načíst dočasný doplněk a vyberte `manifest.json`.
+- Firefox 128+ (`…-firefox.zip`): otevřete `about:debugging#/runtime/this-firefox`, klikněte na Načíst dočasný doplněk a vyberte `manifest.json`.
   Firefox si dočasný doplněk po restartu nepamatuje.
 
 Takto nainstalovaná kopie se sama neaktualizuje. Když existuje novější verze, ukáže její ikona odznak

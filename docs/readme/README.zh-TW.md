@@ -68,7 +68,7 @@
 從 [Releases](https://github.com/kilworks/twitch-chat-translator/releases/latest) 下載適用於你瀏覽器的 zip 並解壓縮。
 
 - Chrome、Brave、Edge（`…-chromium.zip`）：打開 `chrome://extensions`，開啟開發人員模式，按一下「載入未封裝項目」，選擇該資料夾。
-- Firefox 121+（`…-firefox.zip`）：打開 `about:debugging#/runtime/this-firefox`，按一下「載入暫時性附加元件」，選擇 `manifest.json`。
+- Firefox 128+（`…-firefox.zip`）：打開 `about:debugging#/runtime/this-firefox`，按一下「載入暫時性附加元件」，選擇 `manifest.json`。
   Firefox 重新啟動後會忘掉暫時性附加元件。
 
 這樣安裝的版本不會自動更新：有新版本時，圖示會出現徽章，

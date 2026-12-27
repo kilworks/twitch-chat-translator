@@ -34,14 +34,14 @@ You load it as an "unpacked extension".
 
 Open a Twitch stream and you're ready.
 
-### Firefox (121+)
+### Firefox (128+)
 
 1. Unzip `twitch-chat-translator-...-firefox.zip`.
 2. Open **`about:debugging#/runtime/this-firefox`**.
 3. Click **Load Temporary Add-on...** and select the **`manifest.json`** in the unzipped folder.
 4. Open a Twitch stream: you're ready.
 
-> **Temporary install:** Firefox removes it when you restart the browser. Requires **Firefox 121+**.
+> **Temporary install:** Firefox removes it when you restart the browser. Requires **Firefox 128+**.
 
 ---
 

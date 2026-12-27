@@ -79,7 +79,7 @@ persoane reale nu ajunge pe această pagină.</sub>
 Descarcă zipul pentru browserul tău de la [Releases](https://github.com/kilworks/twitch-chat-translator/releases/latest) și dezarhivează-o.
 
 - Chrome, Brave, Edge (`…-chromium.zip`): deschide `chrome://extensions`, pornește modul dezvoltator, dă clic pe Load unpacked și alege folderul.
-- Firefox 121+ (`…-firefox.zip`): deschide `about:debugging#/runtime/this-firefox`, dă clic pe Load Temporary Add-on și alege `manifest.json`.
+- Firefox 128+ (`…-firefox.zip`): deschide `about:debugging#/runtime/this-firefox`, dă clic pe Load Temporary Add-on și alege `manifest.json`.
   Firefox uită un supliment temporar când repornește.
 
 O copie instalată așa nu se actualizează singură: pictograma ei afișează o insignă când există o versiune mai

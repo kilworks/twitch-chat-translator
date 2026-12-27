@@ -76,7 +76,7 @@
 உன் பிரவுசருக்கான zip-ஐ [Releases](https://github.com/kilworks/twitch-chat-translator/releases/latest) பக்கத்திலிருந்து டவுன்லோடு செய்து அன்சிப் பண்ணு.
 
 - Chrome, Brave, Edge (`…-chromium.zip`): `chrome://extensions` திற, Developer mode ஆன் செய், Load unpacked கிளிக் செய், ஃபோல்டரைத் தேர்ந்தெடு.
-- Firefox 121+ (`…-firefox.zip`): `about:debugging#/runtime/this-firefox` திற, Load Temporary Add-on கிளிக் செய், `manifest.json`-ஐத் தேர்ந்தெடு.
+- Firefox 128+ (`…-firefox.zip`): `about:debugging#/runtime/this-firefox` திற, Load Temporary Add-on கிளிக் செய், `manifest.json`-ஐத் தேர்ந்தெடு.
   Firefox ரீஸ்டார்ட் ஆனால் தற்காலிக ஆட்-ஆனை மறந்துவிடும்.
 
 இப்படி இன்ஸ்டால் செய்த காப்பி தானாக அப்டேட் ஆகாது: புதிய வெர்ஷன் இருந்தால் அதன் ஐகானில்

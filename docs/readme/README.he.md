@@ -79,7 +79,7 @@
 הורד את קובץ ה-zip המתאים לדפדפן שלך מ-[Releases](https://github.com/kilworks/twitch-chat-translator/releases/latest) וחלץ אותו.
 
 - Chrome, Brave, Edge (`…-chromium.zip`): פתח את `chrome://extensions`, הפעל מצב מפתח, לחץ על טען פריט נעול (Load unpacked) ובחר את התיקייה.
-- Firefox 121+ (`…-firefox.zip`): פתח את `about:debugging#/runtime/this-firefox`, לחץ על טען תוסף זמני (Load Temporary Add-on) ובחר את `manifest.json`.
+- Firefox 128+ (`…-firefox.zip`): פתח את `about:debugging#/runtime/this-firefox`, לחץ על טען תוסף זמני (Load Temporary Add-on) ובחר את `manifest.json`.
   Firefox שוכח תוסף זמני כשהוא מופעל מחדש.
 
 עותק שהותקן כך לא מתעדכן לבד: על הסמל שלו מופיע תג כשיוצאת גרסה חדשה יותר, והחלון הקופץ מקשר לגרסה האחרונה.

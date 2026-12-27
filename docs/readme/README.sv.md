@@ -77,7 +77,7 @@ på den här sidan.</sub>
 Ladda ner zip-filen för din webbläsare från [Releases](https://github.com/kilworks/twitch-chat-translator/releases/latest) och packa upp den.
 
 - Chrome, Brave, Edge (`…-chromium.zip`): öppna `chrome://extensions`, slå på Utvecklarläge, klicka på Läs in okomprimerat tillägg och välj mappen.
-- Firefox 121+ (`…-firefox.zip`): öppna `about:debugging#/runtime/this-firefox`, klicka på Läs in tillfälligt tillägg och välj `manifest.json`.
+- Firefox 128+ (`…-firefox.zip`): öppna `about:debugging#/runtime/this-firefox`, klicka på Läs in tillfälligt tillägg och välj `manifest.json`.
   Firefox glömmer ett tillfälligt tillägg när det startar om.
 
 En kopia som installerats så uppdaterar sig inte själv: Dess ikon visar ett märke när en nyare version finns,

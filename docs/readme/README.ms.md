@@ -77,7 +77,7 @@ adalah rekaan dan terjemahannya dijawab secara setempat, jadi tiada nama penggun
 Muat turun zip untuk pelayar anda daripada [Releases](https://github.com/kilworks/twitch-chat-translator/releases/latest) dan nyahzipkannya.
 
 - Chrome, Brave, Edge (`…-chromium.zip`): buka `chrome://extensions`, hidupkan Developer mode, klik Load unpacked, pilih folder itu.
-- Firefox 121+ (`…-firefox.zip`): buka `about:debugging#/runtime/this-firefox`, klik Load Temporary Add-on, pilih `manifest.json`.
+- Firefox 128+ (`…-firefox.zip`): buka `about:debugging#/runtime/this-firefox`, klik Load Temporary Add-on, pilih `manifest.json`.
   Firefox melupakan add-on sementara apabila ia dimulakan semula.
 
 Salinan yang dipasang begini tidak mengemas kini sendiri: ikonnya memaparkan lencana apabila versi lebih baharu wujud, dan
