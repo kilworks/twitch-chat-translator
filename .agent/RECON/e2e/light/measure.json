@@ -29,11 +29,6 @@
    "scheme": "light",
    "chatTheme": "chat-theme-light",
    "minContrast": 6.48,
-   "sample": [
-    "レラはなんて美しいんだろう。楽しむ！⟳",
-    "雌犬はうんちくそー⟳",
-    "素敵な兄弟を持ってください⟳"
-   ],
    "reasons": [
     [
      "Not translated: it is shorter than your 2 character minimum",

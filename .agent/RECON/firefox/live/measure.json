@@ -53,11 +53,6 @@
    "errors": 0,
    "loading": 1,
    "visibility": "visible",
-   "sampleText": [
-    "ya va el TTS?",
-    "Acabo de llegar, que haces tan guapito c",
-    "no te vas a cortar el pelo?"
-   ],
    "family": "native"
   },
   {
@@ -110,11 +105,6 @@
    "errors": 0,
    "loading": 1,
    "visibility": "visible",
-   "sampleText": [
-    "eso se desbloquea a la vuelta de los san",
-    "cuzz this is for the raza ",
-    "Parece la cúpula del eptein xdddd"
-   ],
    "family": "7tv"
   },
   {
@@ -168,11 +158,6 @@
    "errors": 0,
    "loading": 2,
    "visibility": "visible",
-   "sampleText": [
-    "Yo sería una Sandía o un Melón pero de l",
-    "parece un coño",
-    "No habia que ser tan específico ehhh "
-   ],
    "family": "native"
   },
   {
@@ -229,11 +214,6 @@
    "errors": 4,
    "loading": 9,
    "visibility": "visible",
-   "sampleText": [
-    "Si si",
-    "todo al caballo verde",
-    "deberias y a apostar todo"
-   ],
    "family": "native"
   },
   {
@@ -284,11 +264,6 @@
    "errors": 0,
    "loading": 2,
    "visibility": "visible",
-   "sampleText": [
-    "El corte de pelo",
-    "Estas haciendo a Orslok?",
-    "pelate"
-   ],
    "family": "7tv"
   },
   {
@@ -337,11 +312,6 @@
    "errors": 0,
    "loading": 2,
    "visibility": "visible",
-   "sampleText": [
-    "y entra ",
-    "y los  caballos?",
-    "Donde me corto"
-   ],
    "family": "7tv"
   },
   {
@@ -395,11 +365,6 @@
    "errors": 0,
    "loading": 7,
    "visibility": "visible",
-   "sampleText": [
-    "JAJAJJAJJAJAJ",
-    "BOBOBO",
-    "valderrama"
-   ],
    "family": "native"
   },
   {
@@ -458,11 +423,6 @@
    "errors": 0,
    "loading": 2,
    "visibility": "visible",
-   "sampleText": [
-    "pareces un chupachu de limon",
-    "El casco de la moto integrao",
-    "y ese afro de virgo"
-   ],
    "family": "7tv"
   }
  ]

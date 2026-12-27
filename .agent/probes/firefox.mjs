@@ -96,7 +96,6 @@ const MEASURE = `(async () => {
       .map((e) => e.getAttribute('title').slice(0, 60))
       .reduce((m, t) => ((m[t] = (m[t] ?? 0) + 1), m), {})).sort((a, b) => b[1] - a[1]).slice(0, 6),
     errors: q('.kt-error'), loading: q('.kt-loading, [class*="kt-loading"]'), visibility: document.visibilityState,
-    sampleText: [...document.querySelectorAll('[data-kt-id] [data-a-target="chat-message-text"], [data-kt-id] .text-token')].slice(-3).map((e) => e.textContent.slice(0, 40)),
   });
 })()`;
 
