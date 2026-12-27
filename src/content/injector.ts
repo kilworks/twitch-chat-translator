@@ -13,7 +13,7 @@ import {
 import { CHAT_PANEL_SELECTOR, findChatPanel } from './selectors';
 import { THEME_DARK_SELECTOR, THEME_LIGHT_SELECTOR } from './platform/twitch';
 import { firstKept } from './kept';
-import { msg } from './msg';
+import { chatDir, msg } from './msg';
 import { EXT_NAME } from '~/shared/constants';
 import { channelBlockedBy } from './filters';
 import { channelFromPath as extractChannelSlug } from './platform';
@@ -58,7 +58,12 @@ export function showToast(message: string): void {
   const el = document.createElement('div');
   el.className = 'kt-toast';
   el.setAttribute('role', 'status');
-  el.textContent = message;
+  // The direction goes on the sentence, so "Ctrl+V" stays where it was written. On the notice it
+  // would flip its inset too, and send it across the page from the chat.
+  const text = document.createElement('div');
+  text.dir = chatDir();
+  text.textContent = message;
+  el.appendChild(text);
   document.body.appendChild(el);
   setTimeout(() => el.remove(), 3200);
 }
@@ -556,6 +561,7 @@ function showUsageAsk(bar: HTMLElement): void {
   const ask = document.createElement('section');
   ask.id = USAGE_ASK_ID;
   ask.className = 'kt-ask';
+  ask.dir = chatDir();
   const title = document.createElement('strong');
   title.textContent = msg('usageAskTitle', 'Help improve $NAME$?', [EXT_NAME]);
   ask.setAttribute('aria-label', title.textContent);
@@ -600,6 +606,7 @@ function showHelpAsk(bar: HTMLElement): void {
   const ask = document.createElement('section');
   ask.id = HELP_ASK_ID;
   ask.className = 'kt-ask';
+  ask.dir = chatDir();
   const title = document.createElement('strong');
   title.textContent = msg('helpAskTitle', 'Seen a wrong translation?');
   ask.setAttribute('aria-label', title.textContent);
