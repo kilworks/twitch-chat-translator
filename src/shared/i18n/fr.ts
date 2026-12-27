@@ -284,4 +284,10 @@ export const fr: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Prend aussi f1sh et fiiish. Une étoile à la fin prend tous les mots qui commencent pareil : viewbot*",
   "The exported file contains channel names: check it before you share it.": "Le fichier exporté contient des noms de chaînes : vérifiez-le avant de le partager.",
   "characters used": "caractères utilisés",
+  "Access to Twitch is turned off. The chat cannot be translated without it.": "L'accès à Twitch est retiré. Sans lui, le chat ne peut pas être traduit.",
+  "Access to Twitch is off. It can be turned on in the browser's extension settings.": "L'accès à Twitch est retiré. Il se réactive dans les réglages des extensions du navigateur.",
+  "Access to Twitch is back on.": "L'accès à Twitch est rétabli.",
+  "Reload this tab to translate its chat.": "Recharge cet onglet pour traduire son chat.",
+  "Allow access": "Autoriser l'accès",
+  "Reload": "Recharger",
 };

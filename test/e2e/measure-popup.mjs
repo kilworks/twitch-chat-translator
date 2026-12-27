@@ -94,6 +94,15 @@ const STATES = {
   // An update is offered: its link takes the place of the day's numbers (the
   // engines stay), and the stats question waits (both on top: 612 to 642px).
   update: { url: 'https://www.twitch.tv/kt_pause', asked: false, paused: false, fresh: false, update: true, needs: [], bans: ['ask'] },
+  // The site taken away from the extension: one card, over a pause and an offered update.
+  //   noaccess   first opening; the tab's address is hidden
+  //   refused    asked, and refused: the longer text, the button still there
+  //   reload     given back, and the tab's chat does not answer
+  //   back       given back, and it does: the pause card returns beside it
+  noaccess: { url: undefined, asked: false, paused: true, fresh: true, update: true, access: 'off', needs: ['allow'], bans: ['ask', 'resume', 'openTwitch'] },
+  refused: { url: undefined, asked: true, paused: true, fresh: false, update: true, access: 'refused', needs: ['allow'], bans: ['resume'] },
+  reload: { url: 'https://www.twitch.tv/kt_pause', asked: true, paused: true, fresh: false, update: true, access: 'reload', needs: ['reload'], bans: ['allow', 'resume'] },
+  back: { url: 'https://www.twitch.tv/kt_pause', asked: true, paused: true, fresh: false, update: true, access: 'back', needs: ['resume'], bans: ['allow', 'reload'] },
 };
 
 // Every key the schema defines, from the schema itself, as snapshot.mjs does:
@@ -147,18 +156,26 @@ function shim([locale, st, defaults]) {
       default: return { type: 'ok' };
     }
   };
+  let open = !st.access;
+  const onAdded = [];
+  // The access is given back by the script below, once the popup has mounted without it.
+  globalThis.__ktGiveBack = () => { open = true; for (const l of onAdded) l({}); };
   globalThis.chrome = {
-    runtime: { getManifest: () => ({ version: '0.0.0' }), openOptionsPage() {}, getURL: (p) => `chrome-extension://kt/${p}`,
+    permissions: { contains: async () => open, request: async () => { seen.push('allow'); return false; },
+      onAdded: { addListener: (l) => onAdded.push(l), removeListener() {} }, onRemoved: noop },
+    runtime: { getManifest: () => ({ version: '0.0.0', host_permissions: ['https://www.twitch.tv/*'], content_scripts: [{ matches: ['https://www.twitch.tv/*'] }] }), openOptionsPage() {}, getURL: (p) => `chrome-extension://kt/${p}`,
       lastError: undefined, onMessage: noop,
       sendMessage: (m, cb) => { const r = reply(m); if (typeof cb === 'function') { cb(r); return; } return Promise.resolve(r); } },
     storage: { sync: { get: async () => ({}), set: async () => {} },
       local: { get: async () => ({}), set: async () => {} }, onChanged: noop },
     i18n: { getUILanguage: () => locale, getMessage: () => '' },
     tabs: {
+      reload: async () => { seen.push('reload'); },
       query: async () => [{ id: 1, url: st.url }],
       // The popup asks the tab's content script only once it has read a Twitch
       // channel from the URL: proof that an on-site state was measured on site.
       sendMessage: async (_id, m) => {
+        if (st.access === 'reload') throw new Error('no script');
         seen.push('onsite');
         return m?.type === 'filter.langBlocked' ? { count: st.langBlocked ?? 0 } : undefined;
       },
@@ -187,6 +204,11 @@ async function measure([name, st, locale]) {
     await page.addInitScript(shim, [locale, st, DEFAULTS]);
     await page.goto(`http://localhost:${port}/src/popup/index.html`);
     await page.waitForTimeout(1300);
+    if (st.access === 'refused') await page.locator('[aria-live] button.kt-btn').click();
+    if (st.access === 'reload' || st.access === 'back') await page.evaluate(() => globalThis.__ktGiveBack());
+    // The popup gives the script 3 s to answer before it asks for a reload.
+    if (st.access === 'reload') await page.locator('[aria-live] button.kt-btn').waitFor({ timeout: 10000 });
+    await page.waitForTimeout(st.access ? 100 : 0);
     const h = await page.evaluate(() => document.body.scrollHeight);
     if (SHOTS) {
       fs.mkdirSync(SHOTS, { recursive: true });
@@ -201,7 +223,7 @@ async function measure([name, st, locale]) {
     });
     // Every state but the off-site first run must have been rendered on site (T-1:
     // a kick.com URL here measured the off-site popup from 1.0.0 to 1.0.4).
-    const needs = /^https:\/\/example\.com\//.test(st.url) ? st.needs : [...st.needs, 'onsite'];
+    const needs = st.access || /^https:\/\/example\.com\//.test(st.url) ? st.needs : [...st.needs, 'onsite'];
     const missing = needs.filter((n) => !seen.includes(n));
     if (missing.length) muettes.push(`${name}/${locale} (${missing.join('+')})`);
     const banned = (st.bans ?? []).filter((n) => seen.includes(n));

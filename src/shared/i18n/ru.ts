@@ -284,4 +284,10 @@ export const ru: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Находит и f1sh, и fiiish. Звёздочка в конце находит все слова с таким же началом: viewbot*",
   "The exported file contains channel names: check it before you share it.": "Экспортированный файл содержит названия каналов: проверьте его, прежде чем поделиться им.",
   "characters used": "использовано символов",
+  "Access to Twitch is turned off. The chat cannot be translated without it.": "Доступ к Twitch отключён. Без него чат нельзя перевести.",
+  "Access to Twitch is off. It can be turned on in the browser's extension settings.": "Доступ к Twitch отключён. Его можно включить в настройках расширений браузера.",
+  "Access to Twitch is back on.": "Доступ к Twitch снова включён.",
+  "Reload this tab to translate its chat.": "Перезагрузите эту вкладку, чтобы её чат переводился.",
+  "Allow access": "Разрешить доступ",
+  "Reload": "Перезагрузить",
 };

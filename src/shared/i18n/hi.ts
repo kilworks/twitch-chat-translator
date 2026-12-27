@@ -284,4 +284,10 @@ export const hi: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "f1sh और fiiish भी पकड़ता है। अंत में तारा लगाने पर वैसे ही शुरू होने वाला हर शब्द पकड़ा जाता है: viewbot*",
   "The exported file contains channel names: check it before you share it.": "निर्यात की गई फ़ाइल में चैनल नाम हैं: इसे साझा करने से पहले इसकी जांच करें।",
   "characters used": "इस्तेमाल हुए अक्षर",
+  "Access to Twitch is turned off. The chat cannot be translated without it.": "Twitch का एक्सेस बंद है। इसके बिना चैट का अनुवाद नहीं हो सकता।",
+  "Access to Twitch is off. It can be turned on in the browser's extension settings.": "Twitch का एक्सेस बंद है। इसे ब्राउज़र की एक्सटेंशन सेटिंग में चालू किया जा सकता है।",
+  "Access to Twitch is back on.": "Twitch का एक्सेस फिर से चालू है।",
+  "Reload this tab to translate its chat.": "इस टैब की चैट का अनुवाद करने के लिए इसे फिर से लोड करें।",
+  "Allow access": "एक्सेस दें",
+  "Reload": "फिर से लोड करें",
 };

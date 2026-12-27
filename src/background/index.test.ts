@@ -71,6 +71,8 @@ const EXT = 'chrome-extension://abcdefghijklmnop/';
 const TWITCH_TAB: chrome.runtime.MessageSender = { tab: { id: 1 } as chrome.tabs.Tab, url: 'https://www.twitch.tv/somechannel' };
 const OPTIONS_PAGE: chrome.runtime.MessageSender = { url: `${EXT}src/options/index.html` };
 
+let onAccess: ((p: chrome.permissions.Permissions) => void) | undefined;
+
 async function loadWorker(
   sync: Record<string, unknown>,
   local: Record<string, unknown>,
@@ -125,6 +127,7 @@ async function loadWorker(
     commands: { onCommand: { addListener: () => undefined } },
     tabs: { query: async (q: unknown) => (queries.push(q), [{ id: 7 }]), sendMessage: async (id: number, m: unknown) => void sent.push([id, m]) },
     scripting: { executeScript: async () => [] },
+    permissions: { onAdded: { addListener: (l: typeof onAccess) => (onAccess = l) } },
   });
   vi.resetModules();
   await import('./index');
@@ -141,6 +144,26 @@ const settle = async (): Promise<void> => {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+});
+
+// Access to the site given back: pages already open stayed without a script until a reload nobody asked for.
+describe('access to the site given back', () => {
+  it('puts the script back in every open tab, and only for the site itself', async () => {
+    await loadWorker({}, {});
+    await settle();
+    const onAdded = onAccess!;
+    const run = vi.fn(async () => []);
+    chrome.scripting.executeScript = run as never;
+    chrome.runtime.getManifest = () => ({ content_scripts: [{ matches: ['https://www.twitch.tv/*'], js: ['c.js'] }] }) as never;
+    chrome.tabs.query = (async () => [{ id: 7 }, { id: 8 }, { id: 9, discarded: true }]) as never;
+    onAdded({ origins: ['https://api.deepl.com/*'] });
+    onAdded({ permissions: ['storage'] });
+    await settle();
+    expect(run).not.toHaveBeenCalled();
+    onAdded({ origins: ['https://www.twitch.tv/*'] });
+    await settle();
+    expect(run.mock.calls).toEqual([7, 8].map((tabId) => [{ target: { tabId }, files: ['c.js'] }]));
+  });
 });
 
 describe('worker start with a DeepL key on the device', () => {

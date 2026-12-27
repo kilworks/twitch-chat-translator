@@ -284,4 +284,10 @@ export const tl: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Nahuhuli rin ang f1sh at fiiish. Sa bituin sa dulo, nahuhuli ang lahat ng salitang pareho ang simula: viewbot*",
   "The exported file contains channel names: check it before you share it.": "Ang na-export na file ay naglalaman ng mga pangalan ng channel: suriin ito bago mo ito ibahagi.",
   "characters used": "nagamit na character",
+  "Access to Twitch is turned off. The chat cannot be translated without it.": "Naka-off ang access sa Twitch. Hindi maisasalin ang chat kung wala ito.",
+  "Access to Twitch is off. It can be turned on in the browser's extension settings.": "Naka-off ang access sa Twitch. Mabubuksan ito sa settings ng mga extension ng browser.",
+  "Access to Twitch is back on.": "Naka-on na ulit ang access sa Twitch.",
+  "Reload this tab to translate its chat.": "I-reload ang tab na ito para maisalin ang chat nito.",
+  "Allow access": "Payagan ang access",
+  "Reload": "I-reload",
 };

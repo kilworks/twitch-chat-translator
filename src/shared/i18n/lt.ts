@@ -284,4 +284,10 @@ export const lt: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Randa ir f1sh bei fiiish. Žvaigždutė gale randa visus taip pat prasidedančius žodžius: viewbot*",
   "The exported file contains channel names: check it before you share it.": "Eksportuotame faile yra kanalų pavadinimai: prieš bendrindami jį patikrinkite.",
   "characters used": "panaudoti simboliai",
+  "Access to Twitch is turned off. The chat cannot be translated without it.": "Prieiga prie Twitch išjungta. Be jos pokalbio išversti negalima.",
+  "Access to Twitch is off. It can be turned on in the browser's extension settings.": "Prieiga prie Twitch išjungta. Ją galima įjungti naršyklės plėtinių nustatymuose.",
+  "Access to Twitch is back on.": "Prieiga prie Twitch vėl įjungta.",
+  "Reload this tab to translate its chat.": "Įkelk šį skirtuką iš naujo, kad jo pokalbis būtų verčiamas.",
+  "Allow access": "Leisti prieigą",
+  "Reload": "Įkelti iš naujo",
 };

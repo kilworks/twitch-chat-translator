@@ -284,4 +284,10 @@ export const he: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "תופס גם f1sh ו-fiiish. כוכבית בסוף תופסת כל מילה שמתחילה אותו דבר: viewbot*",
   "The exported file contains channel names: check it before you share it.": "הקובץ המיוצא מכיל שמות ערוצים: בדוק אותו לפני שתשתף אותו.",
   "characters used": "תווים שנוצלו",
+  "Access to Twitch is turned off. The chat cannot be translated without it.": "הגישה אל Twitch כבויה. בלעדיה אי אפשר לתרגם את הצ'אט.",
+  "Access to Twitch is off. It can be turned on in the browser's extension settings.": "הגישה אל Twitch כבויה. אפשר להפעיל אותה בהגדרות התוספים של הדפדפן.",
+  "Access to Twitch is back on.": "הגישה אל Twitch פעילה שוב.",
+  "Reload this tab to translate its chat.": "טען את הלשונית מחדש כדי לתרגם את הצ'אט שלה.",
+  "Allow access": "אישור גישה",
+  "Reload": "טעינה מחדש",
 };

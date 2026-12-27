@@ -284,4 +284,10 @@ export const id: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Juga menangkap f1sh dan fiiish. Tanda bintang di akhir menangkap semua kata yang awalnya sama: viewbot*",
   "The exported file contains channel names: check it before you share it.": "File yang diekspor berisi nama saluran: periksa sebelum Anda membagikannya.",
   "characters used": "karakter terpakai",
+  "Access to Twitch is turned off. The chat cannot be translated without it.": "Akses ke Twitch dimatikan. Tanpa akses ini, chat tidak bisa diterjemahkan.",
+  "Access to Twitch is off. It can be turned on in the browser's extension settings.": "Akses ke Twitch dimatikan. Akses bisa dinyalakan di setelan ekstensi browser.",
+  "Access to Twitch is back on.": "Akses ke Twitch aktif kembali.",
+  "Reload this tab to translate its chat.": "Muat ulang tab ini untuk menerjemahkan chatnya.",
+  "Allow access": "Izinkan akses",
+  "Reload": "Muat ulang",
 };
