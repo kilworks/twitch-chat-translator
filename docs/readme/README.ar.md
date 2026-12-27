@@ -80,7 +80,7 @@
 نزّل ملف zip الخاص بمتصفحك من [Releases](https://github.com/kilworks/twitch-chat-translator/releases/latest) وفك ضغطه.
 
 - Chrome وBrave وEdge (`…-chromium.zip`): افتح `chrome://extensions`، وفعّل وضع المطوّر، وانقر "تحميل إضافة غير مضغوطة"، واختر المجلد.
-- Firefox 121+ (`…-firefox.zip`): افتح `about:debugging#/runtime/this-firefox`، وانقر "تحميل إضافة مؤقتة"، واختر `manifest.json`.
+- Firefox 128+ (`…-firefox.zip`): افتح `about:debugging#/runtime/this-firefox`، وانقر "تحميل إضافة مؤقتة"، واختر `manifest.json`.
   ينسى Firefox الإضافة المؤقتة عند إعادة تشغيله.
 
 النسخة المثبتة بهذه الطريقة لا تتحدث تلقائيًا: تُظهر أيقونتها شارة عند وجود إصدار أحدث، وتربط النافذة المنبثقة

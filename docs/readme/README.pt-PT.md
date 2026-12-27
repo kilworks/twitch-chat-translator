@@ -77,7 +77,7 @@ mensagens são fictícios e as traduções são respondidas em local, por isso n
 Descarrega o zip do teu navegador em [Releases](https://github.com/kilworks/twitch-chat-translator/releases/latest) e descomprime-o.
 
 - Chrome, Brave, Edge (`…-chromium.zip`): abre `chrome://extensions`, ativa o Modo de programador, clica em Carregar sem compactação e escolhe a pasta.
-- Firefox 121+ (`…-firefox.zip`): abre `about:debugging#/runtime/this-firefox`, clica em Carregar extensão temporária e escolhe `manifest.json`.
+- Firefox 128+ (`…-firefox.zip`): abre `about:debugging#/runtime/this-firefox`, clica em Carregar extensão temporária e escolhe `manifest.json`.
   O Firefox esquece uma extensão temporária quando reinicia.
 
 Uma cópia instalada assim não se atualiza sozinha: o ícone mostra um selo quando existe uma versão mais

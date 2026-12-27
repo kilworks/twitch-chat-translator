@@ -78,7 +78,7 @@ mená a správy sú vymyslené a preklady sa odpovedajú lokálne, takže sa na 
 Stiahni si zip pre svoj prehliadač z [Releases](https://github.com/kilworks/twitch-chat-translator/releases/latest) a rozbaľ ho.
 
 - Chrome, Brave, Edge (`…-chromium.zip`): otvor `chrome://extensions`, zapni režim pre vývojárov, klikni na Načítať rozbalené, vyber priečinok.
-- Firefox 121+ (`…-firefox.zip`): otvor `about:debugging#/runtime/this-firefox`, klikni na Načítať dočasný doplnok, vyber `manifest.json`.
+- Firefox 128+ (`…-firefox.zip`): otvor `about:debugging#/runtime/this-firefox`, klikni na Načítať dočasný doplnok, vyber `manifest.json`.
   Firefox si dočasný doplnok po reštarte nepamätá.
 
 Kópia nainštalovaná takto sa sama neaktualizuje: keď existuje novšia verzia, na jej ikone sa zobrazí odznak

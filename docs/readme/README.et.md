@@ -77,7 +77,7 @@ sõnumid on väljamõeldud ning tõlked vastatakse kohapeal, nii et ühegi päri
 Laadi oma brauseri zip alla lehelt [Releases](https://github.com/kilworks/twitch-chat-translator/releases/latest) ja paki see lahti.
 
 - Chrome, Brave, Edge (`…-chromium.zip`): ava `chrome://extensions`, lülita sisse arendajarežiim, klõpsa Laadi paketita laiendus ja vali kaust.
-- Firefox 121+ (`…-firefox.zip`): ava `about:debugging#/runtime/this-firefox`, klõpsa Laadi ajutine lisa ja vali `manifest.json`.
+- Firefox 128+ (`…-firefox.zip`): ava `about:debugging#/runtime/this-firefox`, klõpsa Laadi ajutine lisa ja vali `manifest.json`.
   Firefox unustab ajutise lisa, kui see taaskäivitub.
 
 Nii paigaldatud koopia ei uuene ise: selle ikoonile ilmub märk, kui uuem versioon on olemas, ja

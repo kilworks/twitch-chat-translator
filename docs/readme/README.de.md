@@ -78,7 +78,7 @@ echter Nutzername auftaucht.</sub>
 Lade das Zip für deinen Browser von [Releases](https://github.com/kilworks/twitch-chat-translator/releases/latest) herunter und entpacke es.
 
 - Chrome, Brave, Edge (`…-chromium.zip`): Öffne `chrome://extensions`, aktiviere den Entwicklermodus, klick auf "Entpackte Erweiterung laden" und wähl den Ordner.
-- Firefox 121+ (`…-firefox.zip`): Öffne `about:debugging#/runtime/this-firefox`, klick auf "Temporäres Add-on laden" und wähl `manifest.json`.
+- Firefox 128+ (`…-firefox.zip`): Öffne `about:debugging#/runtime/this-firefox`, klick auf "Temporäres Add-on laden" und wähl `manifest.json`.
   Firefox vergisst ein temporäres Add-on, wenn es neu startet.
 
 Eine so installierte Kopie aktualisiert sich nicht selbst: Ihr Symbol zeigt ein Abzeichen, wenn es eine neuere

@@ -77,7 +77,7 @@ viestit ovat keksittyjä ja käännökset vastataan paikallisesti, joten tälle 
 Lataa selaimesi zip [Releases](https://github.com/kilworks/twitch-chat-translator/releases/latest)-sivulta ja pura se.
 
 - Chrome, Brave, Edge (`…-chromium.zip`): avaa `chrome://extensions`, ota kehittäjätila käyttöön, napsauta Lataa pakkaamaton laajennus ja valitse kansio.
-- Firefox 121+ (`…-firefox.zip`): avaa `about:debugging#/runtime/this-firefox`, napsauta Lataa väliaikainen lisäosa ja valitse `manifest.json`.
+- Firefox 128+ (`…-firefox.zip`): avaa `about:debugging#/runtime/this-firefox`, napsauta Lataa väliaikainen lisäosa ja valitse `manifest.json`.
   Firefox unohtaa väliaikaisen lisäosan käynnistyessään uudelleen.
 
 Näin asennettu kopio ei päivity itsestään: sen kuvakkeeseen ilmestyy merkki, kun uudempi versio on

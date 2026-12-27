@@ -78,7 +78,7 @@ deze pagina belandt.</sub>
 Download de zip voor je browser via [Releases](https://github.com/kilworks/twitch-chat-translator/releases/latest) en pak hem uit.
 
 - Chrome, Brave, Edge (`…-chromium.zip`): open `chrome://extensions`, zet Ontwikkelaarsmodus aan, klik op Uitgepakte extensie laden en kies de map.
-- Firefox 121+ (`…-firefox.zip`): open `about:debugging#/runtime/this-firefox`, klik op Tijdelijke add-on laden en kies `manifest.json`.
+- Firefox 128+ (`…-firefox.zip`): open `about:debugging#/runtime/this-firefox`, klik op Tijdelijke add-on laden en kies `manifest.json`.
   Firefox vergeet een tijdelijke add-on als het opnieuw start.
 
 Een zo geïnstalleerde kopie updatet niet vanzelf: het icoon toont een badge als er een nieuwere versie is, en

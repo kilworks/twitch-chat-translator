@@ -80,7 +80,7 @@
 فایل zip مخصوص مرورگرت را از [Releases](https://github.com/kilworks/twitch-chat-translator/releases/latest) دانلود کن و از حالت فشرده دربیاور.
 
 - Chrome، Brave، Edge (`…-chromium.zip`): `chrome://extensions` را باز کن، حالت Developer را روشن کن، روی Load unpacked کلیک کن و پوشه را انتخاب کن.
-- Firefox 121+ (`…-firefox.zip`): `about:debugging#/runtime/this-firefox` را باز کن، روی Load Temporary Add-on کلیک کن و `manifest.json` را انتخاب کن.
+- Firefox 128+ (`…-firefox.zip`): `about:debugging#/runtime/this-firefox` را باز کن، روی Load Temporary Add-on کلیک کن و `manifest.json` را انتخاب کن.
   Firefox با ری‌استارت شدن، افزونه موقت را فراموش می‌کند.
 
 نسخه‌ای که این‌طوری نصب شود خودش آپدیت نمی‌شود: وقتی نسخه جدیدتری باشد، روی آیکونش یک نشان می‌آید و پاپ‌آپ

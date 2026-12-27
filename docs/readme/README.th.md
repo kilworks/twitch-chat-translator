@@ -76,7 +76,7 @@
 ดาวน์โหลดไฟล์ zip ของเบราว์เซอร์คุณจาก [Releases](https://github.com/kilworks/twitch-chat-translator/releases/latest) แล้วแตกไฟล์
 
 - Chrome, Brave, Edge (`…-chromium.zip`): เปิด `chrome://extensions` เปิดโหมดนักพัฒนา คลิก Load unpacked แล้วเลือกโฟลเดอร์
-- Firefox 121+ (`…-firefox.zip`): เปิด `about:debugging#/runtime/this-firefox` คลิก Load Temporary Add-on แล้วเลือก `manifest.json`
+- Firefox 128+ (`…-firefox.zip`): เปิด `about:debugging#/runtime/this-firefox` คลิก Load Temporary Add-on แล้วเลือก `manifest.json`
   Firefox จะลืมส่วนเสริมชั่วคราวเมื่อรีสตาร์ท
 
 ตัวที่ติดตั้งแบบนี้จะไม่อัปเดตเอง: ไอคอนจะมีป้ายขึ้นเมื่อมีเวอร์ชันใหม่ และ

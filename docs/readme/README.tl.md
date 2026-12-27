@@ -75,7 +75,7 @@ ang mga username at mensahe at lokal ang sagot ng mga salin, kaya walang handle 
 I-download ang zip para sa browser mo mula sa [Releases](https://github.com/kilworks/twitch-chat-translator/releases/latest) at i-unzip ito.
 
 - Chrome, Brave, Edge (`…-chromium.zip`): buksan ang `chrome://extensions`, i-on ang Developer mode, i-click ang Load unpacked, piliin ang folder.
-- Firefox 121+ (`…-firefox.zip`): buksan ang `about:debugging#/runtime/this-firefox`, i-click ang Load Temporary Add-on, piliin ang `manifest.json`.
+- Firefox 128+ (`…-firefox.zip`): buksan ang `about:debugging#/runtime/this-firefox`, i-click ang Load Temporary Add-on, piliin ang `manifest.json`.
   Nakakalimutan ng Firefox ang pansamantalang add-on kapag nag-restart ito.
 
 Hindi kusang nag-a-update ang kopyang ininstall nang ganito: may badge sa icon nito kapag may mas bagong bersyon, at ang

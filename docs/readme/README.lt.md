@@ -77,7 +77,7 @@ Jei naudoji ir 7TV ar BTTV, jie Tab klavišą naudoja jaustukui užbaigti. Tada 
 Atsisiųsk savo naršyklės zip iš [Releases](https://github.com/kilworks/twitch-chat-translator/releases/latest) ir išpakuok.
 
 - Chrome, Brave, Edge (`…-chromium.zip`): atidaryk `chrome://extensions`, įjunk kūrėjo režimą, spustelėk Įkelti išpakuotą ir pasirink aplanką.
-- Firefox 121+ (`…-firefox.zip`): atidaryk `about:debugging#/runtime/this-firefox`, spustelėk Įkelti laikinąjį priedą ir pasirink `manifest.json`.
+- Firefox 128+ (`…-firefox.zip`): atidaryk `about:debugging#/runtime/this-firefox`, spustelėk Įkelti laikinąjį priedą ir pasirink `manifest.json`.
   Firefox pamiršta laikinąjį priedą, kai persijungia iš naujo.
 
 Taip įdiegta kopija pati neatsinaujina: kai atsiranda naujesnė versija, ant jos piktogramos

@@ -78,7 +78,7 @@ prawdziwego człowieka.</sub>
 Pobierz zip dla swojej przeglądarki z [Releases](https://github.com/kilworks/twitch-chat-translator/releases/latest) i rozpakuj go.
 
 - Chrome, Brave, Edge (`…-chromium.zip`): otwórz `chrome://extensions`, włącz tryb dewelopera, kliknij Załaduj rozpakowane, wybierz folder.
-- Firefox 121+ (`…-firefox.zip`): otwórz `about:debugging#/runtime/this-firefox`, kliknij Załaduj tymczasowy dodatek, wybierz `manifest.json`.
+- Firefox 128+ (`…-firefox.zip`): otwórz `about:debugging#/runtime/this-firefox`, kliknij Załaduj tymczasowy dodatek, wybierz `manifest.json`.
   Firefox zapomina tymczasowy dodatek po ponownym uruchomieniu.
 
 Kopia zainstalowana w ten sposób nie aktualizuje się sama: gdy jest nowsza wersja, na jej

@@ -77,7 +77,7 @@ và chỉ chèn bản dịch khi không có gì để hoàn tất. Ctrl/Cmd+Ente
 Tải file zip cho trình duyệt của bạn từ [Releases](https://github.com/kilworks/twitch-chat-translator/releases/latest) rồi giải nén.
 
 - Chrome, Brave, Edge (`…-chromium.zip`): mở `chrome://extensions`, bật Developer mode, bấm Load unpacked, chọn thư mục.
-- Firefox 121+ (`…-firefox.zip`): mở `about:debugging#/runtime/this-firefox`, bấm Load Temporary Add-on, chọn `manifest.json`.
+- Firefox 128+ (`…-firefox.zip`): mở `about:debugging#/runtime/this-firefox`, bấm Load Temporary Add-on, chọn `manifest.json`.
   Firefox quên add-on tạm thời khi khởi động lại.
 
 Bản cài kiểu này không tự cập nhật: biểu tượng sẽ hiện một huy hiệu khi có bản mới hơn, và

@@ -76,7 +76,7 @@
 নিজের ব্রাউজারের zip [Releases](https://github.com/kilworks/twitch-chat-translator/releases/latest) থেকে ডাউনলোড করে আনজিপ করো।
 
 - Chrome, Brave, Edge (`…-chromium.zip`): `chrome://extensions` খোলো, Developer mode অন করো, Load unpacked-এ ক্লিক করো, ফোল্ডারটা বেছে নাও।
-- Firefox 121+ (`…-firefox.zip`): `about:debugging#/runtime/this-firefox` খোলো, Load Temporary Add-on-এ ক্লিক করো, `manifest.json` বেছে নাও।
+- Firefox 128+ (`…-firefox.zip`): `about:debugging#/runtime/this-firefox` খোলো, Load Temporary Add-on-এ ক্লিক করো, `manifest.json` বেছে নাও।
   Firefox রিস্টার্ট হলে অস্থায়ী অ্যাড-অন ভুলে যায়।
 
 এভাবে ইনস্টল করা কপি নিজে আপডেট হয় না: নতুন ভার্সন থাকলে তার আইকনে একটা ব্যাজ দেখা যায়, আর পপআপ

@@ -77,7 +77,7 @@ mesajlar uydurmadır, çeviriler yerelde yanıtlanır, bu yüzden bu sayfada ger
 Tarayıcın için zip'i [Releases](https://github.com/kilworks/twitch-chat-translator/releases/latest) sayfasından indir ve aç.
 
 - Chrome, Brave, Edge (`…-chromium.zip`): `chrome://extensions` aç, Geliştirici modunu etkinleştir, Paketlenmemiş öğe yükle'ye tıkla, klasörü seç.
-- Firefox 121+ (`…-firefox.zip`): `about:debugging#/runtime/this-firefox` aç, Geçici Eklenti Yükle'ye tıkla, `manifest.json` dosyasını seç.
+- Firefox 128+ (`…-firefox.zip`): `about:debugging#/runtime/this-firefox` aç, Geçici Eklenti Yükle'ye tıkla, `manifest.json` dosyasını seç.
   Firefox yeniden başlayınca geçici bir eklentiyi unutur.
 
 Bu şekilde kurulan bir kopya kendiliğinden güncellenmez: daha yeni bir sürüm varsa simgesinde bir rozet çıkar ve

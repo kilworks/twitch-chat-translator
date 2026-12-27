@@ -77,7 +77,7 @@ izdomāti, un tulkojumi tiek atbildēti lokāli, tāpēc šajā lapā nav nevien
 Lejupielādē savam pārlūkam paredzēto zip no [Releases](https://github.com/kilworks/twitch-chat-translator/releases/latest) un izpako to.
 
 - Chrome, Brave, Edge (`…-chromium.zip`): atver `chrome://extensions`, ieslēdz Developer mode, noklikšķini uz Load unpacked, izvēlies mapi.
-- Firefox 121+ (`…-firefox.zip`): atver `about:debugging#/runtime/this-firefox`, noklikšķini uz Load Temporary Add-on, izvēlies `manifest.json`.
+- Firefox 128+ (`…-firefox.zip`): atver `about:debugging#/runtime/this-firefox`, noklikšķini uz Load Temporary Add-on, izvēlies `manifest.json`.
   Firefox aizmirst pagaidu paplašinājumu, kad tiek restartēts.
 
 Šādi uzstādīta kopija pati neatjaunināsies: kad ir jaunāka versija, tās ikonai parādās nozīmīte, bet uznirstošais logs

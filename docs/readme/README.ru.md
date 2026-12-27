@@ -79,7 +79,7 @@
 Скачайте zip для своего браузера на странице [Releases](https://github.com/kilworks/twitch-chat-translator/releases/latest) и распакуйте его.
 
 - Chrome, Brave, Edge (`…-chromium.zip`): откройте `chrome://extensions`, включите режим разработчика, нажмите «Загрузить распакованное расширение» и выберите папку.
-- Firefox 121+ (`…-firefox.zip`): откройте `about:debugging#/runtime/this-firefox`, нажмите «Загрузить временное дополнение» и выберите `manifest.json`.
+- Firefox 128+ (`…-firefox.zip`): откройте `about:debugging#/runtime/this-firefox`, нажмите «Загрузить временное дополнение» и выберите `manifest.json`.
   Firefox забывает временное дополнение при перезапуске.
 
 Копия, установленная так, сама не обновляется: на её значке появляется отметка, когда есть более

@@ -77,7 +77,7 @@ missatges són ficticis i les traduccions es responen en local, així que cap us
 Descarrega el zip del teu navegador a [Releases](https://github.com/kilworks/twitch-chat-translator/releases/latest) i descomprimeix-lo.
 
 - Chrome, Brave, Edge (`…-chromium.zip`): obre `chrome://extensions`, activa el Mode de desenvolupador, fes clic a Carrega descomprimida i tria la carpeta.
-- Firefox 121+ (`…-firefox.zip`): obre `about:debugging#/runtime/this-firefox`, fes clic a Carrega un complement temporal i tria `manifest.json`.
+- Firefox 128+ (`…-firefox.zip`): obre `about:debugging#/runtime/this-firefox`, fes clic a Carrega un complement temporal i tria `manifest.json`.
   Firefox oblida un complement temporal quan es reinicia.
 
 Una còpia instal·lada així no s'actualitza sola: la seva icona mostra una insígnia quan hi ha una versió nova, i la

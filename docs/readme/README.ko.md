@@ -77,7 +77,7 @@ Twitch의 어떤 방송 채팅이든 자기 언어로 읽고, 채널의 언어�
 [Releases](https://github.com/kilworks/twitch-chat-translator/releases/latest)에서 브라우저에 맞는 zip을 내려받아 압축을 풉니다.
 
 - Chrome, Brave, Edge(`…-chromium.zip`): `chrome://extensions`를 열고 개발자 모드를 켠 뒤, 압축해제된 확장 프로그램 로드를 눌러 폴더를 고릅니다.
-- Firefox 121+(`…-firefox.zip`): `about:debugging#/runtime/this-firefox`를 열고 임시 부가 기능 로드를 눌러 `manifest.json`을 고릅니다.
+- Firefox 128+(`…-firefox.zip`): `about:debugging#/runtime/this-firefox`를 열고 임시 부가 기능 로드를 눌러 `manifest.json`을 고릅니다.
   Firefox는 다시 시작하면 임시 부가 기능을 잊어버립니다.
 
 이렇게 설치한 버전은 자동으로 업데이트되지 않습니다. 새 버전이 나오면 아이콘에 배지가 붙고, 팝업에서 최신

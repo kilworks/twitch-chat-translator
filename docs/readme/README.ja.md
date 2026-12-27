@@ -86,7 +86,7 @@ GitHub Actions、InstaBox、Modal に詳しい方へ：[プロジェクトで行
 2. **サードパーティ製エモート語彙と API の不安定性。** Twitch チャットにはチャンネル固有の 7TV、BetterTTV、FrankerFaceZ のエモート名が大量に含まれ、入力時や拡張未導入環境では通常の単語として表示されます。除去しないと Google Translate はエモート名を **44%** の確率で破壊します。一方、単純な API キャッシュでは 7TV/BTTV/FFZ からの `429` や `5xx` を数分間「エモート 0 件」とキャッシュしてしまいます。
 3. **極端な短文性とライブチャット特有の崩れ。** 8.5 時間のライブ配信チャット計測（一意メッセージ `804` 件）では、文字数の中央値は **15 文字**、**61%** が `franc-min` の下限（20 文字）未満、**67%** が全大文字、**28%** が 1 語のみでした。`31` 言語・`15,155` 行のライブ行全体では、文字の **7.1%** が情報ゼロのノイズ（`kkkk`、叫ぶ笑い表現、連結絵文字）です。
 4. **非対称な誤りコストと不正確なクラウド判定。** 視聴者が読みたかった行を無言で消去する誤りは、不確かな行をクラウド自動判定に委ねるより `20 倍` 高コストです（事前登録コストモデルで `10` 対 `0.5`）。制御プローブ（短文 `780` 文）では、Google Translate（`sl=auto`）が無標の繁体字中国語の **98.7%**（`148/150`）、無標の広東語の **66.7%**（`40/60`）を英語（`en`）と誤判定し、判定ガード導入前は英語読者向けに TCT `design` の評価対象 **1,091 行中 318 行**が無言で落とされていました。
-5. **サーバーレス・アカウント不要の MV3 セキュリティ枠。** Chrome、Brave、Edge（`>= 111`）と Firefox（`>= 121`）のブラウザ内ですべて完結し、独自サーバーゼロ、`web_accessible_resources` ゼロ、厳格な端末限定秘密情報分離（`storage.local` + Chromium `TRUSTED_CONTEXTS`）、モデレーション連動の翻訳削除、MV3 サービスワーカー強制終了（eviction）への耐性を満たす必要があります。
+5. **サーバーレス・アカウント不要の MV3 セキュリティ枠。** Chrome、Brave、Edge（`>= 111`）と Firefox（`>= 128`）のブラウザ内ですべて完結し、独自サーバーゼロ、`web_accessible_resources` ゼロ、厳格な端末限定秘密情報分離（`storage.local` + Chromium `TRUSTED_CONTEXTS`）、モデレーション連動の翻訳削除、MV3 サービスワーカー強制終了（eviction）への耐性を満たす必要があります。
 
 ### 採用したアーキテクチャ
 
@@ -162,7 +162,7 @@ Twitch Chat Translator は [Kick Chat Translator](https://github.com/kilworks/ki
 - **4 種類の表示スタイル：** 原文の下（推奨の既定値）、原文の横、置き換え、ホバー時（カーソルを合わせるまで通信ゼロ）。
 - **リロード不要のチャンネル制御：** チャットバーから他タブに影響せず 1 チャンネルだけ一時停止可能。任意の「バーでオンにしたチャンネルだけを翻訳する」モードでは新規チャンネルを未翻訳のまま待機させられます。SPA 遷移や拡張アップデート時も `chrome.scripting` により開いているタブの翻訳を自動継続します。
 - **細かなフィルターと自然な見た目：** 主要 Twitch ボット（`StreamElements`、`Fossabot`、`Moobot`、`Streamlabs`、`Nightbot`）のスキップ、ユーザー・チャンネルのミュート、単語単位の非表示キーワード、翻訳元言語の許可リスト（直近 `10` 行中 `>= 3` 行保留時にフィルターマーク表示）、用語集置換、Twitch のダーク/ライトテーマ自動追従。
-- **対応ブラウザ：** Chrome、Brave、Edge（`>= 111`、Tailwind 4 `color-mix()` / `lab()`）、Firefox（`>= 121`、ES モジュールバックグラウンドスクリプトと `storage.session`）。
+- **対応ブラウザ：** Chrome、Brave、Edge（`>= 111`、Tailwind 4 `color-mix()` / `lab()`）、Firefox（`>= 128`：それより前のバージョンはマニフェストのデータ収集の申告を拒否するため）。
 
 ### 設定リファレンス（6 タブ + キーボードショートカット）
 
@@ -193,7 +193,7 @@ Twitch Chat Translator は [Kick Chat Translator](https://github.com/kilworks/ki
 - **推奨（自動更新あり）：** [Chrome / Brave / Edge（Chrome Web Store）](https://chromewebstore.google.com/detail/twitch-chat-translator/cbfmiinjkceibkpdodaegnmpbeiempib) | [Firefox（Mozilla Add-ons）](https://addons.mozilla.org/firefox/addon/twitch-chat-translator-pkkls/)
 - **GitHub Releases zip からの手動インストール：** [Releases](https://github.com/kilworks/twitch-chat-translator/releases/latest) から `twitch-chat-translator-*-chromium.zip` または `*-firefox.zip` をダウンロードして展開します。
   - **Chrome / Brave / Edge（111+）：** `chrome://extensions` を開き、デベロッパーモードを有効にして「パッケージ化されていない拡張機能を読み込む」から展開先フォルダを選択。
-  - **Firefox（121+）：** `about:debugging#/runtime/this-firefox` を開き、「一時的なアドオンを読み込む」から `manifest.json` を選択（Firefox 再起動時に一時アドオンは解除されます）。
+  - **Firefox（128+）：** `about:debugging#/runtime/this-firefox` を開き、「一時的なアドオンを読み込む」から `manifest.json` を選択（Firefox 再起動時に一時アドオンは解除されます）。
   - *注意：* 未パッケージ版を使う場合は、二重翻訳を防ぐためストア版を無効化してください。手動ビルドは最大 6 時間ごとに GitHub Releases を確認してツールバーアイコンに更新バッジを表示します。
 
 ---
@@ -475,8 +475,8 @@ Twitch のチャット画面では、Kick には存在しない 5 つのプラ�
 
 | 公開リポジトリ（`kilworks/...`） | プラットフォーム | バージョン | ストア状況 | プラットフォーム固有設計 |
 |---|---|---|---|---|
-| **[twitch-chat-translator](https://github.com/kilworks/twitch-chat-translator)** *（本リポジトリ）* | Twitch（`www`/`m`/`dashboard.twitch.tv`） | **1.5.1** | [CWS](https://chromewebstore.google.com/detail/twitch-chat-translator/cbfmiinjkceibkpdodaegnmpbeiempib) & [AMO](https://addons.mozilla.org/firefox/addon/twitch-chat-translator-pkkls/) | 7 サーフェス（`all_frames: true`）；`gql.twitch.tv` + `7tv.io`/`BTTV`/`FFZ` API（429 キャッシュ保持）；モデレーター削除同期；7TV/BTTV に Tab 優先譲渡；`Alt+Shift+T`；Firefox `>= 121`；オプトイン GA4。 |
-| **[kick-chat-translator](https://github.com/kilworks/kick-chat-translator)** | Kick（`kick.com`） | **3.9.2** | [CWS](https://chromewebstore.google.com/detail/kick-chat-translator/nkkjmbkmacbdkboijmnhjnblcaiclhni) & [AMO](https://addons.mozilla.org/firefox/addon/kick-chat-translator/) | ライブ・VOD リプレイ；TanStack Virtual `keepAtBottom` + `2 s` ガード；7TV エモート；`Alt+T` / `Alt+W`；`all_frames: false`；Firefox `>= 121`；オプトイン GA4。 |
+| **[twitch-chat-translator](https://github.com/kilworks/twitch-chat-translator)** *（本リポジトリ）* | Twitch（`www`/`m`/`dashboard.twitch.tv`） | **1.5.1** | [CWS](https://chromewebstore.google.com/detail/twitch-chat-translator/cbfmiinjkceibkpdodaegnmpbeiempib) & [AMO](https://addons.mozilla.org/firefox/addon/twitch-chat-translator-pkkls/) | 7 サーフェス（`all_frames: true`）；`gql.twitch.tv` + `7tv.io`/`BTTV`/`FFZ` API（429 キャッシュ保持）；モデレーター削除同期；7TV/BTTV に Tab 優先譲渡；`Alt+Shift+T`；Firefox `>= 128`；オプトイン GA4。 |
+| **[kick-chat-translator](https://github.com/kilworks/kick-chat-translator)** | Kick（`kick.com`） | **3.9.2** | [CWS](https://chromewebstore.google.com/detail/kick-chat-translator/nkkjmbkmacbdkboijmnhjnblcaiclhni) & [AMO](https://addons.mozilla.org/firefox/addon/kick-chat-translator/) | ライブ・VOD リプレイ；TanStack Virtual `keepAtBottom` + `2 s` ガード；7TV エモート；`Alt+T` / `Alt+W`；`all_frames: false`；Firefox `>= 128`；オプトイン GA4。 |
 | **[douyin-chat-translator](https://github.com/kilworks/douyin-chat-translator)** | Douyin（`live.douyin.com`） | **1.0.0** | [CWS](https://chromewebstore.google.com/detail/douyin-chat-translator-by/djahhidpfdeeppcjcpmmbkjhfdkhjmia) / AMO 審査中 | 仮想リスト（約 `20` 行）；ハッシュ化クラス回避；ギフト・フォロー通知スキップ；中国語ルーム固定；`followBottom.ts`；テレメトリなし；Firefox `>= 128`。 |
 | **[bilibili-chat-translator](https://github.com/kilworks/bilibili-chat-translator)** | Bilibili（`live.bilibili.com`） | **1.0.0** | [CWS](https://chromewebstore.google.com/detail/bilibili-chat-translator/eafomclgcpopmplgmhkhfbdljffolmnf) / AMO 審査中 | 通常 `#chat-items` リスト（上限 `300` 行）；`.gift-item`/`.chat-emoticon` スキップ；中国語ルーム固定；`followBottom.ts`；テレメトリなし；Firefox `>= 128`。 |
 | **[soop-chat-translator](https://github.com/kilworks/soop-chat-translator)** | SOOP（`play.sooplive.com`） | **1.0.0** | [CWS](https://chromewebstore.google.com/detail/soop-chat-translator-by-k/gadeogiimembkjpkgdbnnokgcabfcohc) / AMO 審査中 | `#chat_area`（上限 `200` 行）；既定韓国語ルーム；`>60 px` 見切れ対策の `followBottom.ts`；SOOP 標準翻訳を無視；テレメトリなし；Firefox `>= 128`。 |
