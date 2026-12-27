@@ -92,7 +92,7 @@ Translating live Twitch chat cleanly inside a browser extension is harder than s
 
 ### The Defended Architecture
 
-Twitch Chat Translator shares **359 byte-identical files** (`sister.txt`) with [Kick Chat Translator](https://github.com/kilworks/kick-chat-translator) and pairs that empirically proven core with a dedicated Twitch surface layer (`src/content/selectors.ts`, `src/content/twitchApi.ts`, `src/content/compose.ts`, `src/shared/bots.ts`):
+Twitch Chat Translator shares **374 byte-identical files** (`sister.txt`) with [Kick Chat Translator](https://github.com/kilworks/kick-chat-translator) and pairs that empirically proven core with a dedicated Twitch surface layer (`src/content/selectors.ts`, `src/content/twitchApi.ts`, `src/content/compose.ts`, `src/shared/bots.ts`):
 
 - **Multi-surface Twitch DOM & emote shield (`src/content/twitchApi.ts`, `selectors.ts`):** attaches across all 7 Twitch surfaces (`all_frames: true`), queries `gql.twitch.tv` for broadcast language, numeric room ID and the current game, fetches global and channel emote sets from `7tv.io`, `api.betterttv.net`, and `api.frankerfacez.com` (keeping last-known emote sets across `429`/`5xx`, retrying after `1 min`, aborting stalled calls at `20 s`), removes translations when a moderator deletes/bans/times out a message, and yields `Tab` to 7TV/BTTV autocomplete before inserting a compose translation.
 - **Deterministic pre-model rules in `content.js` (`161.0 KB` uncompressed, down `-40.4%` from `269.9 KB`):** exclusive script fences, data-driven OpenCC Han tables (`506` Traditional, `592` Simplified, `151` Japan-only), exponential-decay stream priors (`0.014 us/line`), Cantonese stream counter, `45`-form written laughter lexicon, combined keyboard-smash filter, and URL/`@mention`/emote protection.
@@ -162,7 +162,7 @@ If you also run **7TV** or **BetterTTV**, **Tab** finishes an emote first and in
 - **Emote protection even without 7TV/BTTV/FFZ installed:** fetches channel and global emote names from `7tv.io`, `api.betterttv.net`, and `api.frankerfacez.com` so emote names stay intact in both incoming translations and outgoing compose drafts.
 - **Moderation aware:** when a moderator deletes a message, issues a timeout, or bans a user, the attached translation is cleared with it.
 - **Four display styles:** below the message (recommended default), inline on the same line, replace original, or on-hover only (zero network calls until hovered).
-- **Per-channel controls without reload:** pause one channel from the chat bar without affecting others; optional **Start on demand** mode leaves every new channel untranslated until switched on per tab; SPA channel switches and extension updates keep open tabs translating via `chrome.scripting`.
+- **Per-channel controls without reload:** pause one channel from the chat bar without affecting others (when translation is off for every channel, the same button says so and turns all of them back on, except the paused ones); optional **Start on demand** mode leaves every new channel untranslated until switched on per tab; SPA channel switches and extension updates keep open tabs translating via `chrome.scripting`.
 - **Granular filters & native look:** skips standard Twitch bots (`StreamElements`, `Fossabot`, `Moobot`, `Streamlabs`, `Nightbot`), mutes users or channels (blocked users can also be hidden, off by default), hides lines holding a blocked word, leaves the languages you already read as they are, filters by source-language allowlist (showing a filter badge when `>= 3` of the last `10` lines are held back), applies replacement glossaries, and follows Twitch's dark or light theme automatically.
 - **Keep messages deleted by a moderator (off by default):** turned on in **Display**, a line a moderator deletes (or a timeout or ban removes) stays readable in the same line, marked **Deleted**, with its original words and its translation. Twitch marks such a line where it stands, natively with its placeholder and with 7TV by a class, so the block goes into that line. Turning it on also covers the lines already on screen. Limits: only lines read while the page was open are kept, as text (links and emotes are left out); a cleared chat keeps nothing; turning the option or the translation off removes every kept line. Checked on live chats (2026-12-24): 34 real deletions seen in 7 minutes, each kept once.
 - **Browsers:** Chrome, Brave, Edge (`>= 111`, Tailwind 4 `color-mix()` / `lab()`), and Firefox (`>= 128`: older versions reject the data collection declaration in the manifest).
@@ -477,7 +477,7 @@ Twitch's chat surface requires five platform-specific mechanisms that do not exi
 
 ### 9.1 The 6-Extension Public `kilworks` Chat Translator Family (`sister.txt`)
 
-**359 byte-identical files** listed in [sister.txt](sister.txt) (`pipeline.ts`, `filters.ts`, `langDetect.ts`, `streamPrior.ts`, `public/lid/st3all-lin.bin`, all 43 `src/content/i18n/*` & `src/shared/i18n/*` locales, provider clients, options UI) are synced across the family via `node scripts/sister.mjs copy <dir>` and checked on every PR by `.github/workflows/sister.yml`:
+**374 byte-identical files** listed in [sister.txt](sister.txt) (`pipeline.ts`, `filters.ts`, `langDetect.ts`, `streamPrior.ts`, `public/lid/st3all-lin.bin`, all 43 `src/content/i18n/*` & `src/shared/i18n/*` locales, provider clients, options UI) are synced across the family via `node scripts/sister.mjs copy <dir>` and checked on every PR by `.github/workflows/sister.yml`:
 
 | Public Repository (`kilworks/...`) | Platform | Version | Store Status | Platform-Specific Architecture |
 |---|---|---|---|---|
@@ -705,9 +705,9 @@ node scripts/sister.mjs copy ../kick-chat-translator
 - `figures/`: [data.json](figures/data.json), [make_figures.py](figures/make_figures.py), and all 11 rendered figures (`fig0` to `fig10`).
 - `screenshots/`: `demo.gif`, `chat.png`, `popup.png`, `compose.png`, `languages.png`.
 - `test/e2e/` & `test/audits/`: `44` offline gates, Twitch DOM/compose/live harnesses, static/a11y/RTL/weight audits.
-- `scripts/`: `bundle-content.ts`, `pack.ts` (deterministic zip), `sister.mjs`, `dom-drift.ts`, `i18n-add.mjs`, `stores/`, `viewer-data.mjs` (keeps chat text and author names out of the tracked probe reports).
+- `scripts/`: `bundle-content.ts`, `pack.ts` (deterministic zip), `sister.mjs`, `dom-drift.ts`, `i18n-add.mjs`, `stores/`, `viewer-data.mjs` (keeps chat text and author names out of the tracked probe reports), `heavy/` (long tests of settings, storage and updates, run by hand).
 - `store/`: `42` localized store listings, release notes, and keyword tables.
-- Root metadata: [sister.txt](sister.txt) (`359` shared paths), [CHANGELOG.md](CHANGELOG.md), [PRIVACY.md](PRIVACY.md), [SECURITY.md](SECURITY.md), [LICENSE](LICENSE).
+- Root metadata: [sister.txt](sister.txt) (`374` shared paths), [CHANGELOG.md](CHANGELOG.md), [PRIVACY.md](PRIVACY.md), [SECURITY.md](SECURITY.md), [LICENSE](LICENSE).
 
 ### Remaining Open Questions
 
@@ -720,7 +720,7 @@ node scripts/sister.mjs copy ../kick-chat-translator
 ### Community, Related Public Research & Sister Repositories
 
 - **[Chat Translator Discord](https://discord.gg/xM2C33PkmR):** community support, Twitch surface/emote bug reports, release announcements, daily `#stats`, and [`#open-problems`](https://discord.gg/jXSfz4sp9c).
-- **[Kick Chat Translator](https://github.com/kilworks/kick-chat-translator):** sister extension for Kick chat (360 shared files, [docs/language-identification.md](https://github.com/kilworks/kick-chat-translator/blob/master/docs/language-identification.md), [docs/kick-chat-2026-12-perf.md](https://github.com/kilworks/kick-chat-translator/blob/master/docs/kick-chat-2026-12-perf.md)).
+- **[Kick Chat Translator](https://github.com/kilworks/kick-chat-translator):** sister extension for Kick chat (374 shared files, [docs/language-identification.md](https://github.com/kilworks/kick-chat-translator/blob/master/docs/language-identification.md), [docs/kick-chat-2026-12-perf.md](https://github.com/kilworks/kick-chat-translator/blob/master/docs/kick-chat-2026-12-perf.md)).
 - **[twitch-chat-translator-request](https://github.com/kilworks/twitch-chat-translator-request)** & **[kick-chat-translator-request](https://github.com/kilworks/kick-chat-translator-request):** public user-request research dossiers (Case 001 Han-script detection, Case 002 Taiwan vs Mainland Mandarin, Google `sl` probes).
 - **[kick-translator-research](https://github.com/kilworks/kick-translator-research):** 15-chapter empirical thesis and 32 executable audit probes measuring what limits live stream chat translation.
 - **[kct-detection-langue](https://github.com/kilworks/kct-detection-langue):** on-device language-identification research, `docs/data.json`, calibration curves, and interactive browser demo.
