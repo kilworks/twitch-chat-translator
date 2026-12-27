@@ -284,4 +284,12 @@ export const ja: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "f1sh や fiiish も対象です。末尾に * を付けると、同じ始まりの単語がすべて対象になります：viewbot*",
   "The exported file contains channel names: check it before you share it.": "エクスポートされたファイルにはチャンネル名が含まれています。共有する前に確認してください。",
   "characters used": "使用済み文字数",
+  "Access to Twitch is turned off. The chat cannot be translated without it.": "Twitch へのアクセスがオフです。許可がないとチャットを翻訳できません。",
+  "Access to Twitch is off. It can be turned on in the browser's extension settings.": "Twitch へのアクセスがオフです。ブラウザの拡張機能の設定でオンにできます。",
+  "Access to Twitch is back on.": "Twitch へのアクセスがオンに戻りました。",
+  "Reload this tab to translate its chat.": "このタブを再読み込みすると、チャットが翻訳されます。",
+  "Allow access": "アクセスを許可",
+  "Reload": "再読み込み",
+  "Access to Twitch is temporary in this tab.": "このタブでの Twitch へのアクセスは一時的です。",
+  "A Twitch chat inside another site's page needs a reload.": "別のサイトのページ内にある Twitch チャットは再読み込みが必要です。",
 };

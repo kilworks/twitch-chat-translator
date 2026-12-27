@@ -284,4 +284,12 @@ export const vi: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Nhận ra cả f1sh và fiiish. Dấu sao ở cuối nhận ra mọi từ có phần đầu giống vậy: viewbot*",
   "The exported file contains channel names: check it before you share it.": "Tệp đã xuất chứa tên kênh: hãy kiểm tra tệp trước khi chia sẻ.",
   "characters used": "số ký tự đã dùng",
+  "Access to Twitch is turned off. The chat cannot be translated without it.": "Quyền truy cập Twitch đang tắt. Không có quyền này thì không dịch được chat.",
+  "Access to Twitch is off. It can be turned on in the browser's extension settings.": "Quyền truy cập Twitch đang tắt. Có thể bật trong phần cài đặt tiện ích của trình duyệt.",
+  "Access to Twitch is back on.": "Quyền truy cập Twitch đã bật lại.",
+  "Reload this tab to translate its chat.": "Tải lại tab này để dịch chat.",
+  "Allow access": "Cho phép truy cập",
+  "Reload": "Tải lại",
+  "Access to Twitch is temporary in this tab.": "Quyền truy cập Twitch trong tab này chỉ là tạm thời.",
+  "A Twitch chat inside another site's page needs a reload.": "Chat Twitch nằm trong trang của một trang web khác cần được tải lại.",
 };

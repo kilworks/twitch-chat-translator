@@ -284,4 +284,12 @@ export const no: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Fanger også f1sh og fiiish. En stjerne til slutt fanger alle ord som begynner likt: viewbot*",
   "The exported file contains channel names: check it before you share it.": "Den eksporterte filen inneholder kanalnavn: sjekk den før du deler den.",
   "characters used": "brukte tegn",
+  "Access to Twitch is turned off. The chat cannot be translated without it.": "Tilgangen til Twitch er slått av. Uten den kan ikke chatten oversettes.",
+  "Access to Twitch is off. It can be turned on in the browser's extension settings.": "Tilgangen til Twitch er slått av. Den kan slås på i nettleserens innstillinger for utvidelser.",
+  "Access to Twitch is back on.": "Tilgangen til Twitch er slått på igjen.",
+  "Reload this tab to translate its chat.": "Last inn denne fanen på nytt for å oversette chatten.",
+  "Allow access": "Gi tilgang",
+  "Reload": "Last inn på nytt",
+  "Access to Twitch is temporary in this tab.": "Tilgangen til Twitch er midlertidig i denne fanen.",
+  "A Twitch chat inside another site's page needs a reload.": "En Twitch-chat på siden til et annet nettsted må lastes inn på nytt.",
 };

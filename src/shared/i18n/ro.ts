@@ -284,4 +284,12 @@ export const ro: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Prinde și f1sh și fiiish. Un asterisc la final prinde toate cuvintele care încep la fel: viewbot*",
   "The exported file contains channel names: check it before you share it.": "Fișierul exportat conține nume de canale: verificați-l înainte de a-l partaja.",
   "characters used": "caractere folosite",
+  "Access to Twitch is turned off. The chat cannot be translated without it.": "Accesul la Twitch este dezactivat. Fără el, chatul nu poate fi tradus.",
+  "Access to Twitch is off. It can be turned on in the browser's extension settings.": "Accesul la Twitch este dezactivat. Poate fi activat în setările extensiilor din browser.",
+  "Access to Twitch is back on.": "Accesul la Twitch este din nou activ.",
+  "Reload this tab to translate its chat.": "Reîncarcă această filă pentru a-i traduce chatul.",
+  "Allow access": "Permite accesul",
+  "Reload": "Reîncarcă",
+  "Access to Twitch is temporary in this tab.": "Accesul la Twitch este temporar în această filă.",
+  "A Twitch chat inside another site's page needs a reload.": "Un chat Twitch din pagina altui site trebuie reîncărcat.",
 };

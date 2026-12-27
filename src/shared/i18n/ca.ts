@@ -284,4 +284,12 @@ export const ca: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "També atrapa f1sh i fiiish. Un asterisc al final atrapa totes les paraules que comencen igual: viewbot*",
   "The exported file contains channel names: check it before you share it.": "El fitxer exportat conté noms de canals: comproveu-lo abans de compartir-lo.",
   "characters used": "caràcters usats",
+  "Access to Twitch is turned off. The chat cannot be translated without it.": "L'accés a Twitch està desactivat. Sense ell, el xat no es pot traduir.",
+  "Access to Twitch is off. It can be turned on in the browser's extension settings.": "L'accés a Twitch està desactivat. S'activa a la configuració d'extensions del navegador.",
+  "Access to Twitch is back on.": "L'accés a Twitch torna a estar actiu.",
+  "Reload this tab to translate its chat.": "Recarrega aquesta pestanya per traduir-ne el xat.",
+  "Allow access": "Permet l'accés",
+  "Reload": "Recarrega",
+  "Access to Twitch is temporary in this tab.": "L'accés a Twitch és temporal en aquesta pestanya.",
+  "A Twitch chat inside another site's page needs a reload.": "Un xat de Twitch dins la pàgina d'un altre lloc s'ha de recarregar.",
 };

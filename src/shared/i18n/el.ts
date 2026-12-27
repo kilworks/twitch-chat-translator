@@ -284,4 +284,12 @@ export const el: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Πιάνει και τα f1sh και fiiish. Ένας αστερίσκος στο τέλος πιάνει κάθε λέξη που αρχίζει το ίδιο: viewbot*",
   "The exported file contains channel names: check it before you share it.": "Το εξαγόμενο αρχείο περιέχει ονόματα καναλιών: ελέγξτε το πριν το μοιραστείτε.",
   "characters used": "χαρακτήρες που χρησιμοποιήθηκαν",
+  "Access to Twitch is turned off. The chat cannot be translated without it.": "Η πρόσβαση στο Twitch είναι ανενεργή. Χωρίς αυτήν η συνομιλία δεν μεταφράζεται.",
+  "Access to Twitch is off. It can be turned on in the browser's extension settings.": "Η πρόσβαση στο Twitch είναι ανενεργή. Ενεργοποιείται στις ρυθμίσεις επεκτάσεων του προγράμματος περιήγησης.",
+  "Access to Twitch is back on.": "Η πρόσβαση στο Twitch είναι ξανά ενεργή.",
+  "Reload this tab to translate its chat.": "Φόρτωσε ξανά την καρτέλα για να μεταφραστεί η συνομιλία της.",
+  "Allow access": "Να επιτραπεί",
+  "Reload": "Επαναφόρτωση",
+  "Access to Twitch is temporary in this tab.": "Προσωρινή πρόσβαση στο Twitch σε αυτή την καρτέλα.",
+  "A Twitch chat inside another site's page needs a reload.": "Μια συνομιλία Twitch σε σελίδα άλλου ιστότοπου χρειάζεται επαναφόρτωση.",
 };
