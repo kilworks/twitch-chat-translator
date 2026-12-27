@@ -207,7 +207,6 @@ const measure = (frame, rowsSel, trSel) =>
           }
           return worst;
         })(),
-        sample: tr.slice(0, 3).map((t) => (t.textContent ?? '').trim().slice(0, 60)),
         // Why the other lines were left alone, so few translations can be told apart from a
         // chat already written in the target language.
         reasons: Object.entries(
