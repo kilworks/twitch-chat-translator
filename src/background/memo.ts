@@ -22,7 +22,10 @@ type LastLangs = [slug: string, lang: string][];
 
 /** Earlier builds stored an object under the same key: still read. */
 const pairs = (raw: unknown): LastLangs =>
-  Array.isArray(raw) ? (raw as LastLangs) : Object.entries((raw ?? {}) as Record<string, string>);
+  (Array.isArray(raw) ? (raw as unknown[]) : Object.entries((raw ?? {}) as Record<string, unknown>)).filter(
+    // What is not a pair goes: one damaged entry made every read and write throw.
+    (e): e is LastLangs[number] => Array.isArray(e) && typeof e[0] === 'string' && typeof e[1] === 'string',
+  );
 
 export async function getHint(): Promise<number | boolean | undefined> {
   const v = (await chrome.storage.local.get(HINT_KEY))[HINT_KEY] as unknown;
