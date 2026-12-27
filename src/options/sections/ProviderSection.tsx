@@ -269,6 +269,7 @@ export function ProviderSection({ settings, providers, onPatch }: Props) {
               class="kt-input font-mono"
               // One branch per type: Preact 11 types an input by its `type`, and a type that may be either fits neither.
               {...(showKey ? { type: 'text' as const } : { type: 'password' as const })}
+              dir="ltr"
               // A password manager offered to save the DeepL key as a login.
               autoComplete="off"
               aria-describedby={keyHint}
@@ -344,6 +345,7 @@ export function ProviderSection({ settings, providers, onPatch }: Props) {
             id={emailId}
             class="kt-input font-mono"
             type="email"
+            dir="ltr"
             autocomplete="email"
             value={myMemoryEmail}
             placeholder="name@example.com"
@@ -378,6 +380,7 @@ export function ProviderSection({ settings, providers, onPatch }: Props) {
             ref={lingvaRef}
             class="kt-input font-mono"
             type="url"
+            dir="ltr"
             autoComplete="off"
             aria-describedby={`${lingvaId}-hint ${lingvaId}-note`}
             defaultValue={settings.lingvaInstance}
