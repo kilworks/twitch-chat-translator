@@ -290,4 +290,6 @@ export const pt_pt: Record<string, string> = {
   "Reload this tab to translate its chat.": "Recarrega este separador para traduzir o respetivo chat.",
   "Allow access": "Permitir acesso",
   "Reload": "Recarregar",
+  "Access to Twitch is temporary in this tab.": "O acesso ao Twitch é temporário neste separador.",
+  "A Twitch chat inside another site's page needs a reload.": "Um chat do Twitch dentro da página de outro site precisa de ser recarregado.",
 };

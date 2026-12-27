@@ -475,4 +475,6 @@ export const sv: Record<string, string> = {
   "Reload this tab to translate its chat.": "Ladda om fliken för att översätta dess chatt.",
   "Allow access": "Tillåt åtkomst",
   "Reload": "Ladda om",
+  "Access to Twitch is temporary in this tab.": "Åtkomsten till Twitch är tillfällig på den här fliken.",
+  "A Twitch chat inside another site's page needs a reload.": "En Twitch-chatt på en annan webbplats sida behöver laddas om.",
 };

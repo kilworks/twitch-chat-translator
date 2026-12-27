@@ -290,4 +290,6 @@ export const sl: Record<string, string> = {
   "Reload this tab to translate its chat.": "Osveži ta zavihek, da se njegov klepet prevede.",
   "Allow access": "Dovoli dostop",
   "Reload": "Osveži",
+  "Access to Twitch is temporary in this tab.": "Dostop do mesta Twitch je v tem zavihku začasen.",
+  "A Twitch chat inside another site's page needs a reload.": "Klepet Twitch na strani drugega mesta je treba osvežiti.",
 };

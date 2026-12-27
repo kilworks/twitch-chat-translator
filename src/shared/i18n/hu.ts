@@ -288,6 +288,8 @@ export const hu: Record<string, string> = {
   "Access to Twitch is off. It can be turned on in the browser's extension settings.": "A Twitch elérése ki van kapcsolva. A böngésző bővítménybeállításaiban kapcsolható be.",
   "Access to Twitch is back on.": "A Twitch elérése újra be van kapcsolva.",
   "Reload this tab to translate its chat.": "Töltsd újra ezt a lapot a csevegés fordításához.",
-  "Allow access": "Hozzáférés engedélyezése",
+  "Allow access": "Engedélyezés",
   "Reload": "Újratöltés",
+  "Access to Twitch is temporary in this tab.": "A Twitch elérése ezen a lapon ideiglenes.",
+  "A Twitch chat inside another site's page needs a reload.": "A más webhely oldalába ágyazott Twitch-csevegést újra kell tölteni.",
 };

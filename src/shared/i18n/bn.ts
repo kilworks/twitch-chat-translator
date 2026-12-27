@@ -290,4 +290,6 @@ export const bn: Record<string, string> = {
   "Reload this tab to translate its chat.": "চ্যাট অনুবাদ করতে এই ট্যাবটি আবার লোড করুন।",
   "Allow access": "অ্যাক্সেস দিন",
   "Reload": "আবার লোড করুন",
+  "Access to Twitch is temporary in this tab.": "এই ট্যাবে Twitch-এ অ্যাক্সেস সাময়িক।",
+  "A Twitch chat inside another site's page needs a reload.": "অন্য সাইটের পৃষ্ঠায় থাকা Twitch চ্যাট আবার লোড করতে হবে।",
 };

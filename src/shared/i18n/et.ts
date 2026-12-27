@@ -290,4 +290,6 @@ export const et: Record<string, string> = {
   "Reload this tab to translate its chat.": "Laadi see vahekaart uuesti, et selle vestlust tõlkida.",
   "Allow access": "Luba juurdepääs",
   "Reload": "Laadi uuesti",
+  "Access to Twitch is temporary in this tab.": "Juurdepääs saidile Twitch on sellel vahekaardil ajutine.",
+  "A Twitch chat inside another site's page needs a reload.": "Teise saidi lehel olev Twitchi vestlus tuleb uuesti laadida.",
 };

@@ -290,4 +290,6 @@ export const el: Record<string, string> = {
   "Reload this tab to translate its chat.": "Φόρτωσε ξανά την καρτέλα για να μεταφραστεί η συνομιλία της.",
   "Allow access": "Να επιτραπεί",
   "Reload": "Επαναφόρτωση",
+  "Access to Twitch is temporary in this tab.": "Προσωρινή πρόσβαση στο Twitch σε αυτή την καρτέλα.",
+  "A Twitch chat inside another site's page needs a reload.": "Μια συνομιλία Twitch σε σελίδα άλλου ιστότοπου χρειάζεται επαναφόρτωση.",
 };

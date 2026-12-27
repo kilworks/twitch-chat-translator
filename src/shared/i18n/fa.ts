@@ -290,4 +290,6 @@ export const fa: Record<string, string> = {
   "Reload this tab to translate its chat.": "برای ترجمهٔ چت، این زبانه را دوباره بارگیری کنید.",
   "Allow access": "اجازهٔ دسترسی",
   "Reload": "بارگیری دوباره",
+  "Access to Twitch is temporary in this tab.": "دسترسی به Twitch در این زبانه موقتی است.",
+  "A Twitch chat inside another site's page needs a reload.": "چت Twitch در صفحهٔ یک سایت دیگر باید دوباره بارگیری شود.",
 };

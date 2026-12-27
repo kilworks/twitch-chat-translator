@@ -290,4 +290,6 @@ export const tr: Record<string, string> = {
   "Reload this tab to translate its chat.": "Sohbetinin çevrilmesi için bu sekmeyi yenile.",
   "Allow access": "Erişime izin ver",
   "Reload": "Yenile",
+  "Access to Twitch is temporary in this tab.": "Twitch erişimi bu sekmede geçici.",
+  "A Twitch chat inside another site's page needs a reload.": "Başka bir sitenin sayfasındaki Twitch sohbetinin yenilenmesi gerekir.",
 };

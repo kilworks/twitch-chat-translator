@@ -290,4 +290,6 @@ export const ta: Record<string, string> = {
   "Reload this tab to translate its chat.": "அரட்டையை மொழிபெயர்க்க இந்தத் தாவலை மீண்டும் ஏற்றவும்.",
   "Allow access": "அனுமதி",
   "Reload": "மீண்டும் ஏற்று",
+  "Access to Twitch is temporary in this tab.": "இந்தத் தாவலில் Twitch அணுகல் தற்காலிகமானது.",
+  "A Twitch chat inside another site's page needs a reload.": "வேறு தளத்தின் பக்கத்தில் உள்ள Twitch அரட்டையை மீண்டும் ஏற்ற வேண்டும்.",
 };

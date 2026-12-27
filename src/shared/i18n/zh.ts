@@ -319,4 +319,6 @@ export const zh: Record<string, string> = {
   "Reload this tab to translate its chat.": "重新加载此标签页即可翻译聊天。",
   "Allow access": "允许访问",
   "Reload": "重新加载",
+  "Access to Twitch is temporary in this tab.": "此标签页对 Twitch 的访问权限是临时的。",
+  "A Twitch chat inside another site's page needs a reload.": "嵌在其他网站页面中的 Twitch 聊天需要重新加载。",
 };

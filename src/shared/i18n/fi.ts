@@ -290,4 +290,6 @@ export const fi: Record<string, string> = {
   "Reload this tab to translate its chat.": "Lataa tämä välilehti uudelleen, jotta sen chat käännetään.",
   "Allow access": "Salli pääsy",
   "Reload": "Lataa uudelleen",
+  "Access to Twitch is temporary in this tab.": "Pääsy Twitch-sivustolle on tilapäinen tässä välilehdessä.",
+  "A Twitch chat inside another site's page needs a reload.": "Toisen sivuston sivulla oleva Twitch-chat on ladattava uudelleen.",
 };

@@ -290,4 +290,6 @@ export const ja: Record<string, string> = {
   "Reload this tab to translate its chat.": "このタブを再読み込みすると、チャットが翻訳されます。",
   "Allow access": "アクセスを許可",
   "Reload": "再読み込み",
+  "Access to Twitch is temporary in this tab.": "このタブでの Twitch へのアクセスは一時的です。",
+  "A Twitch chat inside another site's page needs a reload.": "別のサイトのページ内にある Twitch チャットは再読み込みが必要です。",
 };

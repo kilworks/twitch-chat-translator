@@ -290,4 +290,6 @@ export const lv: Record<string, string> = {
   "Reload this tab to translate its chat.": "Pārlādē šo cilni, lai tulkotu tās čatu.",
   "Allow access": "Atļaut piekļuvi",
   "Reload": "Pārlādēt",
+  "Access to Twitch is temporary in this tab.": "Piekļuve vietnei Twitch šajā cilnē ir īslaicīga.",
+  "A Twitch chat inside another site's page needs a reload.": "Twitch čats citas vietnes lapā ir jāpārlādē.",
 };

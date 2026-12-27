@@ -325,4 +325,6 @@ export const sk: Record<string, string> = {
   "Reload this tab to translate its chat.": "Načítaj túto kartu znova, aby sa jej čet prekladal.",
   "Allow access": "Povoliť prístup",
   "Reload": "Načítať znova",
+  "Access to Twitch is temporary in this tab.": "Prístup k webu Twitch je na tejto karte dočasný.",
+  "A Twitch chat inside another site's page needs a reload.": "Čet Twitch na stránke iného webu treba načítať znova.",
 };

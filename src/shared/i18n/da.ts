@@ -290,4 +290,6 @@ export const da: Record<string, string> = {
   "Reload this tab to translate its chat.": "Genindlæs denne fane for at oversætte dens chat.",
   "Allow access": "Tillad adgang",
   "Reload": "Genindlæs",
+  "Access to Twitch is temporary in this tab.": "Adgangen til Twitch er midlertidig i denne fane.",
+  "A Twitch chat inside another site's page needs a reload.": "En Twitch-chat på et andet websteds side skal genindlæses.",
 };

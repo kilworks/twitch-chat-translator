@@ -290,4 +290,6 @@ export const he: Record<string, string> = {
   "Reload this tab to translate its chat.": "טען את הלשונית מחדש כדי לתרגם את הצ'אט שלה.",
   "Allow access": "אישור גישה",
   "Reload": "טעינה מחדש",
+  "Access to Twitch is temporary in this tab.": "הגישה אל Twitch זמנית בלשונית הזו.",
+  "A Twitch chat inside another site's page needs a reload.": "צ'אט של Twitch בתוך דף של אתר אחר דורש טעינה מחדש.",
 };

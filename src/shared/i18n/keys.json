@@ -288,5 +288,7 @@
   "Access to Twitch is back on.",
   "Reload this tab to translate its chat.",
   "Allow access",
-  "Reload"
+  "Reload",
+  "Access to Twitch is temporary in this tab.",
+  "A Twitch chat inside another site's page needs a reload."
 ]

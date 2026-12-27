@@ -290,4 +290,6 @@ export const vi: Record<string, string> = {
   "Reload this tab to translate its chat.": "Tải lại tab này để dịch chat.",
   "Allow access": "Cho phép truy cập",
   "Reload": "Tải lại",
+  "Access to Twitch is temporary in this tab.": "Quyền truy cập Twitch trong tab này chỉ là tạm thời.",
+  "A Twitch chat inside another site's page needs a reload.": "Chat Twitch nằm trong trang của một trang web khác cần được tải lại.",
 };

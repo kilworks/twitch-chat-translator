@@ -290,4 +290,6 @@ export const no: Record<string, string> = {
   "Reload this tab to translate its chat.": "Last inn denne fanen på nytt for å oversette chatten.",
   "Allow access": "Gi tilgang",
   "Reload": "Last inn på nytt",
+  "Access to Twitch is temporary in this tab.": "Tilgangen til Twitch er midlertidig i denne fanen.",
+  "A Twitch chat inside another site's page needs a reload.": "En Twitch-chat på siden til et annet nettsted må lastes inn på nytt.",
 };

@@ -290,4 +290,6 @@ export const bg: Record<string, string> = {
   "Reload this tab to translate its chat.": "Презареди този раздел, за да се превежда чатът му.",
   "Allow access": "Разреши достъпа",
   "Reload": "Презареди",
+  "Access to Twitch is temporary in this tab.": "Достъпът до Twitch в този раздел е временен.",
+  "A Twitch chat inside another site's page needs a reload.": "Чат от Twitch в страница на друг сайт трябва да се презареди.",
 };

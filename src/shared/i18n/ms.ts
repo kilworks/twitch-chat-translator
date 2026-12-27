@@ -290,4 +290,6 @@ export const ms: Record<string, string> = {
   "Reload this tab to translate its chat.": "Muat semula tab ini untuk menterjemah sembangnya.",
   "Allow access": "Benarkan akses",
   "Reload": "Muat semula",
+  "Access to Twitch is temporary in this tab.": "Akses ke Twitch dalam tab ini hanya sementara.",
+  "A Twitch chat inside another site's page needs a reload.": "Sembang Twitch dalam halaman laman lain perlu dimuat semula.",
 };

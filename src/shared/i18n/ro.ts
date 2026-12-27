@@ -290,4 +290,6 @@ export const ro: Record<string, string> = {
   "Reload this tab to translate its chat.": "Reîncarcă această filă pentru a-i traduce chatul.",
   "Allow access": "Permite accesul",
   "Reload": "Reîncarcă",
+  "Access to Twitch is temporary in this tab.": "Accesul la Twitch este temporar în această filă.",
+  "A Twitch chat inside another site's page needs a reload.": "Un chat Twitch din pagina altui site trebuie reîncărcat.",
 };

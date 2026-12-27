@@ -290,4 +290,6 @@ export const tl: Record<string, string> = {
   "Reload this tab to translate its chat.": "I-reload ang tab na ito para maisalin ang chat nito.",
   "Allow access": "Payagan ang access",
   "Reload": "I-reload",
+  "Access to Twitch is temporary in this tab.": "Pansamantala lang ang access sa Twitch sa tab na ito.",
+  "A Twitch chat inside another site's page needs a reload.": "Kailangang i-reload ang Twitch chat na nasa page ng ibang site.",
 };

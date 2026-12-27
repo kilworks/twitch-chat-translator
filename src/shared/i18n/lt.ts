@@ -290,4 +290,6 @@ export const lt: Record<string, string> = {
   "Reload this tab to translate its chat.": "Įkelk šį skirtuką iš naujo, kad jo pokalbis būtų verčiamas.",
   "Allow access": "Leisti prieigą",
   "Reload": "Įkelti iš naujo",
+  "Access to Twitch is temporary in this tab.": "Prieiga prie Twitch šiame skirtuke laikina.",
+  "A Twitch chat inside another site's page needs a reload.": "Twitch pokalbį kitos svetainės puslapyje reikia įkelti iš naujo.",
 };

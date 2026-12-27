@@ -290,4 +290,6 @@ export const it: Record<string, string> = {
   "Reload this tab to translate its chat.": "Ricarica questa scheda per tradurre la sua chat.",
   "Allow access": "Consenti accesso",
   "Reload": "Ricarica",
+  "Access to Twitch is temporary in this tab.": "L'accesso a Twitch è temporaneo in questa scheda.",
+  "A Twitch chat inside another site's page needs a reload.": "Una chat di Twitch nella pagina di un altro sito va ricaricata.",
 };

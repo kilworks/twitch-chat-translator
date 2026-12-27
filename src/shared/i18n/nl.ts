@@ -290,4 +290,6 @@ export const nl: Record<string, string> = {
   "Reload this tab to translate its chat.": "Laad dit tabblad opnieuw om de chat te vertalen.",
   "Allow access": "Toegang toestaan",
   "Reload": "Opnieuw laden",
+  "Access to Twitch is temporary in this tab.": "De toegang tot Twitch is tijdelijk in dit tabblad.",
+  "A Twitch chat inside another site's page needs a reload.": "Een Twitch-chat op de pagina van een andere site moet opnieuw worden geladen.",
 };

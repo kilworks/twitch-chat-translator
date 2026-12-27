@@ -290,4 +290,6 @@ export const th: Record<string, string> = {
   "Reload this tab to translate its chat.": "โหลดแท็บนี้ใหม่เพื่อแปลแชต",
   "Allow access": "อนุญาตการเข้าถึง",
   "Reload": "โหลดใหม่",
+  "Access to Twitch is temporary in this tab.": "การเข้าถึง Twitch ในแท็บนี้เป็นแบบชั่วคราว",
+  "A Twitch chat inside another site's page needs a reload.": "แชต Twitch ที่อยู่ในหน้าของเว็บไซต์อื่นต้องโหลดใหม่",
 };
