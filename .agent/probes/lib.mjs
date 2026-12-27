@@ -112,7 +112,11 @@ export async function findMessageList(page, ms = 15000) {
       for (let e = el, d = 0; e && e !== document.body && d < 8; e = e.parentElement, d++) {
         let s = e.tagName.toLowerCase();
         if (e.id) s += `#${e.id}`;
-        for (const a of ['role', 'data-a-target', 'data-test-selector', 'aria-label']) if (e.getAttribute(a)) s += `[${a}="${e.getAttribute(a)}"]`;
+        for (const a of ['role', 'data-a-target', 'data-test-selector', 'aria-label']) {
+          const v = e.getAttribute(a);
+          // A row's aria-label is what it says: only the list's own label is kept.
+          if (v && (a !== 'aria-label' || v === 'Chat messages')) s += `[${a}="${v}"]`;
+        }
         const cls = [...e.classList].slice(0, 4).join('.');
         if (cls) s += `.${cls}`;
         parts.unshift(s);
@@ -128,9 +132,9 @@ export async function findMessageList(page, ms = 15000) {
   }, ms);
 }
 
-/** Runs in the page on window.__ktList: attribute and class statistics plus row samples. */
-export async function describeList(page, sample = 12) {
-  return page.evaluate((sample) => {
+/** Runs in the page on window.__ktList: attribute and class statistics, never what a row says. */
+export async function describeList(page) {
+  return page.evaluate(() => {
     const list = window.__ktList;
     if (!list || !list.isConnected) return { found: false };
     const rows = [...list.children];
@@ -140,7 +144,7 @@ export async function describeList(page, sample = 12) {
     const targets = all.map((e) => e.getAttribute('data-a-target')).filter(Boolean);
     const testSel = all.map((e) => e.getAttribute('data-test-selector')).filter(Boolean);
     const attrs = all.flatMap((e) => [...e.attributes].map((a) => a.name)).filter((n) => n !== 'class' && n !== 'style');
-    const rowAttrs = rows.flatMap((r) => [...r.attributes].map((a) => `${a.name}${a.name.startsWith('data-') || a.name === 'role' ? '=' + a.value.slice(0, 40) : ''}`));
+    const rowAttrs = rows.flatMap((r) => [...r.attributes].map((a) => `${a.name}${a.name === 'role' || a.name === 'data-a-target' ? '=' + a.value.slice(0, 40) : ''}`));
     const imgs = [...list.querySelectorAll('img')];
     return {
       found: true,
@@ -153,11 +157,9 @@ export async function describeList(page, sample = 12) {
       attrNames: freq(attrs),
       emoteImgs: freq(imgs.map((i) => (i.getAttribute('src') ?? '').replace(/^https?:\/\/([^/]+)\/.*$/, '$1'))),
       emoteImgClasses: freq(imgs.flatMap((i) => [...i.classList])),
-      textSamples: rows.slice(-sample).map((r) => r.innerText.replace(/\s+/g, ' ').slice(0, 200)),
-      rowHtml: rows.slice(-sample).map((r) => r.outerHTML.slice(0, 6000)),
       listHtmlBytes: list.outerHTML.length,
     };
-  }, sample);
+  });
 }
 
 /**

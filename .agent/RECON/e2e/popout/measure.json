@@ -29,11 +29,6 @@
    "scheme": "dark",
    "chatTheme": "chat-theme-dark",
    "minContrast": 11.06,
-   "sample": [
-    "アーケードの伝説⟳",
-    "ムクドリ⟳",
-    "そこには面白い人がいます⟳"
-   ],
    "reasons": [
     [
      "Not translated: it is only emoji, symbols or laughter",

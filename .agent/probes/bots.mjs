@@ -1,6 +1,6 @@
 // Which bot accounts actually post in Twitch chat? Anonymous IRC on the hot channels for MINUTES.
 // Counts, per author login matching /bot$/ or a known bot service, messages and channel spread.
-// Only bot logins are written; human chatters are counted, never named. Exit 1 if no PRIVMSG.
+// Only established bot logins are written; anyone else is counted, never named. Exit 1 if no PRIVMSG.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { ROOT, TODAY, save } from './lib.mjs';
@@ -34,7 +34,7 @@ ws.addEventListener('message', (ev) => {
 await new Promise((r) => setTimeout(r, MINUTES * 60 * 1000));
 ws.close();
 const list = Object.entries(bots).map(([login, b]) => ({ login, messages: b.messages, channels: b.channels.size, known: b.known })).sort((a, b) => b.channels - a.channels || b.messages - a.messages);
-const out = { date: TODAY, minutes: MINUTES, channelsJoined: logins.length, privmsg: total, botAuthors: list, knownChecked: KNOWN };
+const out = { date: TODAY, minutes: MINUTES, channelsJoined: logins.length, privmsg: total, botAuthors: list.filter((b) => b.known), unlistedBotLogins: list.filter((b) => !b.known).length, knownChecked: KNOWN };
 save('bots', 'irc', { 'measure.json': out }, logins);
-console.log(JSON.stringify({ privmsg: total, bots: list.slice(0, 15) }));
+console.log(JSON.stringify({ privmsg: total, bots: out.botAuthors.slice(0, 15) }));
 if (!total) process.exit(1);
