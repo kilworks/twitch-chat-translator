@@ -689,8 +689,6 @@ function dedupeWords(t: string): string {
 
 const BYPASS_SUFFIX = new RegExp(String.raw`^(.*\p{L}.*?(?:${EMO}))\s+(\p{L}+)$`, 'u');
 const HAS_EMOJI = /\p{Extended_Pictographic}/u;
-/** A word where one sign is a syllable or an idea: 네 (yes), 神, はいはい. Not one kana, nor the same sign three times. */
-const SYLLABLE_WORD = /^(?!(.)\1{2,}$)(?:[\p{Script=Han}\uAC00-\uD7A3]+|[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー]{2,})$/u;
 
 /**
  * "fala pro salve kosky krlh 👺 qqqq", then "👺 q", "👺 qaqa", "👺 aaaa": the
@@ -700,7 +698,7 @@ const SYLLABLE_WORD = /^(?!(.)\1{2,}$)(?:[\p{Script=Han}\uAC00-\uD7A3]+|[\p{Scri
  *
  * Only the last word after the last emoji, and only junk: at most two different
  * letters, one letter or three and more. Two-letter words ("no", "si", "ok")
- * and real words ("te amo ❤️ mucho") stay, and so does a word of one or two syllables ("진짜? 😂 네").
+ * and real words ("te amo ❤️ mucho") stay.
  */
 function trimBypassSuffix(t: string): string {
   // The pattern backtracks quadratically on a long line without an emoji, and
@@ -709,7 +707,7 @@ function trimBypassSuffix(t: string): string {
   const m = t.match(BYPASS_SUFFIX);
   if (!m) return t;
   const junk = m[2]!;
-  const ok = new Set(junk.toLowerCase()).size <= 2 && (junk.length === 1 || junk.length >= 3) && !SYLLABLE_WORD.test(junk);
+  const ok = new Set(junk.toLowerCase()).size <= 2 && (junk.length === 1 || junk.length >= 3);
   return ok ? m[1]!.trim() : t;
 }
 
