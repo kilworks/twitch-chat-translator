@@ -284,4 +284,12 @@ export const fa: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "f1sh و fiiish را هم می‌گیرد. ستاره در انتها هر کلمه‌ای را که همان‌طور شروع شود می‌گیرد: viewbot*",
   "The exported file contains channel names: check it before you share it.": "فایل صادر شده حاوی نام کانال است: قبل از اشتراک گذاری آن را بررسی کنید.",
   "characters used": "نویسه‌های مصرف‌شده",
+  "Access to Twitch is turned off. The chat cannot be translated without it.": "دسترسی به Twitch خاموش است. بدون آن چت ترجمه نمی‌شود.",
+  "Access to Twitch is off. It can be turned on in the browser's extension settings.": "دسترسی به Twitch خاموش است. می‌توان آن را در تنظیمات افزونه‌های مرورگر روشن کرد.",
+  "Access to Twitch is back on.": "دسترسی به Twitch دوباره روشن شد.",
+  "Reload this tab to translate its chat.": "برای ترجمهٔ چت، این زبانه را دوباره بارگیری کنید.",
+  "Allow access": "اجازهٔ دسترسی",
+  "Reload": "بارگیری دوباره",
+  "Access to Twitch is temporary in this tab.": "دسترسی به Twitch در این زبانه موقتی است.",
+  "A Twitch chat inside another site's page needs a reload.": "چت Twitch در صفحهٔ یک سایت دیگر باید دوباره بارگیری شود.",
 };

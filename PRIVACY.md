@@ -1,6 +1,6 @@
 # Privacy Policy: Twitch Chat Translator
 
-_Last updated: 2026-12-24_
+_Last updated: 2026-12-27_
 
 Twitch Chat Translator is an independent project. It is not affiliated with or endorsed by Twitch.
 
@@ -151,7 +151,8 @@ them. Read theirs if you care:
 - `alarms`: to keep the service worker alive briefly during bursts of chat, and
   to schedule the update check, the daily statistics count and the daily cache
   cleanup.
-- `scripting`: once, when the extension is installed or updated, to load its
+- `scripting`: when the extension is installed or updated, and when you give
+  it back the access to twitch.tv you had removed, to load its
   own content script into twitch.tv tabs already open, so they keep translating
   without a reload; and each time you insert a translation into the message
   box, to run one packaged function in the Twitch page that writes the text

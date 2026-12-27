@@ -284,4 +284,12 @@ export const sl: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Najde tudi f1sh in fiiish. Zvezdica na koncu najde vse besede z enakim začetkom: viewbot*",
   "The exported file contains channel names: check it before you share it.": "Izvožena datoteka vsebuje imena kanalov: preverite jo, preden jo daste v skupno rabo.",
   "characters used": "porabljeni znaki",
+  "Access to Twitch is turned off. The chat cannot be translated without it.": "Dostop do mesta Twitch je izklopljen. Brez njega klepeta ni mogoče prevajati.",
+  "Access to Twitch is off. It can be turned on in the browser's extension settings.": "Dostop do mesta Twitch je izklopljen. Vklopiš ga v nastavitvah razširitev brskalnika.",
+  "Access to Twitch is back on.": "Dostop do mesta Twitch je spet vklopljen.",
+  "Reload this tab to translate its chat.": "Osveži ta zavihek, da se njegov klepet prevede.",
+  "Allow access": "Dovoli dostop",
+  "Reload": "Osveži",
+  "Access to Twitch is temporary in this tab.": "Dostop do mesta Twitch je v tem zavihku začasen.",
+  "A Twitch chat inside another site's page needs a reload.": "Klepet Twitch na strani drugega mesta je treba osvežiti.",
 };

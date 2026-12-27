@@ -469,4 +469,12 @@ export const sv: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Hittar även f1sh och fiiish. En stjärna i slutet hittar alla ord som börjar likadant: viewbot*",
   "The exported file contains channel names: check it before you share it.": "Den exporterade filen innehåller kanalnamn: kontrollera den innan du delar den.",
   "characters used": "använda tecken",
+  "Access to Twitch is turned off. The chat cannot be translated without it.": "Åtkomsten till Twitch är avstängd. Utan den kan chatten inte översättas.",
+  "Access to Twitch is off. It can be turned on in the browser's extension settings.": "Åtkomsten till Twitch är avstängd. Den slås på i webbläsarens inställningar för tillägg.",
+  "Access to Twitch is back on.": "Åtkomsten till Twitch är på igen.",
+  "Reload this tab to translate its chat.": "Ladda om fliken för att översätta dess chatt.",
+  "Allow access": "Tillåt åtkomst",
+  "Reload": "Ladda om",
+  "Access to Twitch is temporary in this tab.": "Åtkomsten till Twitch är tillfällig på den här fliken.",
+  "A Twitch chat inside another site's page needs a reload.": "En Twitch-chatt på en annan webbplats sida behöver laddas om.",
 };
