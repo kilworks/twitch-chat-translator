@@ -3,10 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defaultSettings } from '~/shared/settings';
 
 /**
- * The popup has 600 px. Two states nobody had measured went past it: a tab that
- * is not Twitch, where the line that says so comes on top of every card (up to
- * 668 px), and a saved DeepL key, whose quota adds a row (up to 624 px).
- * test/e2e/measure-popup.mjs measures them; this holds what makes them fit.
+ * The popup has 600 px. A saved DeepL key went past it: its quota adds a row (up
+ * to 624 px). test/e2e/measure-popup.mjs measures it; this holds what makes it fit.
  */
 let deepl = false;
 let refuse = false;
@@ -46,9 +44,10 @@ afterEach(() => {
 });
 
 describe('the popup height', () => {
-  it('leaves the engines out off Twitch, where nothing is being translated', async () => {
+  // The line that says so is in the footer here: nothing has to step aside for it.
+  it('keeps the engines off Twitch too', async () => {
     const root = await mount('https://example.com/');
-    expect(root.textContent).not.toContain('order in options');
+    expect(root.textContent).toContain('order in options');
     expect(root.textContent).toContain('Today');
   });
 

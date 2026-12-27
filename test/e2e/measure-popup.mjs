@@ -96,9 +96,9 @@ const STATES = {
   update: { url: 'https://www.twitch.tv/kt_pause', asked: false, paused: false, fresh: false, update: true, needs: [], bans: ['ask'] },
   // A saved DeepL key: its quota adds a row under the engines (up to 624px).
   deepl: { url: 'https://www.twitch.tv/kt_pause', asked: true, paused: false, fresh: false, deepl: true, needs: ['quota'] },
-  // Another site, after the first run: the line that says so comes on top of the cards (up to 668px).
+  // Another site, after the first run: the line that says so is in the footer, and the engines stay.
   offsite: { url: 'https://example.com/', asked: true, paused: false, fresh: false, needs: [] },
-  offsitedeepl: { url: 'https://example.com/', asked: true, paused: false, fresh: false, deepl: true, needs: [] },
+  offsitedeepl: { url: 'https://example.com/', asked: true, paused: false, fresh: false, deepl: true, needs: ['quota'] },
   offsiteupdate: { url: 'https://example.com/', asked: true, paused: false, fresh: false, deepl: true, update: true, needs: ['quota'] },
   // The site taken away from the extension: one card, over a pause and an offered update.
   // Two texts per page, the taller kept: these 43 languages already run the longest gate.

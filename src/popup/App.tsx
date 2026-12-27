@@ -232,10 +232,8 @@ export function App() {
   // translated. No line of its own (the height is budgeted to the pixel): the version line says it.
   const notHereHint = t('Open a Twitch channel: its chat is translated as it arrives.');
 
-  // Off the site nothing is being translated, and the line that says so costs 44px: the engines
-  // give up their card there (the popup reached 668px). While an update is offered they stay, since
-  // the day's numbers have already gone. Never on a first run or beside the two cards below.
-  const showEngines = !firstRun && !asking && !access && !langBlockedHere && (onTwitch || updating);
+  // Off Twitch too, where they fit. Never on a first run or beside the two cards below.
+  const showEngines = !firstRun && !asking && !access && !langBlockedHere;
   // The DeepL quota is a row nothing else gives up: the cards draw closer for it.
   const quota = showEngines && !!deepl?.configured && deepl.limit > 0;
 
