@@ -472,3 +472,9 @@ describe('an emote name held at its end', () => {
     expect(parseChatContent('hola @stream.tv que tal').realText).toBe('hola que tal');
   });
 });
+
+describe('a shouted emote name in a line of small letters', () => {
+  it('is taken out', () => {
+    expect(parseChatContent('what a play XQCLOVE').realText).toBe('what a play');
+  });
+});
