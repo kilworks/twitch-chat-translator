@@ -292,4 +292,6 @@ export const tl: Record<string, string> = {
   "Reload": "I-reload",
   "Access to Twitch is temporary in this tab.": "Pansamantala lang ang access sa Twitch sa tab na ito.",
   "A Twitch chat inside another site's page needs a reload.": "Kailangang i-reload ang Twitch chat na nasa page ng ibang site.",
+  "Translate slang": "Isalin ang slang",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "Isinusulat muna sa karaniwang salita ang slang at mga daglat: binabasa ang \"tysm for the sub\" bilang \"maraming salamat sa subscription\". Kapag naka-off, isinasalin ang mga mensahe ayon sa pagkaka-type.",
 };

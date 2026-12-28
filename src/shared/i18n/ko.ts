@@ -292,4 +292,6 @@ export const ko: Record<string, string> = {
   "Reload": "새로고침",
   "Access to Twitch is temporary in this tab.": "이 탭의 Twitch 접근은 일시적입니다.",
   "A Twitch chat inside another site's page needs a reload.": "다른 사이트 페이지 안에 있는 Twitch 채팅은 새로고침해야 합니다.",
+  "Translate slang": "은어 번역",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "은어와 줄임말을 먼저 쉬운 말로 풀어 씁니다. \"tysm for the sub\"는 \"구독 정말 고마워요\"로 읽습니다. 끄면 메시지를 입력된 그대로 번역합니다.",
 };

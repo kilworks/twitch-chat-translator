@@ -292,4 +292,6 @@ export const bn: Record<string, string> = {
   "Reload": "আবার লোড করুন",
   "Access to Twitch is temporary in this tab.": "এই ট্যাবে Twitch-এ অ্যাক্সেস সাময়িক।",
   "A Twitch chat inside another site's page needs a reload.": "অন্য সাইটের পৃষ্ঠায় থাকা Twitch চ্যাট আবার লোড করতে হবে।",
+  "Translate slang": "স্ল্যাং অনুবাদ",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "স্ল্যাং ও সংক্ষিপ্ত শব্দ আগে সহজ কথায় লেখা হয়: \"tysm for the sub\" পড়া হয় \"সাবস্ক্রিপশনের জন্য অনেক ধন্যবাদ\"। বন্ধ থাকলে বার্তা যেমন লেখা তেমনই অনুবাদ হয়।",
 };

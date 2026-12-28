@@ -292,4 +292,6 @@ export const nl: Record<string, string> = {
   "Reload": "Opnieuw laden",
   "Access to Twitch is temporary in this tab.": "De toegang tot Twitch is tijdelijk in dit tabblad.",
   "A Twitch chat inside another site's page needs a reload.": "Een Twitch-chat op de pagina van een andere site moet opnieuw worden geladen.",
+  "Translate slang": "Straattaal vertalen",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "Straattaal en afkortingen worden eerst in gewone woorden gezet: \"tysm for the sub\" wordt gelezen als \"heel erg bedankt voor het abonnement\". Staat dit uit, dan worden berichten vertaald zoals ze zijn getypt.",
 };

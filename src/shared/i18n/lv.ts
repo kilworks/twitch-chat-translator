@@ -292,4 +292,6 @@ export const lv: Record<string, string> = {
   "Reload": "Pārlādēt",
   "Access to Twitch is temporary in this tab.": "Piekļuve vietnei Twitch šajā cilnē ir īslaicīga.",
   "A Twitch chat inside another site's page needs a reload.": "Twitch čats citas vietnes lapā ir jāpārlādē.",
+  "Translate slang": "Tulkot slengu",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "Slengs un saīsinājumi vispirms tiek uzrakstīti vienkāršos vārdos: “tysm for the sub” tiek lasīts kā “liels paldies par abonementu”. Ja izslēgts, ziņas tiek tulkotas tā, kā uzrakstītas.",
 };

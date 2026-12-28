@@ -321,4 +321,6 @@ export const zh_tw: Record<string, string> = {
   "Reload": "重新載入",
   "Access to Twitch is temporary in this tab.": "這個分頁對 Twitch 的存取權是暫時的。",
   "A Twitch chat inside another site's page needs a reload.": "嵌在其他網站頁面中的 Twitch 聊天室需要重新載入。",
+  "Translate slang": "翻譯俚語",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "俚語和縮寫會先改寫成易懂的說法：「tysm for the sub」會讀作「非常感謝你的訂閱」。關閉後，訊息會照原文翻譯。",
 };

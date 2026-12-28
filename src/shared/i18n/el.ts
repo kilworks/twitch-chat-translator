@@ -292,4 +292,6 @@ export const el: Record<string, string> = {
   "Reload": "Επαναφόρτωση",
   "Access to Twitch is temporary in this tab.": "Προσωρινή πρόσβαση στο Twitch σε αυτή την καρτέλα.",
   "A Twitch chat inside another site's page needs a reload.": "Μια συνομιλία Twitch σε σελίδα άλλου ιστότοπου χρειάζεται επαναφόρτωση.",
+  "Translate slang": "Μετάφραση αργκό",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "Η αργκό και οι συντομογραφίες γράφονται πρώτα με απλά λόγια: το «tysm for the sub» διαβάζεται ως «ευχαριστώ πολύ για τη συνδρομή». Όταν είναι ανενεργό, τα μηνύματα μεταφράζονται όπως γράφτηκαν.",
 };

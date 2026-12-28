@@ -292,4 +292,6 @@ export const sl: Record<string, string> = {
   "Reload": "Osveži",
   "Access to Twitch is temporary in this tab.": "Dostop do mesta Twitch je v tem zavihku začasen.",
   "A Twitch chat inside another site's page needs a reload.": "Klepet Twitch na strani drugega mesta je treba osvežiti.",
+  "Translate slang": "Prevajaj sleng",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "Sleng in okrajšave se najprej zapišejo z običajnimi besedami: »tysm for the sub« se prebere kot »najlepša hvala za naročnino«. Ko je izklopljeno, se sporočila prevedejo, kot so napisana.",
 };

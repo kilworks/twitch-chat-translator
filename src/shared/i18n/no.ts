@@ -292,4 +292,6 @@ export const no: Record<string, string> = {
   "Reload": "Last inn på nytt",
   "Access to Twitch is temporary in this tab.": "Tilgangen til Twitch er midlertidig i denne fanen.",
   "A Twitch chat inside another site's page needs a reload.": "En Twitch-chat på siden til et annet nettsted må lastes inn på nytt.",
+  "Translate slang": "Oversett slang",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "Slang og forkortelser skrives først om til vanlige ord: «tysm for the sub» leses som «tusen takk for abonnementet». Når dette er av, oversettes meldinger slik de er skrevet.",
 };

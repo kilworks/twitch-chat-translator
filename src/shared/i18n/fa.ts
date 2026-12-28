@@ -292,4 +292,6 @@ export const fa: Record<string, string> = {
   "Reload": "بارگیری دوباره",
   "Access to Twitch is temporary in this tab.": "دسترسی به Twitch در این زبانه موقتی است.",
   "A Twitch chat inside another site's page needs a reload.": "چت Twitch در صفحهٔ یک سایت دیگر باید دوباره بارگیری شود.",
+  "Translate slang": "ترجمهٔ عامیانه",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "اصطلاحات عامیانه و مخفف‌ها اول به زبان ساده نوشته می‌شوند: «tysm for the sub» به‌صورت «خیلی ممنون بابت اشتراک» خوانده می‌شود. وقتی خاموش است، پیام‌ها همان‌طور که نوشته شده‌اند ترجمه می‌شوند.",
 };

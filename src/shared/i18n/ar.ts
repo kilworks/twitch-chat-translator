@@ -292,4 +292,6 @@ export const ar: Record<string, string> = {
   "Reload": "إعادة التحميل",
   "Access to Twitch is temporary in this tab.": "الوصول إلى Twitch مؤقت في علامة التبويب هذه.",
   "A Twitch chat inside another site's page needs a reload.": "دردشة Twitch داخل صفحة موقع آخر تحتاج إلى إعادة تحميل.",
+  "Translate slang": "ترجمة العامية",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "تُكتب العامية والاختصارات بكلمات واضحة أولًا: «tysm for the sub» تُقرأ «شكرًا جزيلًا على الاشتراك». عند الإيقاف، تُترجم الرسائل كما كُتبت.",
 };

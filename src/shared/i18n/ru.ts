@@ -292,4 +292,6 @@ export const ru: Record<string, string> = {
   "Reload": "Перезагрузить",
   "Access to Twitch is temporary in this tab.": "Доступ к Twitch здесь временный.",
   "A Twitch chat inside another site's page needs a reload.": "Чат Twitch на странице другого сайта нужно перезагрузить.",
+  "Translate slang": "Переводить сленг",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "Сленг и сокращения сначала записываются обычными словами: «tysm for the sub» читается как «огромное спасибо за подписку». Если выключено, сообщения переводятся так, как набраны.",
 };

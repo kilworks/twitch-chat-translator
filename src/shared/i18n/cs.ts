@@ -327,4 +327,6 @@ export const cs: Record<string, string> = {
   "Reload": "Načíst znovu",
   "Access to Twitch is temporary in this tab.": "Přístup k webu Twitch je na této kartě dočasný.",
   "A Twitch chat inside another site's page needs a reload.": "Chat Twitch na stránce jiného webu je třeba načíst znovu.",
+  "Translate slang": "Překládat slang",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "Slang a zkratky se nejdřív přepíšou běžnými slovy: „tysm for the sub“ se čte jako „moc děkuju za předplatné“. Když je vypnuto, zprávy se překládají tak, jak jsou napsané.",
 };

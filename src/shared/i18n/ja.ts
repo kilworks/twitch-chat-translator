@@ -292,4 +292,6 @@ export const ja: Record<string, string> = {
   "Reload": "再読み込み",
   "Access to Twitch is temporary in this tab.": "このタブでの Twitch へのアクセスは一時的です。",
   "A Twitch chat inside another site's page needs a reload.": "別のサイトのページ内にある Twitch チャットは再読み込みが必要です。",
+  "Translate slang": "スラングを翻訳",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "スラングや略語を、先に普通の言葉に直します。「tysm for the sub」は「サブスク本当にありがとう」と読み取ります。オフにすると、入力されたまま翻訳します。",
 };

@@ -292,4 +292,6 @@ export const uk: Record<string, string> = {
   "Reload": "Перезавантажити",
   "Access to Twitch is temporary in this tab.": "Доступ до Twitch на цій вкладці тимчасовий.",
   "A Twitch chat inside another site's page needs a reload.": "Чат Twitch на сторінці іншого сайту потрібно перезавантажити.",
+  "Translate slang": "Перекладати сленг",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "Сленг і скорочення спершу записуються звичайними словами: «tysm for the sub» читається як «дуже дякую за підписку». Якщо вимкнено, повідомлення перекладаються так, як набрані.",
 };
