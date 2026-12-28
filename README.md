@@ -188,7 +188,7 @@ The research has its own repositories: [twitch-chat-translator-request](https://
 
 ### What happens to a message
 
-The extension shares `409` files, byte for byte, with [Kick Chat Translator](https://github.com/kilworks/kick-chat-translator). What is specific to Twitch lives in `src/content/selectors.ts`, `src/content/twitchApi.ts`, `src/content/compose.ts` and `src/shared/bots.ts`.
+The extension shares files, byte for byte, with [Kick Chat Translator](https://github.com/kilworks/kick-chat-translator). What is specific to Twitch lives in `src/content/selectors.ts`, `src/content/twitchApi.ts`, `src/content/compose.ts` and `src/shared/bots.ts`.
 
 1. **On arrival in a channel**, it asks `gql.twitch.tv` for the broadcast language, the room number and the current game, and the three emote services for the emote names. If one of them answers with an error, the last known names stay in use and it tries again after a minute.
 2. **Rules in the page** (`content.js`, `306.8 KB` in `v1.6.0`) settle what is certain: alphabets, tables of Chinese characters, written laughter, keyboard smash. They also set emotes, links and names aside.
@@ -213,7 +213,7 @@ Version `1.6.0` is dated 2026-12-28. On 2026-12-19 the two stores counted `208` 
 
 1. **Stratified vs natural language mix.** The primary multilingual chat benchmarks (`2,000` + `963` + `5,248` lines) are stratified by declared stream language (`>= 30`/language where available). They measure per-language accuracy and error cost, not natural global Twitch traffic proportions.
 2. **Model-only judges and annotators.** MQM translation penalties and chat-language gold labels come from pairs of independent blind LLM judges/annotators (kappa `0.95 to 0.96` on language, `0.73 to 0.81` on MQM), not paid native human annotators. Declared Twitch/Kick channel language metadata itself disagreed with annotators on **11.0%** of Japanese and **4.5%** of Chinese Han-only lines.
-3. **Unmeasured DeepL MQM and Gecko E2E.** DeepL was never MQM-scored (no API key in the bench runner). The 46 automated Playwright gates run on Chromium; Firefox (`37%` of TCT's active opt-in users) is verified through `web-ext`, manifest parity checks, and manual testing rather than full Playwright Gecko E2E.
+3. **Unmeasured DeepL MQM and Gecko E2E.** DeepL was never MQM-scored (no API key in the bench runner). The automated Playwright gates run on Chromium; Firefox (`37%` of TCT's active opt-in users) is verified through `web-ext`, manifest parity checks, and manual testing rather than full Playwright Gecko E2E.
 4. **Confounded on-device latency ratio.** The `22 ms` vs `1,618 ms` live latency comparison (`n=8` `en->fr` on-device vs `n=200` all pairs cloud, measured on the shared core) is confounded by pair and sample size (`p95 = 210 ms` on `n=8` is effectively the max).
 5. **QWERTY keyboard-smash assumption.** Row-adjacency smash detection assumes QWERTY and has not been audited against AZERTY, QWERTZ, Turkish F, Dvorak, or mobile touch keyboards.
 6. **Deferred per-channel LID adaptation.** Causal per-channel adaptation lowered `test2` Brave cost further (`0.261 -> 0.188`), but remains unshipped after a `313,989`-line / `2,050`-channel audit proved monotonic long-channel drift (`0.09% -> 7.17%` past `1,000` sure lines).
@@ -492,7 +492,7 @@ Five things are specific to Twitch:
 
 ### 8.1 The 6 sister extensions (`sister.txt`)
 
-**409 byte-identical files** listed in [sister.txt](sister.txt) (`pipeline.ts`, `filters.ts`, `langDetect.ts`, `streamPrior.ts`, `public/lid/st3all-lin.bin`, all 43 `src/content/i18n/*` & `src/shared/i18n/*` locales, provider clients, options UI) are synced across the family via `node scripts/sister.mjs copy <dir>` and checked on every PR by `.github/workflows/sister.yml`:
+**Byte-identical files** listed in [sister.txt](sister.txt) (`pipeline.ts`, `filters.ts`, `langDetect.ts`, `streamPrior.ts`, `public/lid/st3all-lin.bin`, all 43 `src/content/i18n/*` & `src/shared/i18n/*` locales, provider clients, options UI) are synced across the family via `node scripts/sister.mjs copy <dir>` and checked on every PR by `.github/workflows/sister.yml`:
 
 | Public Repository (`kilworks/...`) | Platform | Version | Store Status | Platform-Specific Architecture |
 |---|---|---|---|---|
@@ -689,7 +689,7 @@ node scripts/sister.mjs copy ../kick-chat-translator
 - `test/e2e/` & `test/audits/`: `47` offline gates, Twitch DOM/compose/live harnesses, static/a11y/RTL/weight audits.
 - `scripts/`: `bundle-content.ts`, `pack.ts` (deterministic zip), `sister.mjs`, `dom-drift.ts`, `i18n-add.mjs`, `stores/`, `viewer-data.mjs` (keeps chat text and author names out of the tracked probe reports), `heavy/` (long tests of settings, storage and updates, run by hand).
 - `store/`: `42` localized store listings, release notes, and keyword tables.
-- Root metadata: [sister.txt](sister.txt) (`409` shared paths), [CHANGELOG.md](CHANGELOG.md), [PRIVACY.md](PRIVACY.md), [SECURITY.md](SECURITY.md), [LICENSE](LICENSE).
+- Root metadata: [sister.txt](sister.txt) (the shared paths), [CHANGELOG.md](CHANGELOG.md), [PRIVACY.md](PRIVACY.md), [SECURITY.md](SECURITY.md), [LICENSE](LICENSE).
 
 ### Open questions
 
@@ -702,7 +702,7 @@ node scripts/sister.mjs copy ../kick-chat-translator
 ### Community, research and sister repositories
 
 - **[Chat Translator Discord](https://discord.gg/xM2C33PkmR):** community support, Twitch surface/emote bug reports, release announcements, daily `#stats`, and [`#open-problems`](https://discord.gg/jXSfz4sp9c).
-- **[Kick Chat Translator](https://github.com/kilworks/kick-chat-translator):** sister extension for Kick chat (409 shared files, [docs/language-identification.md](https://github.com/kilworks/kick-chat-translator/blob/master/docs/language-identification.md), [docs/kick-chat-2026-12-perf.md](https://github.com/kilworks/kick-chat-translator/blob/master/docs/kick-chat-2026-12-perf.md)).
+- **[Kick Chat Translator](https://github.com/kilworks/kick-chat-translator):** sister extension for Kick chat (shared files, [docs/language-identification.md](https://github.com/kilworks/kick-chat-translator/blob/master/docs/language-identification.md), [docs/kick-chat-2026-12-perf.md](https://github.com/kilworks/kick-chat-translator/blob/master/docs/kick-chat-2026-12-perf.md)).
 - **[twitch-chat-translator-request](https://github.com/kilworks/twitch-chat-translator-request)** & **[kick-chat-translator-request](https://github.com/kilworks/kick-chat-translator-request):** public user-request research dossiers (Case 001 Han-script detection, Case 002 Taiwan vs Mainland Mandarin, Google `sl` probes).
 - **[kick-translator-research](https://github.com/kilworks/kick-translator-research):** 15-chapter empirical thesis and 32 executable audit probes measuring what limits live stream chat translation.
 - **[kct-detection-langue](https://github.com/kilworks/kct-detection-langue):** on-device language-identification research, `docs/data.json`, calibration curves, and interactive browser demo.
