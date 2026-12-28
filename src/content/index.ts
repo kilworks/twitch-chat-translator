@@ -5,6 +5,7 @@ import type { Settings } from '~/shared/settings';
 import { fetchSettings, patchSettings, watchSettings } from '~/shared/settingsClient';
 import { rootLogger } from '~/shared/logger';
 import { TranslationPipeline } from './pipeline';
+import { isAsking } from './asking';
 import {
   HANDLED_SELECTOR,
   applyChatScheme,
@@ -122,6 +123,13 @@ async function main(): Promise<void> {
   // reglages : Firefox et `onInstalled` injectent a quelques millisecondes
   // d'intervalle. Rien n'est encore monte, il n'y a qu'a s'effacer.
   if (document.documentElement.getAttribute(ATTR_INSTANCE) !== INSTANCE) return;
+  if (window !== window.top) {
+    // A chat embedded in another site: the worker cannot find it after an update unless it says it is there.
+    const tell = (open: boolean): void => void send({ type: 'embed', open }).catch(() => undefined);
+    tell(true);
+    window.addEventListener('pagehide', () => tell(false));
+    window.addEventListener('pageshow', (e) => e.persisted && tell(true));
+  }
   // Un predecesseur peut etre la : le script coupe par une mise a jour, dans un
   // onglet ou le service worker vient de reinjecter celui-ci. Ses pieces ont
   // perdu leurs ecouteurs, et le montage ci-dessous prendrait le bandeau pour le
@@ -724,6 +732,9 @@ async function main(): Promise<void> {
     for (const row of rows) {
       if (row.style.display === 'none') continue;
       if (row.querySelector(HANDLED_SELECTOR)) continue;
+      // Still waiting for its answer, its "…" not drawn yet: the site's own scroll to a new line is a
+      // scroll too, and the sweep that follows it asked a slow line a second time.
+      if (isAsking(row)) continue;
       if (pickInjectionTarget(row).hasAttribute('title')) continue;
       row.removeAttribute('data-kt-id');
       retried++;
@@ -918,6 +929,16 @@ async function main(): Promise<void> {
     // A hidden and paused tab does this when it is shown again.
     else if (vue.enabled && !(document.hidden && vue.pauseWhenHidden) && settingsDiffer(read, vue, HIDING_KEYS)) {
       retryUntranslated(document, 'filters changed');
+    }
+
+    // "Pause when hidden" turned off from the popup or the options while this tab is hidden: its chat is wanted now.
+    if (vue.enabled && wasEnabled && document.hidden && prev.pauseWhenHidden && !vue.pauseWhenHidden) {
+      const handled = handledRows(document);
+      if (handled) {
+        offWatch.disconnect();
+        forgetUntranslated(handled);
+        readAgain();
+      }
     }
 
     if (vue.enabled && !wasEnabled) attachForRoute(true);

@@ -51,6 +51,8 @@ export type RuntimeMessage =
   | { type: 'lid.detect'; text: string }
   /** A table of public/spelling, asked by the first line that needs it (content/nativeSpelling.ts). */
   | { type: 'spelling.table'; lang: string }
+  /** From a chat in a frame of another page, when it opens and closes (background/embeds.ts). */
+  | { type: 'embed'; open: boolean }
   | { type: 'ping' };
 
 export type RuntimeResponse =
