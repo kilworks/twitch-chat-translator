@@ -137,7 +137,7 @@ describe('insertIntoComposer', () => {
 
   // A rich contenteditable that ignores the synthetic insert is exactly what the
   // clipboard fallback exists for: the translation must not be silently lost.
-  it('falls back to the clipboard when the editor ignores the insert', () => {
+  it('falls back to the clipboard when the editor ignores the insert', async () => {
     vi.useFakeTimers();
     const el = document.createElement('div');
     el.setAttribute('contenteditable', 'true');
@@ -147,7 +147,7 @@ describe('insertIntoComposer', () => {
     insertIntoComposer(el, 'hello', 'insert');
     expect(writeText).not.toHaveBeenCalled();
 
-    vi.advanceTimersByTime(200);
+    await vi.advanceTimersByTimeAsync(200);
     expect(writeText).toHaveBeenCalledWith('hello');
     expect(toastSpy).toHaveBeenCalled();
   });
@@ -192,6 +192,29 @@ describe('insertIntoComposer', () => {
 
   // Slate written through its own API (background/slateWrite): no DOM event on top,
   // which would write the words a second time.
+  it('does not take a slow write for a failed one, nor touch the clipboard', async () => {
+    vi.useFakeTimers();
+    const el = document.createElement('div');
+    el.setAttribute('contenteditable', 'true');
+    el.textContent = 'bonjour';
+    document.body.appendChild(el);
+    sendSpy.mockImplementation(
+      () =>
+        new Promise((ok) =>
+          setTimeout(() => {
+            el.textContent = 'hello';
+            ok({ type: 'ack' });
+          }, 440),
+        ),
+    );
+
+    void insertIntoComposer(el, 'hello', 'insert');
+    await vi.advanceTimersByTimeAsync(1_000);
+
+    expect(el.textContent).toBe('hello');
+    expect(writeText).not.toHaveBeenCalled();
+  });
+
   it('leaves the box to the editor when the page-world write answers', async () => {
     vi.useFakeTimers();
     const el = document.createElement('div');

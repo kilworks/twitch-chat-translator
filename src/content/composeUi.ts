@@ -445,7 +445,7 @@ export function insertIntoComposer(el: HTMLElement, text: string, mode: 'insert'
     // (background/slateWrite). No editor reachable (another layout, a browser
     // without world MAIN): the DOM replace.
     el.dataset.ktComposer = '';
-    send({ type: 'compose.write', text })
+    const written = send({ type: 'compose.write', text })
       .then((r) => r.type === 'ack' || replaceAll(el, text))
       .catch(() => replaceAll(el, text));
 
@@ -455,9 +455,13 @@ export function insertIntoComposer(el: HTMLElement, text: string, mode: 'insert'
     // An unchanged box only means the insert failed when the translation would
     // have changed it. When it matches what was typed there is nothing to rescue,
     // and copying anyway would overwrite the user's clipboard for nothing.
-    window.setTimeout(() => {
-      if (text.trim() !== before && readComposerText(el).trim() === before) copyAndToast(text);
-    }, 180);
+    // Counted from the answer: a worker asleep takes 120 to 440 ms (measured 2026-12-28), and
+    // counted from the key the translation was copied over the clipboard of a write that then landed.
+    void written.then(() =>
+      window.setTimeout(() => {
+        if (text.trim() !== before && readComposerText(el).trim() === before) copyAndToast(text);
+      }, 180),
+    );
   } catch {
     copyAndToast(text);
   }
