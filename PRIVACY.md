@@ -69,7 +69,9 @@ the only place a channel is named:
 - **Twitch** (`gql.twitch.tv`, the interface the Twitch page itself uses): to
   know the language the streamer broadcasts in and the game being played, the
   extension sends the channel's login name (on a VOD page, the video's number) and the Client-Id
-  the page itself uses. It does not send your Twitch login.
+  the page itself uses. It does not send your Twitch login. A chat opened in its own window or
+  embedded in another site does not carry that Client-Id: the extension then reads it from
+  Twitch's home page, without your Twitch session.
 - **7TV** (`7tv.io`), **BetterTTV** (`api.betterttv.net`) and **FrankerFaceZ**
   (`api.frankerfacez.com`): to keep emote names out of translations, even for
   a viewer who does not run those extensions, the extension asks each for the
