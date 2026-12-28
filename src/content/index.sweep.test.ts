@@ -77,6 +77,24 @@ describe('the scroll-stop sweep on a chat that follows its newest line', () => {
     await wait(2000);
     expect(asked).toEqual(['hola amigo que tal estas']);
   });
+
+  it('asks once for a line whose language is slow to come', async () => {
+    lidMs = 1500;
+    await open('kt_lid', nativeChat(nativeRow('zorblax vendo karmitsa plonk', 'viewer0')));
+    list().dispatchEvent(new Event('scroll'));
+    await wait(1800);
+    expect(asked).toEqual(['zorblax vendo karmitsa plonk']);
+  });
+
+  it('asks once for a stretched line while its flat form is read', async () => {
+    echoed = ['zorblax vendooooo karmitsa plonk'];
+    await open('kt_flat', nativeChat(nativeRow('zorblax vendooooo karmitsa plonk', 'viewer0')));
+    lidMs = 900;
+    await wait(250);
+    list().dispatchEvent(new Event('scroll'));
+    await wait(1800);
+    expect(asked).toEqual(['zorblax vendooooo karmitsa plonk', 'zorblax vendo karmitsa plonk']);
+  });
 });
 
 describe('a line asked again and refused while its first question is still out', () => {
