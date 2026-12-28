@@ -6,20 +6,31 @@ import { send } from '~/shared/messages';
  *
  * `broadcastSettings.language` answered on 20/20 drawn channels (RECON/lang), queried with
  * the Client-Id the page itself sends. That id is read from the page at runtime, never
- * written here: the page's inline bootstrap script carries it. GQL with a page Client-Id is
+ * written here: the page's inline bootstrap script carries it, or the site's home page for the
+ * popout and the embedded chat, which have none. GQL with a page Client-Id is
  * an undocumented interface, so every failure returns what is known and never throws; the
  * chat-based detection stays the fallback.
  */
 
 const GQL = 'https://gql.twitch.tv/gql';
 
+const CLIENT_ID_RE = /clientId\s*[=:]\s*["']([a-z0-9]{20,40})["']/i;
+
 /** The Client-Id the Twitch page uses, from its inline scripts. */
 export function readClientId(root: ParentNode = document): string | undefined {
   for (const s of root.querySelectorAll('script:not([src])')) {
-    const m = /clientId\s*[=:]\s*["']([a-z0-9]{20,40})["']/i.exec(s.textContent ?? '');
+    const m = CLIENT_ID_RE.exec(s.textContent ?? '');
     if (m) return m[1];
   }
   return undefined;
+}
+
+let homeClientId: string | undefined;
+
+/** Same site, so no permission, and with neither the reader's session nor this page's address. Kept for the life of the page, even when there is none. */
+async function clientIdFromHome(): Promise<string | undefined> {
+  homeClientId ??= CLIENT_ID_RE.exec(await (await fetch(`${location.origin}/`, { credentials: 'omit', referrerPolicy: 'no-referrer' })).text())?.[1] ?? '';
+  return homeClientId || undefined;
 }
 
 export interface ChannelMeta {
@@ -70,7 +81,7 @@ async function fetchChannelMeta(slug: string): Promise<ChannelMeta> {
 
   const request = (async (): Promise<ChannelMeta> => {
     try {
-      const clientId = readClientId();
+      const clientId = readClientId() ?? (await clientIdFromHome());
       if (!clientId) return cached ?? {};
       const res = await fetch(GQL, {
         method: 'POST',

@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- When every translation service was down, the lines refused meanwhile stayed without translation for as long as the chat kept scrolling, and those marked "Translation failed" were never asked again. Once a service answers, each one still on screen is asked again, once and one at a time.
+- In a popout or embedded chat, the language of a channel never opened before was not known, and the preview offered English on a Japanese channel. It is now read there too.
 - MyMemory past its allowance for the day is no longer asked once for every line of a group: the first refusal answers for the others.
 - Traditional Chinese could be badged with your own language, and a line then left as already readable: asked for much of it, Google names the browser's first language as the source. A line written in Chinese characters is no longer taken for a language that does not use them.
 - On the chat replay of a video, the translation was drawn as one more column beside its line, which squeezed the message into a narrow strip. It now sits under the message, like on the live chat.

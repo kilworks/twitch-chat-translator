@@ -119,12 +119,30 @@ describe('fetchChannelLangIso', () => {
     await expect(fetchChannelLangIso('kt-test-403')).resolves.toBeUndefined();
   });
 
-  it('makes no request when the page carries no Client-Id', async () => {
+  it('asks the interface nothing when neither the page nor the home page carries a Client-Id', async () => {
     document.head.innerHTML = '';
-    const spy = vi.fn();
+    const spy = vi.fn(async (_url: string) => new Response('<html></html>'));
     globalThis.fetch = spy as unknown as typeof fetch;
-    await expect(fetchChannelLangIso('kt-test-noid')).resolves.toBeUndefined();
-    expect(spy).not.toHaveBeenCalled();
+    vi.resetModules();
+    const fresh = await import('./twitchApi');
+    await expect(fresh.fetchChannelLangIso('kt-test-noid')).resolves.toBeUndefined();
+    // Not downloaded again at each retry.
+    await expect(fresh.fetchChannelLangIso('kt-test-noid')).resolves.toBeUndefined();
+    expect(spy.mock.calls.map(([url]) => url)).toEqual([`${location.origin}/`]);
+  });
+
+  // The popout and the embedded chat carry no Client-Id: on a Japanese channel the preview offered English.
+  it('reads the Client-Id from the home page of the site when this page has none', async () => {
+    document.head.innerHTML = '';
+    const spy = vi.fn(async (url: string, _init?: RequestInit) =>
+      new Response(url === `${location.origin}/` ? `<html><script>var clientId="${CLIENT_ID}"</script></html>` : JSON.stringify(gqlUser('JA')), { status: 200 }));
+    globalThis.fetch = spy as unknown as typeof fetch;
+    expect(await fetchChannelLangIso('kt-test-popout')).toBe('ja');
+    expect(await fetchChannelLangIso('kt-test-popout2')).toBe('ja');
+    expect(spy.mock.calls.map(([url]) => url)).toEqual([`${location.origin}/`, 'https://gql.twitch.tv/gql', 'https://gql.twitch.tv/gql']);
+    // Without the reader's session, nor the address of this page, which names the channel.
+    expect(spy.mock.calls[0]![1]).toEqual({ credentials: 'omit', referrerPolicy: 'no-referrer' });
+    expect((spy.mock.calls[1]![1]!.headers as Record<string, string>)['Client-Id']).toBe(CLIENT_ID);
   });
 });
 
