@@ -1,6 +1,6 @@
 # Privacy Policy: Twitch Chat Translator
 
-_Last updated: 2026-12-27_
+_Last updated: 2026-12-29_
 
 Twitch Chat Translator is an independent project. It is not affiliated with or endorsed by Twitch.
 
