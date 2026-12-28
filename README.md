@@ -394,7 +394,7 @@ Because Twitch declares only a single Chinese broadcast code (`zh`: all `109,916
 
 ### 5.1 Order, quotas, timeouts and recovery
 
-Four cloud engines plus Chromium's built-in on-device translator are chained in user-configurable order. Single calls time out at **8 seconds**, coalesced batches at **12 seconds**, and page waits at **20 seconds**. On errors or `429` limits, exponential backoff (`min(10_000, 1500 * 2**(cf - 1))`, floor `6 req/min/provider` or `24 req/min` across 4) hands lines immediately to the next engine and retries the primary order after **60 seconds**:
+Four cloud engines plus Chromium's built-in on-device translator are chained in user-configurable order. Single calls time out at **8 seconds**, coalesced batches at **12 seconds**, and page waits at **20 seconds**. On errors or `429` limits, exponential backoff (`min(10_000, 1500 * 2**(cf - 1))`, floor `6 req/min/provider` or `24 req/min` across 4) hands lines immediately to the next engine and retries the primary order after **60 seconds**: A refused key or a spent quota, DeepL's or MyMemory's daily allowance, rests that provider for **5 minutes**.
 
 | Provider | Key / Config | Quota & Cost | What was measured |
 |---|---|---|---|
