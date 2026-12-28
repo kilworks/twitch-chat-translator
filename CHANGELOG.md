@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- On the chat replay of a video, the translation was drawn as one more column beside its line, which squeezed the message into a narrow strip. It now sits under the message, like on the live chat.
 - One dropped connection to Google no longer leaves a line without its translation: the request is made once more before Google is set aside. With MyMemory out for the day, the line failed and the chat said every service was down.
 - MyMemory past its daily allowance is left alone for five minutes at a time. It was read as a passing throttle and asked again every few seconds. A new contact email is tried at once.
 - A line too long for MyMemory (500 bytes, about 250 letters in Russian or Greek) no longer sets it aside for the lines that follow.
