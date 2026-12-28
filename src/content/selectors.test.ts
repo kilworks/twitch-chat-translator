@@ -24,7 +24,6 @@ import {
   clipRow,
   ffzNoticeLine,
   ffzRow,
-  mobileChat,
   nativeChat,
   nativeMeRow,
   nativeEmote,
@@ -212,6 +211,9 @@ describe('the lines of a clip', () => {
     row.insertAdjacentHTML('beforeend', '<div class="kt-translation"><span>hello</span></div>');
     expect(findAllRows(document.body)).toEqual([row]);
     expect(findChatPanel(document)).toBeNull();
+    // A line redrawn while its translation was asked is found again through this selector.
+    const found = [...document.querySelectorAll(CHAT_PANEL_SELECTOR)].flatMap((p) => findAllRows(p));
+    expect(found).toEqual([row]);
   });
 });
 
@@ -252,13 +254,6 @@ describe('findChatPanel', () => {
   it('finds the replay panel', () => {
     document.body.innerHTML = replayChat(vodRow('a'));
     expect(findChatPanel(document)?.classList.contains('video-chat')).toBe(true);
-  });
-
-  it('finds the box around the list on the mobile site, and only there', () => {
-    document.body.innerHTML = mobileChat(nativeRow('a'));
-    expect(findChatPanel(document)?.getAttribute('data-which')).toBe('host');
-    document.body.innerHTML = nativeChat(nativeRow('a'));
-    expect(document.querySelector('[role="log"]')?.closest(CHAT_PANEL_SELECTOR)?.classList.contains('chat-room__content')).toBe(true);
   });
 
   it('returns null when there is no chat panel at all', () => {

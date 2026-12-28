@@ -79,11 +79,6 @@ export function seventvChat(rows: string): string {
   return `<div class="Layout-sc-1xcs6mc-0 jeukXd chat-room__content"><div tabindex="0" aria-label="Chat messages" class="chat-list--default"><seventv-container class="seventv-chat-list"><div class="scrollable-container seventv-chat-scroller"><div class="scrollable-contents"><div id="seventv-message-container" class="seventv-message-container"><main data-v-85115af9="" class="seventv-chat-list">${rows}</main></div></div></div></seventv-container></div></div>`;
 }
 
-/** The chat of m.twitch.tv (2026-12-26): only the wrapper of the page and the scroller have a name. */
-export function mobileChat(rows: string): string {
-  return `<main id="page-main-content-wrapper"><div class="Layout-sc-1xcs6mc-0 gOvLCO"><div class="Layout-sc-1xcs6mc-0 InjectLayout-sc-1i43xsx-0 cEeCjq" data-which="host"><div class=""></div><div class="scrollable-area" data-a-target="chat-scroller"><div class="Layout-sc-1xcs6mc-0 YitJG chat-scrollable-area__message-container" data-test-selector="chat-scrollable-area__message-container" role="log">${rows}</div></div></div></div></main>`;
-}
-
 /** The lines of a clip, at most a handful, in a block laid over the video. */
 export function clipChat(rows: string): string {
   return `<div class="Layout-sc-1xcs6mc-0 bottom--ab12"><div class="Layout-sc-1xcs6mc-0 chatColumn--ab12 chatColumnDropped--ab12" style="--chat-drop: 0px;"><div aria-hidden="true" class="Layout-sc-1xcs6mc-0 ldKsHV">${rows}</div></div></div>`;

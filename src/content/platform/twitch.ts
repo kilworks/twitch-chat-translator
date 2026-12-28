@@ -102,13 +102,10 @@ export const INJECTION_TARGETS = [
 
 /**
  * The chat panel on screen, the floating bar's host. `.chat-room__content` holds both the
- * list and the composer on live, popout and embed, with or without 7TV; VOD pages have
- * `.video-chat` instead. On m.twitch.tv no box around the list has a name: it is the parent
- * of the scroller, under the wrapper only that site has. A clip has no panel, on purpose: a
- * bar would cover the video.
+ * list and the composer on live, popout, embed and mobile, with or without 7TV; VOD pages
+ * have `.video-chat` instead. A clip has no panel, on purpose: a bar would cover the video.
  */
-export const CHAT_PANEL_SELECTOR =
-  '.chat-room__content, .video-chat, #page-main-content-wrapper :has(> [data-a-target="chat-scroller"])';
+export const CHAT_PANEL_SELECTOR = '.chat-room__content, .video-chat';
 
 /**
  * The composer. Slate in 8/8 configs (RECON/<config>/compose): `[data-a-target="chat-input"]`

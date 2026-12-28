@@ -457,6 +457,7 @@ html[data-kt-scheme='light'] .kt-translation-replace {
   font-family: var(--kt-font-ui);
   font-size: var(--kt-fs-md);
   color: var(--kt-text-2);
+  cursor: pointer;
   user-select: none;
   position: relative;
   z-index: 50;
@@ -893,7 +894,9 @@ html[data-kt-scheme='light'] [class*="chatColumn--"] {
   --kt-text-rgb: 255 255 255;
   --kt-muted-rgb: 159 166 173;
   --kt-danger-rgb: 240 78 78;
+  --kt-surface-rgb: 24 24 27;
   --kt-green-ink-rgb: var(--kt-green-rgb);
+  --kt-surface: rgb(var(--kt-surface-rgb));
   --kt-text: rgb(var(--kt-text-rgb));
   --kt-text-2: rgb(var(--kt-text-rgb) / 0.78);
   --kt-muted: rgb(var(--kt-muted-rgb));

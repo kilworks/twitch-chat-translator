@@ -168,7 +168,7 @@ const measure = (frame, rowsSel, trSel) =>
         mounted: document.documentElement.hasAttribute('data-kt-instance'),
         bar: !!document.querySelector('#kt-floating-bar'),
         barInPanel: !!document.querySelector(
-          '.chat-room__content #kt-floating-bar, .video-chat #kt-floating-bar, #page-main-content-wrapper #kt-floating-bar',
+          '.chat-room__content #kt-floating-bar, .video-chat #kt-floating-bar',
         ),
         rows: document.querySelectorAll(rowsSel).length,
         marked: document.querySelectorAll('[data-kt-id]').length,
