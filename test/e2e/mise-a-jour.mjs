@@ -322,7 +322,16 @@ const keptOpen = await embedsKept();
 await hote.close({ runBeforeUnload: true });
 await page.waitForTimeout(1500);
 const keptClosed = await embedsKept();
-console.log('EMBED', JSON.stringify({ avant: embedAvant, apres: embedApres, bandeaux: embedBandeaux, starts: embedStarts, keptOpen, keptClosed }));
+// The frame taken out of a page that stays.
+const hote2 = await ctx.newPage();
+await hote2.goto('https://embedder.test/');
+await hote2.bringToFront();
+await hote2.frame({ url: /twitch\.tv\/embed\// }).waitForSelector(EMBED, { timeout: 20000 });
+const keptBefore = await embedsKept();
+await hote2.evaluate(() => document.querySelector('iframe').remove());
+await page.waitForTimeout(1500);
+const keptRemoved = await embedsKept();
+console.log('EMBED', JSON.stringify({ avant: embedAvant, apres: embedApres, bandeaux: embedBandeaux, starts: embedStarts, keptOpen, keptClosed, keptBefore, keptRemoved }));
 
 console.log(consoleLignes.slice(0, 15).join(String.fromCharCode(10)));
 await ctx.close();
@@ -356,6 +365,7 @@ const fails = [];
 if (!embedApres) fails.push('after an update, a chat embedded in another site translates nothing until a reload');
 if (embedStarts > 1) fails.push(`after an update, ${embedStarts} copies of the script started in the embedded chat`);
 if (keptOpen !== 1 || keptClosed !== 0) fails.push(`the open embed is remembered ${keptOpen} times, and ${keptClosed} times once closed`);
+if (keptBefore !== 1 || keptRemoved !== 0) fails.push(`an embed taken out of its page is remembered ${keptBefore} times before, ${keptRemoved} after`);
 if (embedBandeaux > 1) fails.push(`after an update, the embedded chat holds ${embedBandeaux} bars`);
 if (saisieApres.entreeBloquee) fails.push('apres une mise a jour, Entree est bloquee dans la zone de saisie : plus moyen d envoyer');
 if (!saisieApres.apercu) fails.push('apres une mise a jour, l apercu de composition ne s affiche plus');

@@ -22,6 +22,12 @@ async function read(): Promise<Embed[]> {
   return Array.isArray(raw) ? raw.filter(isEmbed) : [];
 }
 
+async function drop(gone: (e: Embed) => boolean): Promise<void> {
+  const known = await read();
+  const left = known.filter((e) => !gone(e));
+  if (left.length < known.length) await chrome.storage.local.set({ [EMBEDS_KEY]: left });
+}
+
 /** One at a time: two embeds starting together would lose one. */
 let queue: Promise<unknown> = Promise.resolve();
 function inTurn<T>(job: () => Promise<T>): Promise<T> {
@@ -33,13 +39,16 @@ function inTurn<T>(job: () => Promise<T>): Promise<T> {
 export function noteEmbed({ tab, documentId }: { tab?: { id?: number }; documentId?: string }, open: boolean): Promise<void> {
   return inTurn(async () => {
     // No documentId in Firefox, which gives every open frame its new script by itself.
-    if (tab?.id === undefined || !documentId) return;
-    const known = await read();
-    const others = known.filter((e) => e[1] !== documentId);
-    if (!open && others.length === known.length) return;
-    await chrome.storage.local.set({ [EMBEDS_KEY]: open ? [...others, [tab.id, documentId]].slice(-EMBEDS_MAX) : others });
+    if (!documentId) return;
+    if (!open) return drop((e) => e[1] === documentId);
+    if (tab?.id === undefined) return;
+    const others = (await read()).filter((e) => e[1] !== documentId);
+    await chrome.storage.local.set({ [EMBEDS_KEY]: [...others, [tab.id, documentId]].slice(-EMBEDS_MAX) });
   });
 }
+
+/** A closing tab does not wait for its frames to say they close. */
+export const forgetTab = (tabId: number): Promise<void> => inTurn(() => drop((e) => e[0] === tabId));
 
 export const forgetEmbeds = (): Promise<void> => inTurn(() => chrome.storage.local.remove(EMBEDS_KEY));
 

@@ -48,6 +48,7 @@ async function startWorker() {
       },
     },
     tabs: {
+      onRemoved: hook('removed'),
       query: async () => [],
       sendMessage: async (_tab: number, _m: object, o?: { documentId: string }) => {
         if (o && !alive.includes(o.documentId)) throw new Error('Could not establish connection. Receiving end does not exist.');
@@ -107,8 +108,15 @@ it('forgets an embed when its page closes, and all of them when the browser star
   const w = await startWorker();
   await w.say(A);
   await w.say(B);
-  await w.say(A, false);
-  expect(kept()).toEqual([[8, 'embed-b']]);
+  await w.say({ tab: { id: 8 }, frameId: 5, documentId: 'embed-c' });
+  // The frame alone is taken out. Its tab may be gone by the time it says so.
+  await w.say({ ...A, tab: undefined }, false);
+  expect(kept()).toEqual([[8, 'embed-b'], [8, 'embed-c']]);
+  await w.say(A);
+  // The whole tab closes: its frames do not always get to say it.
+  w.on.removed!(8);
+  await w.settle();
+  expect(kept()).toEqual([[7, 'embed-a']]);
   w.on.startup!();
   await w.settle();
   expect(kept()).toBeUndefined();

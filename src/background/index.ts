@@ -16,7 +16,7 @@ import { answerAround } from '~/shared/links';
 import { getSemanticOverride, phraseLanguage } from '~/shared/transliterationGuard';
 import { ecrireDansSlate } from './slateWrite';
 import { emoteNamesFor, isRoomId } from './emotes';
-import { forgetEmbeds, noteEmbed, reinjectEmbeds } from './embeds';
+import { forgetEmbeds, forgetTab, noteEmbed, reinjectEmbeds } from './embeds';
 import { getHint, getLastLang, setHint, setLastLang } from './memo';
 import { CHAT_MESSAGES } from '~/content/i18n';
 import { addUsage, dropUsage, flushUsage, installUsage, recordProviderError, recordTranslation, syncUsageAlarm } from './usage';
@@ -510,6 +510,7 @@ chrome.commands?.onCommand.addListener((command) => {
 
 // A browser that starts has no page left from before.
 chrome.runtime.onStartup?.addListener(() => void forgetEmbeds().catch(() => undefined));
+chrome.tabs?.onRemoved?.addListener((tabId) => void forgetTab(tabId).catch(() => undefined));
 
 chrome.runtime.onInstalled.addListener(() => {
   log.info('Installed / updated');
