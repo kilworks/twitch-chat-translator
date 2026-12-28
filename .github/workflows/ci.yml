@@ -96,9 +96,18 @@ jobs:
           echo "UX_KIT=$RUNNER_TEMP/uxkit" >> "$GITHUB_ENV"
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: ~/.cache/ms-playwright
-          key: ms-playwright-${{ runner.os }}-${{ hashFiles('.github/uxkit/package-lock.json') }}
-      - run: $UX_KIT/node_modules/.bin/playwright install --with-deps chromium
+          path: |
+            ~/.cache/ms-playwright
+            ~/.cache/gate-debs
+          key: ms-playwright-debs-${{ runner.os }}-${{ hashFiles('.github/uxkit/package-lock.json') }}
+      # The fonts the gates measure with, 22 MB from a mirror that took 139 s on a bad day: apt keeps
+      # them in the cache above, still checks each against the index and fetches what changed.
+      - run: |
+          mkdir -p ~/.cache/gate-debs
+          echo "Dir::Cache::archives \"$HOME/.cache/gate-debs\";" | sudo tee /etc/apt/apt.conf.d/99gate-debs
+          $UX_KIT/node_modules/.bin/playwright install --with-deps chromium
+          sudo rm -rf ~/.cache/gate-debs/partial ~/.cache/gate-debs/lock
+          sudo chown -R "$USER" ~/.cache/gate-debs
       - run: node test/e2e/run-gates.mjs --headless --shard ${{ matrix.shard }}/${{ strategy.job-total }}
 
   # One verdict under one stable name, whatever the number of shards. It runs even
