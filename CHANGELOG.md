@@ -47,7 +47,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A MyMemory address typed with spaces around it, or a DeepL key that cannot be read, no longer stays in the browser's sync. The address is kept on this device, without the spaces.
 - Two tabs that pause or resume their channels at the same moment both keep their change, and resuming from the popup no longer undoes a pause made in a tab.
 - A Japanese, Korean or Chinese line that holds a name in Latin letters ending like a Portuguese word ("joaozinho") is read by its own script. It was sent as Portuguese and came back untranslated.
-- More laughter is left alone instead of being sent to be translated: in Cyrillic ("пхахах", "вхахаха", "хе-хе", "ихихи", "гыгы", "лол"), in Arabic and Persian ("اههههه", "ههههاي", "هخخخ") and in Chinese ("哈哈哈啊", "噗哈哈").
+- More laughter is left alone instead of being sent to be translated: in Cyrillic ("пхахах", "вхахаха", "хе-хе", "ихихи", "гыгы", "лол"), in Arabic and Persian ("ههههاي", "هاهاي", "هخخخ") and in Chinese ("哈哈哈啊", "噗哈哈").
 - Damaged counters no longer stop translations: what cannot be read counts from zero.
 - Firefox 121 to 127 refused to install the add-on, while the store offered it to them. The minimum version announced is now Firefox 128, the first that installs it.
 - The tooltip of a line left for being too short is written in the language of the chat, and no longer in English.
