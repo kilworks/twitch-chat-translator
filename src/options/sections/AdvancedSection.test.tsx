@@ -64,6 +64,22 @@ describe('number fields', () => {
     expect(patches).toEqual([{ cacheMaxEntries: 15000 }]);
   });
 
+  it('save the number being typed when the page closes, only when it is a new one in range', async () => {
+    const patches: object[] = [];
+    const input = mount((p) => patches.push(p)).querySelector<HTMLInputElement>('[aria-label="Cache max entries"]')!;
+    await new Promise((r) => setTimeout(r, 100)); // the page listens to its own closing
+    const close = () => window.dispatchEvent(new Event('pagehide'));
+    close();
+    for (const v of ['5', '', String(defaultSettings().cacheMaxEntries)]) {
+      type(input, v, 'input');
+      close();
+    }
+    expect(patches).toEqual([]);
+    type(input, '4200', 'input');
+    close();
+    expect(patches).toEqual([{ cacheMaxEntries: 4200 }]);
+  });
+
   it('mark an empty or out-of-range value, never save it, and put the saved one back', () => {
     const patches: object[] = [];
     const input = mount((p) => patches.push(p)).querySelector<HTMLInputElement>('[aria-label="Concurrent translations"]')!;

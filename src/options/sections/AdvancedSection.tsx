@@ -4,7 +4,7 @@ import { send } from '~/shared/messages';
 import { localNumber } from '~/shared/i18n';
 import { useT } from '~/shared/i18nContext';
 import { Check } from '../components/Check';
-import { numberField } from '../numberField';
+import { useNumberField } from '../numberField';
 
 import type { CacheStats, UsageStats } from '~/shared/types';
 
@@ -115,7 +115,7 @@ export function AdvancedSection({ settings, onPatch, stats, onStats }: Props) {
               max={20000}
               step={100}
               value={settings.cacheMaxEntries}
-              {...numberField(100, 20000, settings.cacheMaxEntries, (n) => onPatch({ cacheMaxEntries: n }))}
+              {...useNumberField(100, 20000, settings.cacheMaxEntries, (n) => onPatch({ cacheMaxEntries: n }))}
             />
           }
         />
@@ -131,7 +131,7 @@ export function AdvancedSection({ settings, onPatch, stats, onStats }: Props) {
               min={1}
               max={720}
               value={settings.cacheTtlHours}
-              {...numberField(1, 720, settings.cacheTtlHours, (n) => onPatch({ cacheTtlHours: n }))}
+              {...useNumberField(1, 720, settings.cacheTtlHours, (n) => onPatch({ cacheTtlHours: n }))}
             />
           }
         />
@@ -151,7 +151,7 @@ export function AdvancedSection({ settings, onPatch, stats, onStats }: Props) {
               min={1}
               max={16}
               value={settings.concurrency}
-              {...numberField(1, 16, settings.concurrency, (n) => onPatch({ concurrency: n }))}
+              {...useNumberField(1, 16, settings.concurrency, (n) => onPatch({ concurrency: n }))}
             />
           }
         />
@@ -175,7 +175,7 @@ export function AdvancedSection({ settings, onPatch, stats, onStats }: Props) {
               min={10}
               max={2000}
               value={settings.perChannelBudgetPerMin}
-              {...numberField(10, 2000, settings.perChannelBudgetPerMin, (n) => onPatch({ perChannelBudgetPerMin: n }))}
+              {...useNumberField(10, 2000, settings.perChannelBudgetPerMin, (n) => onPatch({ perChannelBudgetPerMin: n }))}
             />
           }
         />

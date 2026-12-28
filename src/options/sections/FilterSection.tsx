@@ -10,7 +10,7 @@ import { flagClass } from '~/shared/flags';
 import { nameFromAddress, splitWords, withoutAccents } from '~/shared/normalize';
 import { TWITCH_BOTS } from '~/shared/bots';
 import { ignoredGlossaryLines } from '~/shared/glossary';
-import { numberField } from '../numberField';
+import { useNumberField } from '../numberField';
 
 interface Props {
   settings: Settings;
@@ -110,7 +110,7 @@ export function FilterSection({ settings, onPatch, stats }: Props) {
             min={1}
             max={50}
             value={settings.minTextLength}
-            {...numberField(1, 50, settings.minTextLength, (n) => onPatch({ minTextLength: n }))}
+            {...useNumberField(1, 50, settings.minTextLength, (n) => onPatch({ minTextLength: n }))}
           />
         </div>
       </section>
