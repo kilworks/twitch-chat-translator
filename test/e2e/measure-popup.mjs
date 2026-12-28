@@ -96,6 +96,9 @@ const STATES = {
   update: { url: 'https://www.twitch.tv/kt_pause', asked: false, paused: false, fresh: false, update: true, needs: [], bans: ['ask'] },
   // A saved DeepL key: its quota adds a row under the engines (up to 624px).
   deepl: { url: 'https://www.twitch.tv/kt_pause', asked: true, paused: false, fresh: false, deepl: true, needs: ['quota'] },
+  // The same key and an update, on a channel that is kept out or paused (up to 622px).
+  blockedupdate: { url: 'https://www.twitch.tv/kt_pause', asked: true, paused: false, fresh: false, blocked: true, deepl: true, update: true, needs: ['filters'] },
+  pausedupdate: { url: 'https://www.twitch.tv/kt_pause', asked: true, paused: true, fresh: false, deepl: true, update: true, needs: ['resume'] },
   // Another site, after the first run: the line that says so is in the footer, and the engines stay.
   offsite: { url: 'https://example.com/', asked: true, paused: false, fresh: false, needs: [] },
   offsitedeepl: { url: 'https://example.com/', asked: true, paused: false, fresh: false, deepl: true, needs: ['quota'] },
