@@ -355,6 +355,7 @@ export function showError(targetEl: Element, text: string, onRetry?: () => void)
   // translated, and there is nothing left to click to ask again.
   if (onRetry) span.appendChild(makeRetry(onRetry));
   targetEl.insertBefore(span, firstKept(targetEl));
+  skipHiddenStops(span);
 }
 
 export function inject(
@@ -407,6 +408,7 @@ export function inject(
   // #8, Click-to-copy translation.
   attachCopyHandler(el as HTMLElement, result.translatedText);
   targetEl.insertBefore(el, firstKept(targetEl));
+  skipHiddenStops(el);
   // The stylesheet's hide-original rules look for this stamp, see inject.css. Written once: an
   // attribute write is a mutation every observer sees.
   if (!targetEl.hasAttribute('data-kt-tr')) targetEl.setAttribute('data-kt-tr', '');
@@ -456,6 +458,12 @@ function withBadges(text: string, lang: string, flag: string, provider: string, 
  * inflating it to 24px would push every failed chat line taller - the defect
  * this same session just removed twice.
  */
+/** Twitch hides the lines of a clip from screen readers: a Tab stop there would be announced as nothing. */
+function skipHiddenStops(el: HTMLElement): void {
+  if (!el.closest('[aria-hidden="true"]')) return;
+  for (const stop of [el, ...el.querySelectorAll<HTMLElement>('[tabindex]')]) if (stop.tabIndex >= 0) stop.tabIndex = -1;
+}
+
 function makeRetry(onRetry: () => void): HTMLElement {
   return lineButton('kt-retry', String.fromCharCode(0x27f3), msg('retryTip', 'Re-translate, ignoring the cache'), onRetry);
 }

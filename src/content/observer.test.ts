@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ChatObserver } from './observer';
 import { KeptLines } from './kept';
-import { nativeChat, nativeRow, seventvChat, seventvRow } from './twitchFixtures';
+import { clipChat, clipRow, nativeChat, nativeRow, seventvChat, seventvRow } from './twitchFixtures';
 
 interface Recorded {
   disconnected: boolean;
@@ -494,6 +494,25 @@ describe('a list at its bottom', () => {
       hover: (on: boolean) => ((hovered = on), on || list.dispatchEvent(new MouseEvent('mouseleave'))),
     };
   }
+
+  // Nothing scrolls around the lines of a clip but the page: it must stay where the reader has it.
+  it('never moves the page around a clip', () => {
+    live = 0;
+    vi.stubGlobal('ResizeObserver', FakeResize);
+    document.body.innerHTML = `<div id="scroller" style="overflow-y: scroll">${clipChat(clipRow('hola amigos', 'bob'))}</div>`;
+    const page = document.querySelector<HTMLElement>('#scroller')!;
+    let height = 600;
+    Object.defineProperty(page, 'scrollHeight', { get: () => height });
+    Object.defineProperty(page, 'clientHeight', { get: () => 600 });
+    const seen: string[] = [];
+    const observer = new ChatObserver((m) => void seen.push(m.text));
+    observer.start();
+    expect(seen).toEqual(['hola amigos']);
+    height = 2000;
+    resized();
+    expect(page.scrollTop).toBe(0);
+    observer.stop();
+  });
 
   it('stays there when a translation makes a row taller', () => {
     const { list, grow } = attach(5000, 4400);

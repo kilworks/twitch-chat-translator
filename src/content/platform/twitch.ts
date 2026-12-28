@@ -3,7 +3,7 @@
  *
  * Each selector here was seen in a RECON snapshot (`.agent/RECON/<config>/<surface>/dom.html`,
  * 8 extension configs x 9 surfaces, 2026-10-22) and `.agent/parity-check.mjs` fails when a
- * selector cited in PLAN.md was never seen. Three DOM families exist:
+ * selector cited in PLAN.md was never seen. Four DOM families exist:
  *
  * - native: Twitch's own list, kept when BTTV and/or FFZ are installed. The list is
  *   `[data-test-selector="chat-scrollable-area__message-container"]` (a `[role="log"]`),
@@ -11,17 +11,24 @@
  *   attribute instead) but keeps the class and the text fragments.
  * - 7TV: as soon as 7TV is present on live, popout and mobile, the list becomes
  *   `main.seventv-chat-list` with rows `.seventv-message`, text in `.text-token`.
- * - replay: VOD and clip chat, an `ul` under `.video-chat__message-list-wrapper`, rows
+ * - replay: VOD chat, an `ul` under `.video-chat__message-list-wrapper`, rows
  *   `.vod-message`; 7TV patches VOD rows into `.seventv-chat-vod-message-patched`.
+ * - clip (since mid-December 2026): the last few lines laid over the video, in a block whose
+ *   class starts with `chatColumn--`. Its rows carry no name of their own, only their place.
  */
 
 export const PLATFORM_NAME = 'Twitch';
+
+/** The lines of a clip. The block clips what overflows, it does not scroll. */
+export const CLIP_LIST_SELECTOR = '[class*="chatColumn--"]';
+const CLIP_ROW_SELECTOR = `${CLIP_LIST_SELECTOR} > div > div`;
 
 /** The lists, most specific first. A candidate only counts once it holds a row. */
 export const LIST_SELECTORS = [
   'main.seventv-chat-list',
   '[data-test-selector="chat-scrollable-area__message-container"]',
   '.video-chat__message-list-wrapper ul',
+  CLIP_LIST_SELECTOR,
 ] as const;
 
 /** One selector per family, joined: a row of any family matches. */
@@ -30,10 +37,11 @@ export const ROW_SELECTOR = [
   '.chat-line__message',
   '.seventv-chat-vod-message-patched',
   '.vod-message',
+  CLIP_ROW_SELECTOR,
 ].join(', ');
 
 /** Replay rows (VOD and clip, native and 7TV): a recorded chat played back, not a live one. */
-export const REPLAY_ROW_SELECTOR = '.vod-message, .seventv-chat-vod-message-patched';
+export const REPLAY_ROW_SELECTOR = `.vod-message, .seventv-chat-vod-message-patched, ${CLIP_ROW_SELECTOR}`;
 
 /**
  * The message body's text nodes, per family. Emotes are images and stay out; mentions and
@@ -61,6 +69,8 @@ export const EMOTE_SELECTOR = [
   '[data-a-target="chat-line-message-body"] img[alt]',
   '.chat-line__message > .message img[alt]',
   '.video-chat__message img[alt]',
+  // Clip.
+  'img.chat-line__message--emote[alt]',
 ].join(', ');
 
 /**
@@ -92,8 +102,8 @@ export const INJECTION_TARGETS = [
 
 /**
  * The chat panel on screen, the floating bar's host. `.chat-room__content` holds both the
- * list and the composer on live, popout, embed and mobile, with or without 7TV; replay
- * pages have `.video-chat` instead.
+ * list and the composer on live, popout, embed and mobile, with or without 7TV; VOD pages
+ * have `.video-chat` instead. A clip has no panel, on purpose: a bar would cover the video.
  */
 export const CHAT_PANEL_SELECTOR = '.chat-room__content, .video-chat';
 

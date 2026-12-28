@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   buildSyntheticId,
+  CHAT_PANEL_SELECTOR,
   findChatPanel,
   extractEmoteNames,
   extractMessageText,
@@ -9,6 +10,7 @@ import {
   findAllRows,
   findChatContainer,
   findComposer,
+  isReplayRow,
   isShown,
   matchesMessageRow,
   pickFirst,
@@ -17,6 +19,9 @@ import {
 } from './selectors';
 import { detectExtensions } from './platform';
 import {
+  clipChat,
+  clipEmote,
+  clipRow,
   ffzNoticeLine,
   ffzRow,
   nativeChat,
@@ -187,6 +192,28 @@ describe('row and container selectors', () => {
   it('finds the Slate composer', () => {
     document.body.innerHTML = nativeChat('');
     expect(findComposer()?.hasAttribute('data-slate-editor')).toBe(true);
+  });
+});
+
+describe('the lines of a clip', () => {
+  it('are read, text and author, as a recorded chat', () => {
+    document.body.innerHTML = clipChat(clipRow('hola', 'ana') + clipRow('que tal', 'eva') + clipRow('adios', 'leo', clipEmote('Kappa')));
+    const list = findChatContainer(document);
+    const rows = list ? findAllRows(list) : [];
+    expect(rows.map((r) => [extractUsername(r), extractMessageText(r)])).toEqual([['ana', 'hola'], ['eva', 'que tal'], ['leo', 'adios']]);
+    expect(rows.every(isReplayRow)).toBe(true);
+    expect(rows.map(extractEmoteNames)).toEqual([[], [], ['Kappa']]);
+  });
+
+  it('keep the translation inside the row, and take no bar over the video', () => {
+    const row = mount(clipChat(clipRow('hola')));
+    expect(pickInjectionTarget(row)).toBe(row);
+    row.insertAdjacentHTML('beforeend', '<div class="kt-translation"><span>hello</span></div>');
+    expect(findAllRows(document.body)).toEqual([row]);
+    expect(findChatPanel(document)).toBeNull();
+    // A line redrawn while its translation was asked is found again through this selector.
+    const found = [...document.querySelectorAll(CHAT_PANEL_SELECTOR)].flatMap((p) => findAllRows(p));
+    expect(found).toEqual([row]);
   });
 });
 
