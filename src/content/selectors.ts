@@ -1,13 +1,14 @@
 /**
  * Chat DOM access, built on the platform layer (`./platform`). The function names are the
  * ones the Kick code used, so observer, pipeline and injector did not have to change; what
- * they find is Twitch's three DOM families, described in `platform/twitch.ts`.
+ * they find is Twitch's four DOM families, described in `platform/twitch.ts`.
  *
  * Twitch never recycles a row node (RECON markers: `reusedNodes` 0 in 80/80 cells), unlike
  * Kick's virtualiser, so a row element is its message for as long as it lives.
  */
 import {
   CHAT_PANEL_SELECTOR as PANEL,
+  CLIP_LIST_SELECTOR,
   COMPOSE_SELECTORS as COMPOSERS,
   DELETED_SELECTOR,
   EMOTE_SELECTOR,
@@ -97,7 +98,7 @@ export function findAllRows(container: ParentNode): Element[] {
  * The chat panel on screen: the one holding rows, else the one with a box, else the first.
  */
 export function findChatPanel(root: ParentNode = document): Element | null {
-  const panels = Array.from(root.querySelectorAll(CHAT_PANEL_SELECTOR));
+  const panels = Array.from(root.querySelectorAll(PANEL));
   const hasRows = (p: Element) => p.querySelector(ROW_SELECTOR) !== null;
   return (
     panels.find((p) => hasRows(p) && isShown(p)) ??
@@ -108,7 +109,8 @@ export function findChatPanel(root: ParentNode = document): Element | null {
   );
 }
 
-export const CHAT_PANEL_SELECTOR = PANEL;
+/** Where chat lines are looked for: the panels, and a clip's lines, which have none to hold a bar (`findChatPanel`). */
+export const CHAT_PANEL_SELECTOR = `${PANEL}, ${CLIP_LIST_SELECTOR}`;
 
 /** A row whose message was deleted by a moderator, a timeout or a ban. */
 export function isDeletedRow(row: Element): boolean {
