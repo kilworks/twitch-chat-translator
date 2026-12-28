@@ -222,7 +222,7 @@ Kept so the next release starts from what happened, not from what was assumed.
 - 2.13.0 (the blocked-keyword filter, visible to store users) went out the same way through the skill itself: section 0 checked (tag on origin, both zip hashes in the AMO notes, source archive present), then `cancel` of the 2.12.3 review, `upload`, `amo.mjs release`, `amo.mjs listing` (16/16), `publish`. The Chrome descriptions were left as pasted for 2.12.2 because the user asked for the upload at once.
 - 2.12.4 (the toolbar badge) only changes what copies installed by hand see: store copies never get the update notice. It shipped as a tag and a GitHub release, and was not submitted to either store, so the Chrome review of 2.12.3 was not restarted for nothing its users would notice. Rule: submit to the stores when store users would see the difference.
 - AMO 2.12.2 without a browser: `amo.mjs release` (upload 201, validation 0 errors and the usual 5 warnings, version created with its source, release notes in 16 locales) then `amo.mjs listing` (16/16 read back). The first real run of both scripts.
-- Every script has a check that fails when it should: `cws-selftest` and `amo-selftest` (5/5 each against fake stores), `payloads.mjs` rejecting a trapped copy, `locales.test.ts` failing on a bare `pt`, `flag-surfaces` failing on both reintroduced defects.
+- Every script has a check that fails when it should: `cws-selftest` and `amo-selftest` (against fake stores), `payloads.mjs` rejecting a trapped copy, `locales.test.ts` failing on a bare `pt`, `flag-surfaces` failing on both reintroduced defects.
 
 ### What stays manual, and why
 

@@ -102,17 +102,21 @@ expect(r.code !== 0 && /may only point at http:\/\/127\.0\.0\.1/.test(r.out) && 
     label('alarms', 'keepalive, storage.session'),
     label("Autorisation d'accès à l'hôte", 'The scripting text once landed here'),
     "Description de l'objectif unique",
+    'Host permission justificationThe only site',
+    'Permission justification scriptingUsed on the hosts below',
   ].map((l) => justificationField(l, names));
-  expect(found.join() === 'scripting,storage,alarms,host,', `chaque justification retrouve son champ (${found.join()})`);
+  expect(found.join() === 'scripting,storage,alarms,host,,host,scripting', `chaque justification retrouve son champ (${found.join()})`);
   const saved = [
     [["Enregistrement de l'élément…"], false],
     [["Enregistrement de l'élément…"], true],
     [['Modifications non enregistrées'], false],
+    [["Impossible d'enregistrer le brouillon"], false],
+    [['Your changes could not be saved'], false],
     [['Brouillon enregistré'], false],
     [[], true],
     [[], false],
   ].map(([m, off]) => Boolean(saveConfirmed(m, off)));
-  expect(saved.join() === 'false,false,false,true,true,false', `un enregistrement en cours n est pas un brouillon enregistre (${saved.join()})`);
+  expect(saved.join() === 'false,false,false,false,false,true,true,false', `un enregistrement en cours n est pas un brouillon enregistre (${saved.join()})`);
 }
 
 srv.close();

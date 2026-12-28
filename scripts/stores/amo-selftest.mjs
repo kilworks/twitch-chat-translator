@@ -108,6 +108,8 @@ expect(r.code === 1 && seen.includes('auth:false'), 'mauvais secret : refuse, so
   seen.length = 0;
   r = await run(['release', path.join(dir, 'ff.zip'), path.join(dir, 'src.zip'), path.join(dir, 'long.json')]);
   expect(r.code === 1 && seen.length === 0 && /3001 caracteres/.test(r.out), 'note relecteurs trop longue : refusee avant tout envoi');
+  r = await run(['notes', path.join(dir, 'long.json')]);
+  expect(r.code === 1 && seen.length === 0 && /3001 caracteres/.test(r.out), 'note trop longue par la commande notes : refusee aussi');
 }
 
 srv.close();
@@ -116,4 +118,4 @@ if (fails.length) {
   for (const f of fails) console.error('  x   ' + f);
   process.exit(1);
 }
-console.log('amo-selftest : 6/6');
+console.log('amo-selftest : 7/7');
