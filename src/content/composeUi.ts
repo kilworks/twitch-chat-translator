@@ -179,7 +179,19 @@ const SUGGESTION_PANELS = '.autocomplete-match-list, .seventv-autocomplete-list,
 
 export function isSuggestionOpen(): boolean {
   return [...document.querySelectorAll<HTMLElement>(SUGGESTION_PANELS)].some(
-    (el) => el.getBoundingClientRect().height > 0,
+    (el) => el.getBoundingClientRect().height > 0 && !hasNothingToOffer(el),
+  );
+}
+
+/**
+ * Twitch's list with no match ("No matches.", behind a name nobody here has): Tab completes
+ * nothing there, and it stays up as long as the caret does, so the preview never came.
+ */
+function hasNothingToOffer(el: HTMLElement): boolean {
+  return (
+    el.matches('.autocomplete-match-list') &&
+    el.childElementCount > 0 &&
+    !el.querySelector('button, a, img, [role], [data-a-target], [data-click-index]')
   );
 }
 

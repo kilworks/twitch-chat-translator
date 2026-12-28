@@ -258,6 +258,16 @@ describe('isSuggestionOpen', () => {
     expect(isSuggestionOpen()).toBe(false);
   });
 
+  // Read on twitch.tv, 2026-12-28: behind "@name" nobody here has, the list stays up and says so.
+  it('does not take a list with no match for an open one', () => {
+    open('autocomplete-match-list', 20);
+    const list = document.querySelector('.autocomplete-match-list')!;
+    list.innerHTML = '<div class="scrollable-area"><span>No matches.</span></div>';
+    expect(isSuggestionOpen()).toBe(false);
+    list.innerHTML = '<div class="scrollable-area"><button data-a-target="@someone">someone</button></div>';
+    expect(isSuggestionOpen()).toBe(true);
+  });
+
   it("sees 7TV's popup too", () => {
     open('floating-container', 120);
     expect(isSuggestionOpen()).toBe(true);
