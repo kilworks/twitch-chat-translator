@@ -123,7 +123,11 @@ describe('fetchChannelLangIso', () => {
     document.head.innerHTML = '';
     const spy = vi.fn(async (_url: string) => new Response('<html></html>'));
     globalThis.fetch = spy as unknown as typeof fetch;
-    await expect(fetchChannelLangIso('kt-test-noid')).resolves.toBeUndefined();
+    vi.resetModules();
+    const fresh = await import('./twitchApi');
+    await expect(fresh.fetchChannelLangIso('kt-test-noid')).resolves.toBeUndefined();
+    // Not downloaded again at each retry.
+    await expect(fresh.fetchChannelLangIso('kt-test-noid')).resolves.toBeUndefined();
     expect(spy.mock.calls.map(([url]) => url)).toEqual([`${location.origin}/`]);
   });
 
@@ -136,8 +140,8 @@ describe('fetchChannelLangIso', () => {
     expect(await fetchChannelLangIso('kt-test-popout')).toBe('ja');
     expect(await fetchChannelLangIso('kt-test-popout2')).toBe('ja');
     expect(spy.mock.calls.map(([url]) => url)).toEqual([`${location.origin}/`, 'https://gql.twitch.tv/gql', 'https://gql.twitch.tv/gql']);
-    // Without the reader's session.
-    expect(spy.mock.calls[0]![1]!.credentials).toBe('omit');
+    // Without the reader's session, nor the address of this page, which names the channel.
+    expect(spy.mock.calls[0]![1]).toEqual({ credentials: 'omit', referrerPolicy: 'no-referrer' });
     expect((spy.mock.calls[1]![1]!.headers as Record<string, string>)['Client-Id']).toBe(CLIENT_ID);
   });
 });
