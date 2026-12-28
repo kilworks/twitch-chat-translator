@@ -64,15 +64,17 @@ describe('number fields', () => {
     expect(patches).toEqual([{ cacheMaxEntries: 15000 }]);
   });
 
-  it('mark an empty or out-of-range value, never save it, and put the saved one back', () => {
+  it('mark an empty or out-of-range value, never save it, and put the saved one back', async () => {
     const patches: object[] = [];
     const input = mount((p) => patches.push(p)).querySelector<HTMLInputElement>('[aria-label="Concurrent translations"]')!;
-    type(input, '99', 'input');
-    expect(input.getAttribute('aria-invalid')).toBe('true');
-    type(input, '99', 'change');
-    type(input, '', 'change');
+    await new Promise((r) => setTimeout(r, 100)); // the field is mounted
+    for (const v of ['99', '']) {
+      type(input, v, 'input');
+      await vi.waitFor(() => expect(input.getAttribute('aria-invalid')).toBe('true'));
+      type(input, v, 'change');
+      await vi.waitFor(() => expect(input.value).toBe(String(defaultSettings().concurrency)));
+      expect(input.hasAttribute('aria-invalid')).toBe(false);
+    }
     expect(patches).toEqual([]);
-    expect(input.value).toBe(String(defaultSettings().concurrency));
-    expect(input.hasAttribute('aria-invalid')).toBe(false);
   });
 });
