@@ -54,7 +54,7 @@ const { channels, hot = [] } = JSON.parse(
 const order = [...hot, ...channels.keys()].filter((v, i, a) => a.indexOf(v) === i);
 
 const ROWS =
-  '.seventv-message, .chat-line__message, .seventv-chat-vod-message-patched, .vod-message';
+  '.seventv-message, .chat-line__message, .seventv-chat-vod-message-patched, .vod-message, [class*="chatColumn--"] > div > div';
 const TRANSLATIONS = '.kt-translation, .kt-translation-inline, .kt-translation-replace';
 
 async function urlFor(page, surface, login) {
@@ -161,7 +161,7 @@ const measure = (frame, rowsSel, trSel) =>
         r.classList.contains('seventv-message') ||
         r.classList.contains('seventv-chat-vod-message-patched')
           ? '7tv'
-          : r.classList.contains('vod-message')
+          : r.matches('.vod-message, [class*="chatColumn--"] > div > div')
             ? 'replay'
             : 'native';
       return {
