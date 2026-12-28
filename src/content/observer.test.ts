@@ -655,6 +655,116 @@ describe('a list at its bottom', () => {
     vi.useRealTimers();
   });
 
+  // Twitch keeps its list short by taking lines off the top, and the browser moves the scroll
+  // position with them so that nothing jumps. Read as the reader going up, the newest lines
+  // stayed under the fold until someone else wrote (measured 2026-12-28, up to a whole screen).
+  describe('when the site takes old lines off the top', () => {
+    function trimmed() {
+      vi.useFakeTimers();
+      const chat = attach(5000, 4400);
+      const log = chat.list.querySelector('[role="log"]')!;
+      /** How much was taken off above the lines still there. */
+      let gone = 0;
+      for (let i = 0; i < 9; i++) log.append(document.createElement('div'));
+      // As a browser answers: a line that is not displayed has no height, and sits at 0.
+      const lines = [...log.children] as HTMLElement[];
+      const shown = (line: HTMLElement): boolean => line.isConnected && line.style.display !== 'none';
+      lines.forEach((line, i) => {
+        Object.defineProperty(line, 'offsetTop', { get: () => (shown(line) ? i * 500 - gone : 0) });
+        Object.defineProperty(line, 'offsetHeight', { get: () => (shown(line) ? 500 : 0) });
+      });
+      const halfway = lines[lines.length >> 1]!;
+      // The new lines, followed once they have slid in: the reader is at the end.
+      chat.grow(5000);
+      vi.advanceTimersByTime(300);
+      chat.scroll(4400);
+      vi.advanceTimersByTime(100);
+      // 200 px go from the top while translations add 230 px: the list is only taller by 30.
+      const trim = (): void => {
+        log.firstElementChild!.remove();
+        gone += 200;
+        chat.grow(5030);
+      };
+      const later = (): void => {
+        chat.grow(5053);
+        vi.advanceTimersByTime(300);
+      };
+      return { ...chat, trim, later, halfway };
+    }
+
+    it('goes on following a reader at the end, the pointer on the chat or not', () => {
+      const { list, scroll, trim, later, hover } = trimmed();
+      hover(true);
+      trim();
+      scroll(4200);
+      vi.advanceTimersByTime(100);
+      later();
+      hover(false);
+      expect(list.scrollTop).toBe(4453);
+      vi.useRealTimers();
+    });
+
+    // Selecting text past the edge, middle click scrolling, find in page: no wheel and no key says so.
+    it('still lets go of a reader who goes up at the same moment by other means', () => {
+      const { list, scroll, trim, later } = trimmed();
+      trim();
+      scroll(4100);
+      vi.advanceTimersByTime(100);
+      later();
+      expect(list.scrollTop).toBe(4100);
+      vi.useRealTimers();
+    });
+
+    // The line halfway down is only a mark: a moderator, another extension or a word just blocked can take it away.
+    it.each([
+      ['removed', (line: HTMLElement) => line.remove()],
+      ['hidden', (line: HTMLElement) => void (line.style.display = 'none')],
+    ])('tells the reader from the site when the line halfway down is %s', (_, takeAway) => {
+      for (const [to, end] of [[4100, 4100], [4200, 4453]] as const) {
+        const { list, scroll, trim, later, hover, halfway } = trimmed();
+        hover(true);
+        trim();
+        takeAway(halfway);
+        scroll(to);
+        vi.advanceTimersByTime(100);
+        later();
+        hover(false);
+        expect(list.scrollTop).toBe(end);
+        vi.useRealTimers();
+      }
+    });
+
+    // A burst, or the list drawn again: the position says nothing of the reader.
+    it('goes on following when every line from halfway down is gone', () => {
+      const { list, scroll, trim, later, hover } = trimmed();
+      const lines = [...list.querySelector('[role="log"]')!.children];
+      hover(true);
+      trim();
+      for (const line of lines.slice(lines.length >> 1)) line.remove();
+      scroll(4200);
+      vi.advanceTimersByTime(100);
+      later();
+      hover(false);
+      expect(list.scrollTop).toBe(4453);
+      vi.useRealTimers();
+    });
+
+    it('goes on following when the line halfway down was hidden all along', () => {
+      const { list, scroll, trim, later, hover, halfway } = trimmed();
+      halfway.style.display = 'none';
+      scroll(4400);
+      vi.advanceTimersByTime(100);
+      hover(true);
+      trim();
+      scroll(4200);
+      vi.advanceTimersByTime(100);
+      later();
+      hover(false);
+      expect(list.scrollTop).toBe(4453);
+      vi.useRealTimers();
+    });
+  });
+
   it('keeps following when the page is zoomed with the wheel', () => {
     const { list, grow } = attach(5000, 4400);
     // happy-dom's WheelEvent has no modifier keys.

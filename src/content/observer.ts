@@ -94,6 +94,15 @@ function keepAtBottom(list: Element): (() => void) | undefined {
   let pending: ReturnType<typeof setTimeout> | undefined;
   let sliding: ReturnType<typeof setTimeout> | undefined;
   let moved = false;
+  /** The lines from halfway down the list at the last look, and where each sat: what was taken off above them since. */
+  let marks: (readonly [HTMLElement, number])[] = [];
+  // A line not displayed (a blocked word) sits nowhere: its height says so.
+  const displayed = (line: HTMLElement): boolean => line.isConnected && line.offsetHeight > 0;
+  const look = (): void => {
+    const lines = [...list.children] as HTMLElement[];
+    marks = lines.slice(lines.length >> 1).filter(displayed).map((line) => [line, line.offsetTop]);
+  };
+  look();
   const measure = (): void => {
     const tall = box.scrollHeight;
     const seen = box.clientHeight;
@@ -110,7 +119,12 @@ function keepAtBottom(list: Element): (() => void) | undefined {
     const now = box.scrollTop;
     const left = height - now - view;
     // The end coming up takes the reader with it, by that much at most: that is not them going up.
-    const up = now < top - removed;
+    // Nor are old lines taken off the top: the browser moves the position with the lines that stay. The
+    // lines above the halfway one have had their translation long ago, so it moves up by what was taken
+    // off. Gone or hidden itself, the next one still there says it; none left, the position says nothing.
+    const mark = marks.find(([line]) => displayed(line));
+    const trimmed = mark ? Math.max(0, mark[1] - mark[0].offsetTop) : marks.length > 0 ? Infinity : 0;
+    const up = now < top - Math.max(removed, trimmed && trimmed + 1);
     // A gap without a move up is a row that grew: still at the bottom, and about to be followed.
     if (!atBottom && removed > 0 && now <= top) brought = now;
     else if (now !== top) brought = -1;
@@ -118,6 +132,7 @@ function keepAtBottom(list: Element): (() => void) | undefined {
     else if (up) atBottom = false;
     top = now;
     removed = 0;
+    look();
   };
   // Read later, not here: on a fast chat the event comes with a new row not laid out yet, and
   // asking for sizes then made a line of emoji spam cost five times more.
@@ -138,6 +153,7 @@ function keepAtBottom(list: Element): (() => void) | undefined {
     box.scrollTop = height;
     top = box.scrollTop;
     removed = 0;
+    look();
   };
   const waitForSlide = (): void => {
     moved = false;
