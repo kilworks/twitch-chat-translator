@@ -666,7 +666,14 @@ describe('a list at its bottom', () => {
       /** How much was taken off above the lines still there. */
       let gone = 0;
       for (let i = 0; i < 9; i++) log.append(document.createElement('div'));
-      [...log.children].forEach((line, i) => Object.defineProperty(line, 'offsetTop', { get: () => i * 500 - gone }));
+      // As a browser answers: a line that is not displayed has no height, and sits at 0.
+      const lines = [...log.children] as HTMLElement[];
+      const shown = (line: HTMLElement): boolean => line.isConnected && line.style.display !== 'none';
+      lines.forEach((line, i) => {
+        Object.defineProperty(line, 'offsetTop', { get: () => (shown(line) ? i * 500 - gone : 0) });
+        Object.defineProperty(line, 'offsetHeight', { get: () => (shown(line) ? 500 : 0) });
+      });
+      const halfway = lines[lines.length >> 1]!;
       // The new lines, followed once they have slid in: the reader is at the end.
       chat.grow(5000);
       vi.advanceTimersByTime(300);
@@ -682,7 +689,7 @@ describe('a list at its bottom', () => {
         chat.grow(5053);
         vi.advanceTimersByTime(300);
       };
-      return { ...chat, trim, later };
+      return { ...chat, trim, later, halfway };
     }
 
     it('goes on following a reader at the end, the pointer on the chat or not', () => {
@@ -705,6 +712,40 @@ describe('a list at its bottom', () => {
       vi.advanceTimersByTime(100);
       later();
       expect(list.scrollTop).toBe(4100);
+      vi.useRealTimers();
+    });
+
+    // The line halfway down is only a mark: a moderator, another extension or a word just blocked can take it away.
+    it.each([
+      ['removed', (line: HTMLElement) => line.remove()],
+      ['hidden', (line: HTMLElement) => void (line.style.display = 'none')],
+    ])('tells the reader from the site when the line halfway down is %s', (_, takeAway) => {
+      for (const [to, end] of [[4100, 4100], [4200, 4453]] as const) {
+        const { list, scroll, trim, later, hover, halfway } = trimmed();
+        hover(true);
+        trim();
+        takeAway(halfway);
+        scroll(to);
+        vi.advanceTimersByTime(100);
+        later();
+        hover(false);
+        expect(list.scrollTop).toBe(end);
+        vi.useRealTimers();
+      }
+    });
+
+    it('goes on following when the line halfway down was hidden all along', () => {
+      const { list, scroll, trim, later, hover, halfway } = trimmed();
+      halfway.style.display = 'none';
+      scroll(4400);
+      vi.advanceTimersByTime(100);
+      hover(true);
+      trim();
+      scroll(4200);
+      vi.advanceTimersByTime(100);
+      later();
+      hover(false);
+      expect(list.scrollTop).toBe(4453);
       vi.useRealTimers();
     });
   });

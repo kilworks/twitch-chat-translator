@@ -94,13 +94,13 @@ function keepAtBottom(list: Element): (() => void) | undefined {
   let pending: ReturnType<typeof setTimeout> | undefined;
   let sliding: ReturnType<typeof setTimeout> | undefined;
   let moved = false;
-  /** A line halfway down the list at the last look, and where it sat: what was taken off above it since. */
-  let halfway: HTMLElement | undefined;
-  let halfwayTop = 0;
+  /** The lines from halfway down the list at the last look, and where each sat: what was taken off above them since. */
+  let marks: (readonly [HTMLElement, number])[] = [];
+  // A line not displayed (a blocked word) sits nowhere: its height says so.
+  const displayed = (line: HTMLElement): boolean => line.isConnected && line.offsetHeight > 0;
   const look = (): void => {
-    const line = list.children[list.children.length >> 1];
-    halfway = line instanceof HTMLElement ? line : undefined;
-    halfwayTop = halfway?.offsetTop ?? 0;
+    const lines = [...list.children] as HTMLElement[];
+    marks = lines.slice(lines.length >> 1).filter(displayed).map((line) => [line, line.offsetTop]);
   };
   look();
   const measure = (): void => {
@@ -121,8 +121,9 @@ function keepAtBottom(list: Element): (() => void) | undefined {
     // The end coming up takes the reader with it, by that much at most: that is not them going up.
     // Nor are old lines taken off the top: the browser moves the position with the lines that stay. The
     // lines above the halfway one have had their translation long ago, so it moves up by what was taken
-    // off; gone itself, so much was taken off that the position says nothing.
-    const trimmed = !halfway ? 0 : halfway.isConnected ? Math.max(0, halfwayTop - halfway.offsetTop) : Infinity;
+    // off. Gone or hidden itself, the next one still there says it.
+    const mark = marks.find(([line]) => displayed(line));
+    const trimmed = mark ? Math.max(0, mark[1] - mark[0].offsetTop) : 0;
     const up = now < top - Math.max(removed, trimmed && trimmed + 1);
     // A gap without a move up is a row that grew: still at the bottom, and about to be followed.
     if (!atBottom && removed > 0 && now <= top) brought = now;
