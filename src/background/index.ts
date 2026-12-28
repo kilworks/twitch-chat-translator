@@ -16,6 +16,7 @@ import { answerAround } from '~/shared/links';
 import { getSemanticOverride, phraseLanguage } from '~/shared/transliterationGuard';
 import { ecrireDansSlate } from './slateWrite';
 import { emoteNamesFor, isRoomId } from './emotes';
+import { forgetEmbeds, noteEmbed, reinjectEmbeds } from './embeds';
 import { getHint, getLastLang, setHint, setLastLang } from './memo';
 import { CHAT_MESSAGES } from '~/content/i18n';
 import { addUsage, dropUsage, flushUsage, installUsage, recordProviderError, recordTranslation, syncUsageAlarm } from './usage';
@@ -312,6 +313,7 @@ const NEEDS_SETTINGS_ONLY = new Set<RuntimeMessage['type']>([
   'open.options',
   'lid.detect',
   'spelling.table',
+  'embed',
   'ping',
 ]);
 watchSettings(applySettings);
@@ -341,6 +343,7 @@ const PAGE_MESSAGES = new Set<RuntimeMessage['type']>([
   'compose.write',
   'lid.detect',
   'spelling.table',
+  'embed',
   'ping',
 ]);
 const PAGE_SETTINGS = new Set<string>([
@@ -468,6 +471,9 @@ onMessage(async (msg, sender): Promise<RuntimeResponse | void> => {
     }
     case 'spelling.table':
       return { type: 'spelling.table', payload: await spellingTable(msg.lang) };
+    case 'embed':
+      await noteEmbed(sender, msg.open === true);
+      return { type: 'ack' };
     case 'ping':
       return { type: 'ack' };
     default:
@@ -502,10 +508,15 @@ chrome.commands?.onCommand.addListener((command) => {
   })();
 });
 
+// A browser that starts has no page left from before.
+chrome.runtime.onStartup?.addListener(() => void forgetEmbeds().catch(() => undefined));
+
 chrome.runtime.onInstalled.addListener(() => {
   log.info('Installed / updated');
   // No init() here: the module already ran it when this worker started.
   void reinjecterOngletsOuverts();
+  const files = chrome.runtime.getManifest().content_scripts?.[0]?.js;
+  if (files?.length) void reinjectEmbeds(files).catch(() => undefined);
 });
 
 // The site given back, from the popup or the browser's own pages: the browser only injects into

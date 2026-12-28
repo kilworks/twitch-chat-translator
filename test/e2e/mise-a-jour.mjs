@@ -178,6 +178,11 @@ await hote.goto('https://embedder.test/');
 await hote.bringToFront();
 const cadre = hote.frame({ url: /twitch\.tv\/embed\// });
 const embedAvant = await cadre.waitForSelector(EMBED, { timeout: 20000 }).then(() => true, () => false);
+// Each copy of the script signs the root when it starts: how many start from now on.
+await cadre.evaluate(() => {
+  window.__ktStarts = 0;
+  new MutationObserver((ms) => (window.__ktStarts += ms.length)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-kt-instance'] });
+});
 await page.bringToFront();
 const diagMuette = await page.evaluate(() => ({
   vis: document.visibilityState,
@@ -311,7 +316,13 @@ const embedApres = await cadre
   )
   .then(() => true, () => false);
 const embedBandeaux = await cadre.evaluate(() => document.querySelectorAll('#kt-floating-bar').length);
-console.log('EMBED', JSON.stringify({ avant: embedAvant, apres: embedApres, bandeaux: embedBandeaux }));
+const embedStarts = await cadre.evaluate(() => window.__ktStarts);
+const embedsKept = () => ctx.serviceWorkers().at(-1).evaluate(async () => ((await chrome.storage.local.get('kt.embeds'))['kt.embeds'] ?? []).length);
+const keptOpen = await embedsKept();
+await hote.close({ runBeforeUnload: true });
+await page.waitForTimeout(1500);
+const keptClosed = await embedsKept();
+console.log('EMBED', JSON.stringify({ avant: embedAvant, apres: embedApres, bandeaux: embedBandeaux, starts: embedStarts, keptOpen, keptClosed }));
 
 console.log(consoleLignes.slice(0, 15).join(String.fromCharCode(10)));
 await ctx.close();
@@ -343,6 +354,8 @@ if (!embedAvant) {
 }
 const fails = [];
 if (!embedApres) fails.push('after an update, a chat embedded in another site translates nothing until a reload');
+if (embedStarts > 1) fails.push(`after an update, ${embedStarts} copies of the script started in the embedded chat`);
+if (keptOpen !== 1 || keptClosed !== 0) fails.push(`the open embed is remembered ${keptOpen} times, and ${keptClosed} times once closed`);
 if (embedBandeaux > 1) fails.push(`after an update, the embedded chat holds ${embedBandeaux} bars`);
 if (saisieApres.entreeBloquee) fails.push('apres une mise a jour, Entree est bloquee dans la zone de saisie : plus moyen d envoyer');
 if (!saisieApres.apercu) fails.push('apres une mise a jour, l apercu de composition ne s affiche plus');
