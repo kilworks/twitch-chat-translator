@@ -10,7 +10,7 @@ import { flagClass } from '~/shared/flags';
 import { nameFromAddress, splitWords, withoutAccents } from '~/shared/normalize';
 import { TWITCH_BOTS } from '~/shared/bots';
 import { ignoredGlossaryLines } from '~/shared/glossary';
-import { useNumberField } from '../numberField';
+import { NumberInput } from '../components/NumberInput';
 
 interface Props {
   settings: Settings;
@@ -103,15 +103,7 @@ export function FilterSection({ settings, onPatch, stats }: Props) {
           </div>
           {/* The heading beside it is a plain div, so nothing connects the two
               for a screen reader: axe reports the field as unlabelled. */}
-          <input
-            aria-label={t('Minimum message length')}
-            type="number"
-            class="kt-input"
-            min={1}
-            max={50}
-            value={settings.minTextLength}
-            {...useNumberField(1, 50, settings.minTextLength, (n) => onPatch({ minTextLength: n }))}
-          />
+          <NumberInput label={t('Minimum message length')} min={1} max={50} value={settings.minTextLength} onCommit={(v) => onPatch({ minTextLength: v })} />
         </div>
       </section>
 
