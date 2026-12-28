@@ -74,6 +74,14 @@ await ctx.route('**://translate.googleapis.com/**', async (route) => {
 });
 await routeTwitch(ctx, { page: () => FIXTURE, langIso: 'es' });
 
+await ctx.route('https://embedder.test/**', (route) =>
+  route.fulfill({
+    status: 200,
+    contentType: 'text/html',
+    body: '<!doctype html><title>host</title><iframe width="600" height="700" src="https://www.twitch.tv/embed/kt_embed/chat?parent=embedder.test"></iframe>',
+  }),
+);
+
 const page = ctx.pages()[0] ?? (await ctx.newPage());
 await page.goto('https://www.twitch.tv/kt_un', { waitUntil: 'domcontentloaded' });
 await page.bringToFront();
@@ -159,6 +167,23 @@ async function poser(texte, index) {
 }
 
 const avant = await etat('hola amigo que tal');
+
+/**
+ * The same chat embedded in another site: its tab is not a twitch.tv one, so no tab URL filter finds
+ * it, and only the frame is ours to run in.
+ */
+const EMBED = '.chat-line__message :is(.kt-translation, .kt-translation-inline, .kt-translation-replace)';
+const hote = await ctx.newPage();
+await hote.goto('https://embedder.test/');
+await hote.bringToFront();
+const cadre = hote.frame({ url: /twitch\.tv\/embed\// });
+const embedAvant = await cadre.waitForSelector(EMBED, { timeout: 20000 }).then(() => true, () => false);
+// Each copy of the script signs the root when it starts: how many start from now on.
+await cadre.evaluate(() => {
+  window.__ktStarts = 0;
+  new MutationObserver((ms) => (window.__ktStarts += ms.length)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-kt-instance'] });
+});
+await page.bringToFront();
 const diagMuette = await page.evaluate(() => ({
   vis: document.visibilityState,
   marque: document.querySelector('.chat-line__message')?.getAttribute('data-kt-id') ?? null,
@@ -276,6 +301,38 @@ const apres = await poser('seguimos aqui despues de actualizar', 1);
 const saisieApres = await ecrire('see you all tomorrow');
 console.log('SAISIE', JSON.stringify({ avant: saisieAvant, apres: saisieApres }));
 
+// The embedded chat, last: the rest of the probe needs its own tab in front.
+await hote.bringToFront();
+await cadre.evaluate(
+  ({ html, liste }) => document.querySelector(liste).insertAdjacentHTML('beforeend', html),
+  { html: rangee('nos vemos en el chat integrado', 2), liste: LISTE },
+);
+const embedApres = await cadre
+  .waitForFunction(
+    ({ sel, texte, selTexte }) =>
+      [...document.querySelectorAll('.chat-line__message')].some((x) => x.querySelector(selTexte)?.textContent === texte && x.querySelector(sel)),
+    { sel: SEL_TR, texte: 'nos vemos en el chat integrado', selTexte: TEXTE_RANGEE },
+    { timeout: 15000 },
+  )
+  .then(() => true, () => false);
+const embedBandeaux = await cadre.evaluate(() => document.querySelectorAll('#kt-floating-bar').length);
+const embedStarts = await cadre.evaluate(() => window.__ktStarts);
+const embedsKept = () => ctx.serviceWorkers().at(-1).evaluate(async () => ((await chrome.storage.local.get('kt.embeds'))['kt.embeds'] ?? []).length);
+const keptOpen = await embedsKept();
+await hote.close({ runBeforeUnload: true });
+await page.waitForTimeout(1500);
+const keptClosed = await embedsKept();
+// The frame taken out of a page that stays.
+const hote2 = await ctx.newPage();
+await hote2.goto('https://embedder.test/');
+await hote2.bringToFront();
+await hote2.frame({ url: /twitch\.tv\/embed\// }).waitForSelector(EMBED, { timeout: 20000 });
+const keptBefore = await embedsKept();
+await hote2.evaluate(() => document.querySelector('iframe').remove());
+await page.waitForTimeout(1500);
+const keptRemoved = await embedsKept();
+console.log('EMBED', JSON.stringify({ avant: embedAvant, apres: embedApres, bandeaux: embedBandeaux, starts: embedStarts, keptOpen, keptClosed, keptBefore, keptRemoved }));
+
 console.log(consoleLignes.slice(0, 15).join(String.fromCharCode(10)));
 await ctx.close();
 fs.rmSync(profile, { recursive: true, force: true });
@@ -300,7 +357,16 @@ if (!saisieAvant.apercu) {
   console.error('SONDE MUETTE: avant la mise a jour, aucun apercu de composition, la saisie ne mesure rien.');
   process.exit(2);
 }
+if (!embedAvant) {
+  console.error('SONDE MUETTE: before the update, the embedded chat translated nothing, the embed measures nothing.');
+  process.exit(2);
+}
 const fails = [];
+if (!embedApres) fails.push('after an update, a chat embedded in another site translates nothing until a reload');
+if (embedStarts > 1) fails.push(`after an update, ${embedStarts} copies of the script started in the embedded chat`);
+if (keptOpen !== 1 || keptClosed !== 0) fails.push(`the open embed is remembered ${keptOpen} times, and ${keptClosed} times once closed`);
+if (keptBefore !== 1 || keptRemoved !== 0) fails.push(`an embed taken out of its page is remembered ${keptBefore} times before, ${keptRemoved} after`);
+if (embedBandeaux > 1) fails.push(`after an update, the embedded chat holds ${embedBandeaux} bars`);
 if (saisieApres.entreeBloquee) fails.push('apres une mise a jour, Entree est bloquee dans la zone de saisie : plus moyen d envoyer');
 if (!saisieApres.apercu) fails.push('apres une mise a jour, l apercu de composition ne s affiche plus');
 if (saisieApres.panneaux !== 1) fails.push(`apres une mise a jour, ${saisieApres.panneaux} panneaux de composition`);

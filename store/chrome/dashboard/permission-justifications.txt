@@ -4,16 +4,17 @@ source at github.com/kilworks/twitch-chat-translator.
 storage
 Settings, synced by Chrome (kt.settings.v2): reading language, display style,
 engine order, filters, paused channels, the reading language kept per channel.
-On this device only: the counters the popup shows (kt.stats.v1), the last
-broadcast language of up to 200 channels (kt.lastlang.v2), whether a hint was
-shown (kt.composeInsertHintDone), the last update check (kt.update.v1) and marks
-of finished one-time migrations. A DeepL API key and a MyMemory contact email, if
-the user adds them, also stay on this device (kt.deeplKey.v1,
-kt.myMemoryEmail.v1): the key is sent only to DeepL and the email only to
-MyMemory, with the user's own requests. If the user turns on anonymous usage
-statistics, off by default, the day's counts and a random id (kt.usage.v1,
-kt.usage.cid) are kept here and sent to Google Analytics once a day, with the
-version, browser, languages and engine mode.
+On this device only: the popup's counters (kt.stats.v1), the last broadcast
+language of up to 200 channels (kt.lastlang.v2), whether a hint was shown
+(kt.composeInsertHintDone), last update check (kt.update.v1), marks of one-time
+migrations, and a random document id for each open chat embedded in another site
+(kt.embeds, 100 at most), to load the new script there after an update: erased
+when the page closes, once used, and at browser start. A DeepL API key and a
+MyMemory email, if added, also stay here (kt.deeplKey.v1, kt.myMemoryEmail.v1),
+each sent only to its service, with the user's requests. If the user turns on
+anonymous usage statistics, off by default, the day's counts and a random id
+(kt.usage.v1, kt.usage.cid) are kept here and sent to Google Analytics daily,
+with the version, browser, languages and engine mode.
 
 alarms
 Four periodic alarms. kt.keepalive runs only while a Twitch tab is open and touches
@@ -29,17 +30,17 @@ scripting
 Used in two places, always with the extension's own packaged code and on the
 three Twitch hosts below only.
 First, when the extension is installed or updated, and when the user gives the
-site access back, to load its own packaged
-content script into twitch.tv tabs that were already open. Chrome only injects a
-content script into pages loaded after an install, and an update cuts off the
-copy in pages already open, so without it a Twitch tab open at that moment shows
+site access back, to load its content script into twitch.tv tabs already open
+(after an update, embedded chats too). Chrome only injects a content script into
+pages loaded after an install, and an update cuts off the copy in pages already
+open, so without it a Twitch chat open at that moment shows
 the chat untranslated until the user reloads it.
 Second, when the user inserts a translation into the message box (Tab,
 Ctrl/Cmd+Enter or a click), to run one packaged function in the page's own world
 that writes the text into Twitch's message box. That editor can only be reached
 from the page's world, and the content script's isolated world cannot see it. The
 function takes the translated text as its only argument, in the frame the user is
-typing in; nothing is evaluated from a string and nothing is fetched.
+typing in; nothing is evaluated from a string or fetched.
 
 Host permissions: www.twitch.tv, m.twitch.tv, dashboard.twitch.tv
 The only sites it acts on: it reads chat, shows translations in place and writes a

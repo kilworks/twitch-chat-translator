@@ -126,6 +126,12 @@ These pieces of data live in your browser's extension storage:
   detected language and channel, and the last broadcast language seen on each
   channel (kept for the 200 most recent channels). They stay on this device.
   The popup shows the counter and you can reset it.
+- For a Twitch chat embedded in another site, while its page is open: the
+  browser's number for the tab and a random identifier of the chat's document
+  (100 at most), on this device, so that an update of the extension can load
+  its new script there. Neither names the site or the channel. They are erased
+  when the page closes, when an update has used them, and when the browser
+  starts.
 
 You can wipe everything from the extension's options page ("Clear translation
 cache", "Reset usage stats", "Reset all settings to defaults") or by removing
@@ -153,7 +159,8 @@ them. Read theirs if you care:
   cleanup.
 - `scripting`: when the extension is installed or updated, and when you give
   it back the access to twitch.tv you had removed, to load its
-  own content script into twitch.tv tabs already open, so they keep translating
+  own content script into twitch.tv tabs already open (after an update, into
+  open chats embedded in other sites too), so they keep translating
   without a reload; and each time you insert a translation into the message
   box, to run one packaged function in the Twitch page that writes the text
   there. It runs nothing else, and nowhere but twitch.tv.
