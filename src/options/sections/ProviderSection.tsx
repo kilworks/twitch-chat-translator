@@ -29,7 +29,7 @@ function statusText(t: (k: string) => string, s: ProviderStatus, hasKey: boolean
 function isHttps(address: string): boolean {
   if (!address.startsWith('https://')) return false;
   try {
-    return /[.:]|^localhost$/.test(new URL(address).hostname);
+    return /\d$|[.:][^.]{2,}$|^localhost$/.test(new URL(address).hostname);
   } catch {
     return false;
   }
@@ -130,6 +130,8 @@ export function ProviderSection({ settings, providers, onPatch }: Props) {
   // The field is not controlled (it saves on change), so a reset or an import reaches it here, and
   // only while it is not being typed in: re-creating it on commit threw focus away on Enter.
   const lingvaRef = useRef<HTMLInputElement>(null);
+  /** Typed in since it was last saved: what the field holds may otherwise be older than a change from elsewhere. */
+  const lingvaEdited = useRef(false);
   useEffect(() => {
     const el = lingvaRef.current;
     if (el && el.value !== settings.lingvaInstance && document.activeElement !== el) el.value = settings.lingvaInstance;
@@ -159,7 +161,7 @@ export function ProviderSection({ settings, providers, onPatch }: Props) {
   useOnLeave(() => {
     commitMyMemoryEmail(myMemoryEmail);
     const address = (lingvaRef.current?.value ?? settings.lingvaInstance).trim();
-    if (address !== settings.lingvaInstance && (address === '' || isHttps(address))) onPatch({ lingvaInstance: address });
+    if (lingvaEdited.current && address !== settings.lingvaInstance && (address === '' || isHttps(address))) onPatch({ lingvaInstance: address });
   });
   // The row moves in the DOM and the browser may drop focus: put it back on the
   // button that was pressed, which is aria-disabled (still focusable) at an end.
@@ -420,9 +422,13 @@ export function ProviderSection({ settings, providers, onPatch }: Props) {
             aria-describedby={`${lingvaId}-hint ${lingvaId}-note`}
             defaultValue={settings.lingvaInstance}
             placeholder="https://lingva.example.com"
-            onChange={(e) =>
-              onPatch({ lingvaInstance: (e.target as HTMLInputElement).value.trim() })
-            }
+            onInput={() => {
+              lingvaEdited.current = true;
+            }}
+            onChange={(e) => {
+              lingvaEdited.current = false;
+              onPatch({ lingvaInstance: (e.target as HTMLInputElement).value.trim() });
+            }}
           />
           <p id={`${lingvaId}-hint`} class="text-xs text-kick-muted">
             {t('No public server is built in. Enter your own https:// Lingva server to use it.')}
