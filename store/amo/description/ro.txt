@@ -10,7 +10,7 @@ CUM FUNCȚIONEAZĂ
 
 Limba canalului este cea setată de streamer pe Twitch, iar ambele limbi pot fi schimbate din setări. Extensia funcționează în chatul live, în chaturile popout și încorporate, în vizualizarea de moderator și în stream manager, precum și la reluările de VOD și de clipuri, cu sau fără 7TV, BTTV și FFZ. În filele din fundal se oprește singură (o setare, activată implicit).
 
-Vezi-l în acțiune pe un chat real: https://www.youtube.com/watch?v=PMdRXfrnEh8
+Vezi-l în acțiune pe un chat real: https://www.youtube.com/watch?v=cA_bUAInkwI
 
 MOTOARE ȘI SETĂRI
 

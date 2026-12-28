@@ -10,7 +10,7 @@ JAK TO DZIAŁA
 
 Język kanału to ten, który streamer ustawił na Twitchu, a oba języki możesz zmienić w ustawieniach. Działa na czacie na żywo, w popoucie, w osadzonym czacie, w widoku moderatora i w stream managerze, a także na powtórkach VOD i klipów, z 7TV, BTTV i FFZ albo bez nich. W kartach w tle sam się wstrzymuje (to ustawienie, domyślnie włączone).
 
-Zobacz, jak działa na prawdziwym czacie: https://www.youtube.com/watch?v=PMdRXfrnEh8
+Zobacz, jak działa na prawdziwym czacie: https://www.youtube.com/watch?v=cA_bUAInkwI
 
 SILNIKI I USTAWIENIA
 

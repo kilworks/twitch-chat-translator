@@ -10,7 +10,7 @@ SO FUNKTIONIERT ES
 
 Die Sprache des Kanals ist die, die der Streamer auf Twitch eingestellt hat, und du kannst beide Sprachen in den Einstellungen ändern. Die Erweiterung funktioniert im Live-Chat, in Popout- und Embed-Chats, in der Moderatoransicht und im Stream-Manager sowie bei VOD- und Clip-Wiederholungen, mit oder ohne 7TV, BTTV und FFZ. In Hintergrund-Tabs pausiert sie sich selbst (eine Einstellung, standardmäßig an).
 
-So sieht es in einem echten Chat aus: https://www.youtube.com/watch?v=PMdRXfrnEh8
+So sieht es in einem echten Chat aus: https://www.youtube.com/watch?v=cA_bUAInkwI
 
 ENGINES UND EINSTELLUNGEN
 

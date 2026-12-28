@@ -10,7 +10,7 @@ HOGYAN MŰKÖDIK
 
 A csatorna nyelve az, amelyet a streamer a Twitchen beállított, és mindkét nyelv módosítható a beállításokban. Működik élő chaten, popoutban, beágyazásban, moderátornézetben és a streamkezelőben, valamint VOD- és klip-visszajátszásokban, 7TV-vel, BTTV-vel és FFZ-vel vagy anélkül. A háttérben lévő lapokon magától szünetel (beállítás, alapból bekapcsolva).
 
-Nézd meg működés közben egy valódi chaten: https://www.youtube.com/watch?v=PMdRXfrnEh8
+Nézd meg működés közben egy valódi chaten: https://www.youtube.com/watch?v=cA_bUAInkwI
 
 MOTOROK ÉS BEÁLLÍTÁSOK
 

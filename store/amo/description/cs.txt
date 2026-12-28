@@ -10,7 +10,7 @@ JAK TO FUNGUJE
 
 Jazyk kanálu je ten, který streamer nastavil na Twitchi, a oba jazyky lze změnit v nastavení. Funguje v živém chatu, popoutu, vloženém chatu, pohledu moderátora a ve stream manageru, a také na záznamech VOD a klipů, s 7TV, BTTV a FFZ i bez nich. V kartách na pozadí se samo pozastaví (nastavení, ve výchozím stavu zapnuté).
 
-Podívejte se, jak běží ve skutečném chatu: https://www.youtube.com/watch?v=PMdRXfrnEh8
+Podívejte se, jak běží ve skutečném chatu: https://www.youtube.com/watch?v=cA_bUAInkwI
 
 ENGINY A NASTAVENÍ
 

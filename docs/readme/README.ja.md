@@ -20,7 +20,7 @@
 
 <img src="../../screenshots/demo.gif" alt="スペイン語のチャットメッセージが1件ずつ届き、それぞれの原文の下に英語訳が表示されます。続いて英語の返信を入力すると、入力欄の上にスペイン語のプレビューが表示され、Tab キーで入力欄に置き換わります" width="380">
 
-[<img src="https://i.ytimg.com/vi/PMdRXfrnEh8/maxresdefault.jpg" alt="Watch the Twitch Chat Translator video" width="380">](https://www.youtube.com/watch?v=PMdRXfrnEh8)
+[<img src="https://i.ytimg.com/vi/cA_bUAInkwI/maxresdefault.jpg" alt="Watch the Twitch Chat Translator video" width="380">](https://www.youtube.com/watch?v=cA_bUAInkwI)
 
 [Discord で質問する](https://discord.gg/xM2C33PkmR) &nbsp;·&nbsp; Kick も見る方は [Kick Chat Translator](https://github.com/kilworks/kick-chat-translator) をどうぞ
 

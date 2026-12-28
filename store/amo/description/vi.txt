@@ -10,7 +10,7 @@ CÁCH HOẠT ĐỘNG
 
 Ngôn ngữ của kênh là ngôn ngữ streamer đã đặt trên Twitch, và bạn có thể đổi cả hai ngôn ngữ trong phần cài đặt. Tiện ích hoạt động trong chat trực tiếp, chat popout và chat nhúng, chế độ điều hành viên và trình quản lý stream, cũng như bản phát lại VOD và clip, có hoặc không có 7TV, BTTV và FFZ. Ở các tab nền, nó tự tạm dừng (một tùy chọn, bật sẵn).
 
-Xem tiện ích chạy trên một khung chat thật: https://www.youtube.com/watch?v=PMdRXfrnEh8
+Xem tiện ích chạy trên một khung chat thật: https://www.youtube.com/watch?v=cA_bUAInkwI
 
 CÔNG CỤ DỊCH VÀ CÀI ĐẶT
 
