@@ -23,7 +23,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LISTINGS, chromeCode } from './languages.mjs';
-import { justificationField, saveConfirmed } from './privacy-form.mjs';
+import { justificationField, justificationTexts, notKept, saveConfirmed } from './privacy-form.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 // CWS_PROFILE: an already signed-in dashboard profile (one publisher account serves both products).
@@ -428,24 +428,48 @@ async function why() {
  * empty, overwrote the host justification, and kept Chrome refusing the
  * submission. This writes each field from its own block, only where it differs.
  */
-function justificationTexts() {
-  const raw = fs.readFileSync(path.join(ROOT, 'store/chrome/dashboard/permission-justifications.txt'), 'utf8');
-  const blocks = raw.split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
-  const body = (b) => b.split('\n').slice(1).join(' ').replace(/\s+/g, ' ').trim();
-  const byName = {};
-  const hosts = [];
-  for (const b of blocks) {
-    const head = b.split('\n')[0].trim();
-    if (/^host permissions?:/i.test(head)) hosts.push(`${head.replace(/^host permissions?:\s*/i, '')}: ${body(b)}`);
-    else if (/^[a-z]+$/.test(head)) byName[head] = body(b);
+function justificationFile() {
+  const texts = justificationTexts(fs.readFileSync(path.join(ROOT, 'store/chrome/dashboard/permission-justifications.txt'), 'utf8'));
+  for (const [k, v] of Object.entries({ ...texts.byName, host: texts.host }))
+    if (v.length > 1000) throw new Error(`${k}: ${v.length} characters, the field takes 1000`);
+  return texts;
+}
+
+/** Save the Privacy tab's draft and wait until the dashboard says so; '' when it never did. */
+async function saveDraft(cdp) {
+  // Visible only: a hidden copy of the button took the first click and saved nothing.
+  const saveFound = await cdp.eval(`(() => { const b = [...document.querySelectorAll('button, [role=button]')].filter((e) => e.getClientRects().length).find((e) => /enregistrer le brouillon|save draft/i.test(e.textContent)); if (!b) return false; b.setAttribute('data-kt-cws', 'save'); return true; })()`);
+  if (!saveFound) throw new Error('no visible save button on the Privacy tab');
+  // The fields were right and a person's click on Save kept them, so the
+  // writing works and the save did not land: either the synthetic click
+  // missed the button in the sticky header, or the fixed 4s wait reloaded the
+  // page before the save request finished. Wait for the dashboard to say it
+  // saved, and fall back to the element's own click once.
+  const saved = async () => {
+    for (let i = 0; i < 30; i++) {
+      await sleep(500);
+      const said = await cdp.eval(`(() => {
+        const said = [...document.querySelectorAll('[role=status], [role=alert], [aria-live]')].map((e) => e.textContent.trim());
+        const b = document.querySelector('[data-kt-cws=save]');
+        return (${saveConfirmed})(said, Boolean(b && (b.disabled || b.getAttribute('aria-disabled') === 'true')));
+      })()`);
+      if (said) return said;
+    }
+    return '';
+  };
+  await click(cdp, await cdp.eval(centre('save')));
+  let confirmation = await saved();
+  if (!confirmation) {
+    await cdp.eval(`document.querySelector('[data-kt-cws=save]')?.click()`);
+    confirmation = await saved();
   }
-  return { byName, host: hosts.join('\n\n') };
+  // A reload cuts off a request still on its way.
+  await sleep(8000);
+  return confirmation;
 }
 
 async function justify(dry) {
-  const { byName, host } = justificationTexts();
-  for (const [k, v] of Object.entries({ ...byName, host }))
-    if (v.length > 1000) throw new Error(`${k}: ${v.length} characters, the field takes 1000`);
+  const { byName, host } = justificationFile();
   const cdp = await Cdp.open();
   await cdp.send('Page.navigate', { url: pageUrl('privacy') });
   await sleep(6000);
@@ -499,34 +523,7 @@ async function justify(dry) {
     })()`), null, 1));
     return cdp.close();
   }
-  // Visible only: a hidden copy of the button took the first click and saved nothing.
-  const saveFound = await cdp.eval(`(() => { const b = [...document.querySelectorAll('button, [role=button]')].filter((e) => e.getClientRects().length).find((e) => /enregistrer le brouillon|save draft/i.test(e.textContent)); if (!b) return false; b.setAttribute('data-kt-cws', 'save'); return true; })()`);
-  if (!saveFound) throw new Error('no visible save button on the Privacy tab');
-  // The fields were right and a person's click on Save kept them, so the
-  // writing works and the save did not land: either the synthetic click
-  // missed the button in the sticky header, or the fixed 4s wait reloaded the
-  // page before the save request finished. Wait for the dashboard to say it
-  // saved, and fall back to the element's own click once.
-  const saved = async () => {
-    for (let i = 0; i < 30; i++) {
-      await sleep(500);
-      const said = await cdp.eval(`(() => {
-        const said = [...document.querySelectorAll('[role=status], [role=alert], [aria-live]')].map((e) => e.textContent.trim());
-        const b = document.querySelector('[data-kt-cws=save]');
-        return (${saveConfirmed})(said, Boolean(b && (b.disabled || b.getAttribute('aria-disabled') === 'true')));
-      })()`);
-      if (said) return said;
-    }
-    return '';
-  };
-  await click(cdp, await cdp.eval(centre('save')));
-  let confirmation = await saved();
-  if (!confirmation) {
-    await cdp.eval(`document.querySelector('[data-kt-cws=save]').click()`);
-    confirmation = await saved();
-  }
-  // The reload below cuts off a request still on its way.
-  await sleep(8000);
+  const confirmation = await saveDraft(cdp);
   console.log(`save: ${confirmation || 'no confirmation seen in 30s'}`);
   // Read back from the server, not from the field just typed into.
   await cdp.send('Page.navigate', { url: pageUrl('privacy') });
@@ -542,7 +539,8 @@ async function justify(dry) {
     return out;
   })()`);
   cdp.close();
-  const ok = todo.filter((n) => (after[n] ?? '').trim() === want[n].trim());
+  const lost = notKept(Object.fromEntries(todo.map((n) => [n, want[n]])), after);
+  const ok = todo.filter((n) => !lost.includes(n));
   console.log(`saved and read back: ${ok.length}/${todo.length} ${ok.join(' ')}`);
   if (ok.length !== todo.length) process.exit(1);
 }
@@ -589,7 +587,7 @@ const cmd = process.argv[2];
 async function create(zip) {
   if (!zip || !fs.existsSync(zip)) throw new Error(`zip not found: ${zip}`);
   const cdp = await Cdp.open('/devconsole/');
-  const home = `https://chrome.google.com/webstore/devconsole/${PUBLISHER}`;
+  const home = `https://chrome.google.com/webstore/devconsole/${publisher()}`;
   if (!(await cdp.eval('location.href')).startsWith(home)) {
     await cdp.send('Page.navigate', { url: home });
     await sleep(6000);
@@ -615,7 +613,7 @@ async function create(zip) {
   for (let i = 0; i < 120; i++) {
     await sleep(1000);
     const here = await cdp.eval('location.href');
-    const m = new RegExp(`/devconsole/${PUBLISHER}/([a-p]{32})`).exec(here);
+    const m = new RegExp(`/devconsole/${publisher()}/([a-p]{32})`).exec(here);
     if (m) {
       console.log(`item created: ${m[1]}`);
       cdp.close();
@@ -698,7 +696,7 @@ const PRIVACY_SURVEY = `(() => [...document.querySelectorAll('input[type=checkbo
   // A text field's nearest block is its counter ("0/1 000"): its own label says what it is.
   const own = (e.getAttribute('aria-label') || e.labels?.[0]?.textContent || '').trim();
   if (own) text = own + ' ' + text;
-  return { i, type: e.type || e.tagName, checked: e.checked ?? null, len: (e.value || '').length, text: text.replace(/\\s+/g, ' ').slice(0, 90) };
+  return { i, type: e.type || e.tagName, checked: e.checked ?? null, len: (e.value || '').length, value: e.value || '', text: text.replace(/\\s+/g, ' ').slice(0, 90) };
 }))()`;
 
 /**
@@ -717,11 +715,14 @@ async function typeInto(cdp, i, text) {
   await sleep(300);
 }
 
+const PRIVACY_URL = 'https://raw.githubusercontent.com/kilworks/twitch-chat-translator/master/PRIVACY.md';
+
 /**
  * privacy [--survey]: the Privacy tab of a first submission. Texts from
  * store/chrome/dashboard (single purpose, permission justifications), remote code answered
  * "no", the data categories and the three certifications of data-usage.txt, the privacy
  * policy URL on raw.githubusercontent.com (the blob page answers 503 to Google's checker).
+ * Exits 1 and names what the reloaded page does not hold.
  */
 async function privacy(surveyOnly) {
   const cdp = await Cdp.open();
@@ -729,51 +730,70 @@ async function privacy(surveyOnly) {
   await sleep(7000);
   const fields = await cdp.eval(PRIVACY_SURVEY);
   if (surveyOnly) {
-    console.log(JSON.stringify(fields, null, 1));
+    console.log(JSON.stringify(fields.map(({ value: _, ...f }) => f), null, 1));
     cdp.close();
     return;
   }
-  const { byName, host } = justificationTexts();
+  const { byName, host } = justificationFile();
   const purpose = fs.readFileSync(path.join(ROOT, 'store/chrome/dashboard/single-purpose.txt'), 'utf8').replace(/\s+/g, ' ').trim();
-  const find = (re, type) => fields.find((f) => (!type || f.type === type) && re.test(f.text));
+  // Each finder runs twice: on the form as found, then on the reloaded page.
+  const find = (re, type, among = fields) => among.find((f) => f.type === type && re.test(f.text));
+  const remoteNoOf = (among) => among.find((f) => f.type === 'radio' && /^Non\b|^No\b/i.test(f.text) && /distant|remote/i.test(f.text)) ?? among.find((f) => f.type === 'radio' && /^Non\b|^No\b/i.test(f.text));
+  const urlOf = (among) => among.find((f) => !['textarea', 'checkbox', 'radio'].includes(f.type) && /confidentialit|privacy/i.test(f.text));
   const texts = [
-    [/objectif unique|single purpose/i, purpose],
-    [/autorisation storage/i, byName.storage],
-    [/autorisation alarms/i, byName.alarms],
-    [/autorisation scripting/i, byName.scripting],
-    [/Autorisation d'acc|host permission/i, host],
+    ['single purpose', purpose, (among) => find(/objectif unique|single purpose/i, 'textarea', among)],
+    ...Object.entries({ ...byName, host }).map(([n, text]) => [`justification of ${n}`, text, (among) => among.find((f) => f.type === 'textarea' && justificationField(f.text, Object.keys(byName)) === n)]),
   ];
-  for (const [re, text] of texts) {
-    const f = find(re, 'textarea');
+  for (const [name, text, fieldIn] of texts) {
+    const f = fieldIn(fields);
     if (!f || !text) {
-      console.log(`no field or text for ${re}`);
+      console.log(`no field or text for: ${name}`);
       continue;
     }
     await typeInto(cdp, f.i, text);
     console.log(`typed ${text.length} characters into "${f.text.slice(0, 40)}"`);
   }
   const click = (i) => cdp.eval(`(() => { const e = document.querySelector('[data-kt-p="${i}"]'); e.scrollIntoView({ block: 'center' }); e.click(); return e.checked; })()`);
-  const remoteNo = fields.find((f) => f.type === 'radio' && /^Non\b|^No\b/i.test(f.text) && /distant|remote/i.test(f.text)) ?? fields.find((f) => f.type === 'radio' && /^Non\b|^No\b/i.test(f.text));
-  if (remoteNo && !remoteNo.checked) console.log(`remote code "no": ${await click(remoteNo.i)}`);
-  for (const re of [/authentification|authentication/i, /communications personnelles|personal communications/i, /contenu du site|website content/i, /ne vends pas|not being sold|tiers/i, /sans rapport|unrelated/i, /d.terminer leur|creditworthiness/i]) {
+  const remoteNo = remoteNoOf(fields);
+  if (!remoteNo) console.log('no remote code answer');
+  else if (!remoteNo.checked) console.log(`remote code "no": ${await click(remoteNo.i)}`);
+  const boxes = [/authentification|authentication/i, /communications personnelles|personal communications/i, /contenu du site|website content/i, /ne vends pas|not being sold|tiers/i, /sans rapport|unrelated/i, /d.terminer leur|creditworthiness/i];
+  for (const re of boxes) {
     const f = find(re, 'checkbox');
     if (!f) console.log(`no checkbox for ${re}`);
     else if (!f.checked) console.log(`checked "${f.text.slice(0, 50)}": ${await click(f.i)}`);
   }
-  const url = fields.find((f) => f.type !== 'textarea' && f.type !== 'checkbox' && f.type !== 'radio' && /confidentialit|privacy/i.test(f.text));
+  const url = urlOf(fields);
   if (url) {
-    await typeInto(cdp, url.i, 'https://raw.githubusercontent.com/kilworks/twitch-chat-translator/master/PRIVACY.md');
+    await typeInto(cdp, url.i, PRIVACY_URL);
     console.log('privacy policy URL typed');
   } else console.log('no privacy URL field');
   await sleep(1000);
-  const saved = await cdp.eval(`(() => { const b = [...document.querySelectorAll('button')].find((e) => /Enregistrer le brouillon|Save draft/i.test(e.textContent)); if (!b || b.disabled) return 'save button ' + (b ? 'disabled' : 'missing'); b.click(); return 'clicked'; })()`);
-  console.log(`save: ${saved}`);
-  await sleep(6000);
+  console.log(`save: ${(await saveDraft(cdp)) || 'no confirmation seen in 30s'}`);
   await cdp.send('Page.navigate', { url: pageUrl('privacy') });
   await sleep(7000);
   const after = await cdp.eval(PRIVACY_SURVEY);
-  console.log(`read back: ${after.filter((f) => f.type === 'textarea' && f.len > 0).length} text fields filled, ${after.filter((f) => f.checked).length} boxes ticked`);
   cdp.close();
+  // From the server, one by one: counting filled fields called a refused save a success.
+  const want = {};
+  const got = {};
+  for (const [name, text, fieldIn] of texts) {
+    want[name] = text || 'a text in permission-justifications.txt';
+    got[name] = fieldIn(after)?.value;
+  }
+  want['remote code: no'] = true;
+  got['remote code: no'] = remoteNoOf(after)?.checked;
+  for (const re of boxes) {
+    want[re.source] = true;
+    got[re.source] = find(re, 'checkbox', after)?.checked;
+  }
+  want['privacy policy URL'] = PRIVACY_URL;
+  got['privacy policy URL'] = urlOf(after)?.value;
+  const lost = notKept(want, got);
+  const asked = Object.keys(want).length;
+  console.log(`saved and read back: ${asked - lost.length}/${asked}`);
+  for (const n of lost) console.error(`  not kept: ${n}`);
+  if (lost.length) process.exit(1);
 }
 
 if (cmd === 'links') await links();
