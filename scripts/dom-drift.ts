@@ -63,7 +63,7 @@ for (const [family, cells] of Object.entries(FAMILIES)) {
     const read = rows.map((r) => ({ text: sel.extractMessageText(r), user: sel.extractUsername(r), target: sel.pickInjectionTarget(r) }));
     const withText = read.filter((r) => r.text).length;
     const withUser = read.filter((r) => r.text && r.user).length;
-    const inside = read.filter((r, i) => r.target !== rows[i] || rows[i]!.matches('.vod-message, .chat-line__message:not([data-a-target])')).length;
+    const inside = read.filter((r, i) => r.target !== rows[i] || rows[i]!.matches('.vod-message, [class*="chatColumn--"] > div > div, .chat-line__message:not([data-a-target])')).length;
     const miss: string[] = [];
     if (!list) miss.push('no list');
     if (rows.length < 3) miss.push(`${rows.length} rows`);
