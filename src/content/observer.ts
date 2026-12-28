@@ -12,7 +12,7 @@ import {
 } from './selectors';
 import { removeAllArtifacts } from './injector';
 import type { KeptLines } from './kept';
-import { DELETED_SELECTOR } from './platform/twitch';
+import { CLIP_LIST_SELECTOR, DELETED_SELECTOR } from './platform/twitch';
 import { rootLogger } from '~/shared/logger';
 import { createMetrics } from '~/shared/metrics';
 
@@ -75,7 +75,8 @@ function dropStaleStamp(target: Node): void {
  * the next line. The list catches up when the pointer leaves.
  */
 function keepAtBottom(list: Element): (() => void) | undefined {
-  if (typeof ResizeObserver === 'undefined') return undefined;
+  // The lines of a clip scroll in nothing: the first box that does is the whole page.
+  if (typeof ResizeObserver === 'undefined' || list.matches(CLIP_LIST_SELECTOR)) return undefined;
   let scroller = list.parentElement;
   while (scroller && !/auto|scroll/.test(getComputedStyle(scroller).overflowY)) scroller = scroller.parentElement;
   if (!scroller) return undefined;

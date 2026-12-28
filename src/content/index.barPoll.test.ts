@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defaultSettings } from '~/shared/settings';
+import { clipChat, clipRow } from './twitchFixtures';
 
 /**
  * P12: on a page with no chat (home, browse, search) the bar guard restarted a 12 s search for a
@@ -22,13 +23,16 @@ afterEach(() => {
 });
 
 describe('the bar guard on a page with no chat', () => {
-  it('does not start a new search for the panel after a page mutation', async () => {
+  it.each([
+    ['a page with no chat', '/', '<main>browse</main>'],
+    ['a clip', '/somechannel/clip/SomeSlug', clipChat(clipRow('hola'))],
+  ])('does not start a new search for the panel after a mutation of %s', async (_name, path, html) => {
     vi.useFakeTimers();
     vi.stubGlobal('chrome', {
       runtime: { id: 'kt', onMessage: { addListener: () => undefined }, getURL: (p: string) => p },
     });
-    history.replaceState(null, '', '/');
-    document.body.innerHTML = '<main>browse</main>';
+    history.replaceState(null, '', path);
+    document.body.innerHTML = html;
     vi.resetModules();
     await import('./index');
     // The first search runs out: 30 attempts, 400 ms apart.

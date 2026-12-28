@@ -541,7 +541,7 @@ Twitch のチャット画面では、Kick には存在しない 5 つのプラ�
 
 ### 10.1 オフラインブラウザゲート（`test/e2e/run-gates.mjs`）
 
-単体テストだけでは実ブラウザの統合障害を見逃します（フォールバック連鎖切り詰めは単体テスト `620` 件を通過し、SPA ナビゲーション再スキャン無効化や非描画キャッシュヒットはそれぞれ単体テスト `621` 件を通過しました）。現在は全 PR で **3 つの並列 GitHub Actions ジョブ**（`typecheck + lint + test`、`build (chrome + firefox)`、`browser gates (Playwright, headless)`）を実行します。
+単体テストだけでは実ブラウザの統合障害を見逃します（フォールバック連鎖切り詰めは単体テスト `620` 件を通過し、SPA ナビゲーション再スキャン無効化や非描画キャッシュヒットはそれぞれ単体テスト `621` 件を通過しました）。現在は全 PR で `typecheck + lint + test`、`build (chrome + firefox)` とブラウザゲートが走ります。ゲートは **5 台のマシンに分割**して並列実行し、1 つのチェック `browser gates (Playwright, headless)` で判定します。
 
 - **コア機能ゲート（19）：** `extension-load`、`manual-start`、`site-access`（サイトへのアクセスの解除と復帰）、`translate-offline`、`translate-repli`（フォールバック連鎖）、`translate-recyclage`（仮想行再利用）、`translate-navigation`（SPA 再マウント）、`nav-monde`（チャンネル別一時停止分離）、`mise-a-jour` & `mise-a-jour-firefox`（タブリロードなしライブ更新）、`translate-survol`（ホバー前通信ゼロ）、`translate-reglages`（バーのライブ反映）、`translate-seventv`、`translate-cache`、`emoji-flood`、`translate-maj`、`translate-compose`、`translate-esquive`（入力欄ポップアップ回避）、`translate-override`（90 件上書きテーブル）。
 - **UI・レイアウト・RTL・アクセシビリティゲート（18）：** `snapshot`、`names`、`chip-live`、`chat-live`、`flag-surfaces`、`options-reflow`（400% ズームの設定画面）、`measure-popup`（**全 43 UI ロケール x 13 状態**で高さ `<= 600 px`・スクロールバー 0 を検証；英語 `552 px`）、`emote-survival`、`bar-live`、`compose-live`、`rtl-live`、`rtl-surfaces`、`reduced-motion`、`long-content`、`da-surfaces`、`boundaries`、`bar-panel-live`、`bar-widths`（10 幅で WCAG 2.5.8 `>= 24x24`）。
