@@ -19,6 +19,7 @@ import { emoteNamesFor, isRoomId } from './emotes';
 import { forgetEmbeds, forgetTab, noteEmbed, reinjectEmbeds } from './embeds';
 import { getHint, getLastLang, setHint, setLastLang } from './memo';
 import { CHAT_MESSAGES } from '~/content/i18n';
+import { setUninstallPage } from './uninstall';
 import { addUsage, dropUsage, flushUsage, installUsage, recordProviderError, recordTranslation, syncUsageAlarm } from './usage';
 import { classifyLine } from './lid';
 import { spellingTable } from './spelling';
@@ -86,6 +87,7 @@ function applySettings(next: Settings, announce = true): void {
   if (settings.myMemoryEmail !== next.myMemoryEmail) resetProviderHealth('mymemory');
   settings = next;
   void syncUsageAlarm().catch(() => undefined);
+  setUninstallPage(next.uiLang);
   cache.setConfig(next.cacheMaxEntries, next.cacheTtlHours * 3_600_000);
   for (const b of channelBuckets.values()) {
     b.setRate(next.perChannelBudgetPerMin, next.perChannelBudgetPerMin);
