@@ -1847,3 +1847,18 @@ html[data-kt-density='roomy'] .kt-translation {
   --kt-tr-pad-b: 5px;
   --kt-tr-pad-i: 10px;
 }
+
+/* Twitch draws a replay line as a flex row: the time, then the name and the message. Anything of ours
+   put in it was one more column, which squeezed the message into a strip beside its translation: it
+   goes on a line of its own, and the message keeps the room beside the time. `:has` sits under the
+   site's own class, so it is tried on replay lines only. `!important` because Twitch's layout classes use it. */
+.vod-message:has(> [class^='kt-']) {
+  flex-wrap: wrap !important;
+}
+.vod-message:has(> [class^='kt-']) > .vod-message__header + div {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+}
+.vod-message > :is(.kt-translation, .kt-translation-inline, .kt-translation-replace, .kt-error, .kt-kept) {
+  flex-basis: 100% !important;
+}
