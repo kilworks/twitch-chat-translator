@@ -413,6 +413,11 @@ export function unmountComposePreview(): void {
 
 // ─── Writing the translation back into Twitch's composer ─────────────────────
 
+/** A write still on its way: the box holds the old words until `done`. */
+export interface PendingWrite {
+  done: Promise<unknown>;
+}
+
 /**
  * Insert `text` into the composer, replacing its current content. Falls back to
  * the clipboard (with a toast) when the editor genuinely doesn't accept the write.
@@ -422,7 +427,7 @@ export function unmountComposePreview(): void {
  * `beforeinput`/insertText over a full selection is the fallback. The editor
  * reconciles a frame later, so success is checked async.
  */
-export function insertIntoComposer(el: HTMLElement, text: string, mode: 'insert' | 'copy'): void {
+export function insertIntoComposer(el: HTMLElement, text: string, mode: 'insert' | 'copy'): PendingWrite | void {
   if (mode === 'copy') {
     copyAndToast(text);
     return;
@@ -462,6 +467,7 @@ export function insertIntoComposer(el: HTMLElement, text: string, mode: 'insert'
         if (text.trim() !== before && readComposerText(el).trim() === before) copyAndToast(text);
       }, 180),
     );
+    return { done: written };
   } catch {
     copyAndToast(text);
   }
