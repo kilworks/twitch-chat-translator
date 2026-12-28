@@ -287,6 +287,17 @@ describe('a click whose handler changes the box', () => {
     button.click();
   };
 
+  it('leaves the typing that follows it to finish before asking', async () => {
+    composer().click();
+    await vi.advanceTimersByTimeAsync(COMPOSE_DEBOUNCE_MS - 100);
+    typeInto(composer(), 'hola amigos que ta');
+    await vi.advanceTimersByTimeAsync(150);
+    expect(net.asked).toEqual([]);
+    typeInto(composer(), 'hola amigos que tal');
+    await vi.advanceTimersByTimeAsync(COMPOSE_DEBOUNCE_MS + 10);
+    expect(net.asked).toEqual(['hola amigos que tal']);
+  });
+
   it('takes the preview away when the send button empties it', async () => {
     await previewFor(composer(), 'hola amigos');
     click(() => (composer().textContent = ''));

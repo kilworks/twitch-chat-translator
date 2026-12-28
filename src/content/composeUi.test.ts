@@ -215,6 +215,20 @@ describe('insertIntoComposer', () => {
     expect(writeText).not.toHaveBeenCalled();
   });
 
+  it('copies the translation when the write is never answered', async () => {
+    vi.useFakeTimers();
+    const el = document.createElement('div');
+    el.setAttribute('contenteditable', 'true');
+    el.textContent = 'bonjour';
+    document.body.appendChild(el);
+    sendSpy.mockImplementation(() => new Promise(() => undefined));
+
+    void insertIntoComposer(el, 'hello', 'insert');
+    await vi.advanceTimersByTimeAsync(3_100);
+
+    expect(writeText).toHaveBeenCalledExactlyOnceWith('hello');
+  });
+
   it('leaves the box to the editor when the page-world write answers', async () => {
     vi.useFakeTimers();
     const el = document.createElement('div');

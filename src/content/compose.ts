@@ -419,6 +419,8 @@ export class ComposeController {
   // ─── Translation pipeline ──────────────────────────────────────────────────
 
   private scheduleEvaluate(): void {
+    // Typing after a click takes over: the click's look would fall in the middle of a word.
+    clearTimeout(this.clickTimer);
     if (this.debounceTimer) clearTimeout(this.debounceTimer);
     this.debounceTimer = setTimeout(() => void this.evaluate(), COMPOSE_DEBOUNCE_MS);
   }

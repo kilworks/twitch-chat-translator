@@ -425,6 +425,9 @@ export function unmountComposePreview(): void {
 
 // ─── Writing the translation back into Twitch's composer ─────────────────────
 
+/** Past this, a write that has not answered is taken for lost. */
+const WRITE_UNANSWERED_MS = 3_000;
+
 /** A write still on its way: the box holds the old words until `done`. */
 export interface PendingWrite {
   done: Promise<unknown>;
@@ -474,11 +477,15 @@ export function insertIntoComposer(el: HTMLElement, text: string, mode: 'insert'
     // and copying anyway would overwrite the user's clipboard for nothing.
     // Counted from the answer: a worker asleep takes 120 to 440 ms (measured 2026-12-28), and
     // counted from the key the translation was copied over the clipboard of a write that then landed.
-    void written.then(() =>
-      window.setTimeout(() => {
-        if (text.trim() !== before && readComposerText(el).trim() === before) copyAndToast(text);
-      }, 180),
-    );
+    let checked = false;
+    const check = (): void => {
+      if (checked) return;
+      checked = true;
+      if (text.trim() !== before && readComposerText(el).trim() === before) copyAndToast(text);
+    };
+    void written.then(() => window.setTimeout(check, 180));
+    // A write never answered still owes the reader their translation.
+    window.setTimeout(check, WRITE_UNANSWERED_MS);
     return { done: written };
   } catch {
     copyAndToast(text);
