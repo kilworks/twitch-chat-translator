@@ -649,7 +649,7 @@ gh attestation verify release/twitch-chat-translator-*-chromium.zip -R kilworks/
 
 ### Run the 47 browser gates, the Twitch harnesses and take the screenshots
 
-Playwright (`1.62.1`) is kept outside `package.json` on purpose; point `UX_KIT` at a directory whose `node_modules` contains Playwright (or run `npm i -D playwright`):
+Playwright (`1.66.1`) is kept outside `package.json` on purpose; point `UX_KIT` at a directory whose `node_modules` contains Playwright (or run `npm i -D playwright`):
 
 ```bash
 node test/e2e/run-gates.mjs --headless                  # all 47 offline gates, pooled across CPU cores

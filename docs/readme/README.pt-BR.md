@@ -648,7 +648,7 @@ gh attestation verify release/twitch-chat-translator-*-chromium.zip -R kilworks/
 
 ### Rodar os Portões Offline de Navegador, Harnesses do Twitch e o Gerador de Capturas de Loja
 
-O Playwright (`1.62.1`) é mantido fora de `package.json` de propósito; aponte `UX_KIT` para um diretório cujo `node_modules` contenha o Playwright (ou rode `npm i -D playwright`):
+O Playwright (`1.66.1`) é mantido fora de `package.json` de propósito; aponte `UX_KIT` para um diretório cujo `node_modules` contenha o Playwright (ou rode `npm i -D playwright`):
 
 ```bash
 node test/e2e/run-gates.mjs --headless                  # todos os portões offline distribuídos nos núcleos da CPU

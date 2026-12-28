@@ -648,7 +648,7 @@ gh attestation verify release/twitch-chat-translator-*-chromium.zip -R kilworks/
 
 ### Ejecutar las compuertas de navegador sin conexión, bancos de Twitch y generador de capturas de tienda
 
-Playwright (`1.62.1`) se mantiene fuera de `package.json` a propósito; apunta `UX_KIT` a un directorio cuyo `node_modules` contenga Playwright (o ejecuta `npm i -D playwright`):
+Playwright (`1.66.1`) se mantiene fuera de `package.json` a propósito; apunta `UX_KIT` a un directorio cuyo `node_modules` contenga Playwright (o ejecuta `npm i -D playwright`):
 
 ```bash
 node test/e2e/run-gates.mjs --headless                  # las compuertas sin conexión en paralelo por núcleos de CPU
