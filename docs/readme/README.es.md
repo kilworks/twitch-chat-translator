@@ -5,7 +5,7 @@
 # Twitch Chat Translator: arquitectura empírica, identificación de idioma en el dispositivo y traducción de chat multisuperficie
 
 **Lee cualquier chat de Twitch en tu propio idioma y responde en el del canal.**<br>
-Gratis, sin cuenta y sin servidor propio. 43 idiomas en el chat y en la interfaz, en las 7 superficies de chat de Twitch, respaldados por más de 20 estudios empíricos, más de 2,550 pruebas unitarias y 44 compuertas automatizadas de navegador.
+Gratis, sin cuenta y sin servidor propio. 43 idiomas en el chat y en la interfaz, en las 7 superficies de chat de Twitch, respaldados por más de 20 estudios empíricos, más de 2,550 pruebas unitarias y compuertas automatizadas de navegador.
 
 [![Añadir a Chrome, Brave o Edge](https://img.shields.io/badge/Add_to-Chrome%2C_Brave%2C_Edge-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/twitch-chat-translator/cbfmiinjkceibkpdodaegnmpbeiempib)
 [![Añadir a Firefox](https://img.shields.io/badge/Add_to-Firefox-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/firefox/addon/twitch-chat-translator-pkkls/)
@@ -20,7 +20,7 @@ Gratis, sin cuenta y sin servidor propio. 43 idiomas en el chat y en la interfaz
 
 <img src="../../screenshots/demo.gif" alt="Mensajes de chat en español llegan uno tras otro, cada uno con su traducción al inglés debajo; después se escribe una respuesta en inglés, aparece una vista previa en español encima del cuadro de chat y la tecla Tab la inserta" width="380">
 
-[Únete a la comunidad de Discord](https://discord.gg/xM2C33PkmR) &nbsp;·&nbsp; ¿También ves Kick? [Kick Chat Translator](https://github.com/kilworks/kick-chat-translator) comparte 325 archivos idénticos byte a byte con este repositorio.
+[Únete a la comunidad de Discord](https://discord.gg/xM2C33PkmR) &nbsp;·&nbsp; ¿También ves Kick? [Kick Chat Translator](https://github.com/kilworks/kick-chat-translator) comparte archivos idénticos byte a byte con este repositorio.
 
 ¿Conoces bien GitHub Actions, InstaBox o Modal? [Los problemas en los que mis proyectos están atascados](https://discord.gg/jXSfz4sp9c) figuran con sus errores exactos y cualquiera puede responder.
 
@@ -69,7 +69,7 @@ Gráfico diario actualizado automáticamente desde `origin/stats` (los totales d
 8. [Rendimiento en tiempo de ejecución, estabilidad de memoria e ingeniería del DOM multisuperficie de Twitch](#8-rendimiento-en-tiempo-de-ejecución-estabilidad-de-memoria-e-ingeniería-del-dom-multisuperficie-de-twitch)
 9. [Ingeniería del paquete, cronología de versiones (v1.0.0 a v1.4.1) y familia de 6 plataformas](#9-ingeniería-del-paquete-cronología-de-versiones-v100-a-v141-y-familia-de-6-plataformas)
 10. [Privacidad, superficie de seguridad, aislamiento de secretos y procedencia de la cadena de suministro](#10-privacidad-superficie-de-seguridad-aislamiento-de-secretos-y-procedencia-de-la-cadena-de-suministro)
-11. [Ingeniería de verificación: más de 2,550 pruebas unitarias, 44 compuertas de navegador sin conexión y telemetría de uso en producción](#11-ingeniería-de-verificación-más-de-2550-pruebas-unitarias-44-compuertas-de-navegador-sin-conexión-y-telemetría-de-uso-en-producción)
+11. [Ingeniería de verificación: más de 2,550 pruebas unitarias, compuertas de navegador sin conexión y telemetría de uso en producción](#11-ingeniería-de-verificación-más-de-2550-pruebas-unitarias-compuertas-de-navegador-sin-conexión-y-telemetría-de-uso-en-producción)
 12. [Catálogo completo de hipótesis rechazadas, vías muertas y errores detectados por testigos](#12-catálogo-completo-de-hipótesis-rechazadas-vías-muertas-y-errores-detectados-por-testigos)
 13. [Preguntas frecuentes y solución de problemas](#13-preguntas-frecuentes-y-solución-de-problemas)
 14. [Guía completa de reproducción, mapa del repositorio, cuestiones abiertas, investigación relacionada y licencia](#14-guía-completa-de-reproducción-mapa-del-repositorio-cuestiones-abiertas-investigación-relacionada-y-licencia)
@@ -90,7 +90,7 @@ Traducir limpiamente el chat en directo de Twitch dentro de una extensión de na
 
 ### La arquitectura defendida
 
-Twitch Chat Translator comparte **325 archivos idénticos byte a byte** (`sister.txt`) con [Kick Chat Translator](https://github.com/kilworks/kick-chat-translator) y combina ese núcleo probado empíricamente con una capa dedicada a las superficies de Twitch (`src/content/selectors.ts`, `src/content/twitchApi.ts`, `src/content/compose.ts`, `src/shared/bots.ts`):
+Twitch Chat Translator comparte **archivos idénticos byte a byte** (`sister.txt`) con [Kick Chat Translator](https://github.com/kilworks/kick-chat-translator) y combina ese núcleo probado empíricamente con una capa dedicada a las superficies de Twitch (`src/content/selectors.ts`, `src/content/twitchApi.ts`, `src/content/compose.ts`, `src/shared/bots.ts`):
 
 - **Escudo multisuperficie del DOM y emotes de Twitch (`src/content/twitchApi.ts`, `selectors.ts`):** se acopla a las 7 superficies de Twitch (`all_frames: true`), consulta `gql.twitch.tv` para el idioma de emisión, el ID numérico de sala y el juego en curso, obtiene conjuntos globales y de canal de `7tv.io`, `api.betterttv.net` y `api.frankerfacez.com` (manteniendo el último conjunto conocido ante `429`/`5xx`, reintentando al cabo de `1 min` y cancelando llamadas bloqueadas a los `20 s`), elimina traducciones cuando un moderador borra/expulsa/silencia un mensaje y cede `Tab` al autocompletado de 7TV/BTTV antes de insertar la traducción al escribir.
 - **Reglas deterministas previas al modelo en `content.js` (`161.0 KB` sin comprimir, `-40.4%` desde `269.9 KB`):** barreras exclusivas de escritura, tablas Han de OpenCC basadas en datos (`506` tradicionales, `592` simplificados, `151` exclusivos del japonés), priores de flujo con decaimiento exponencial (`0.014 us/línea`), contador de flujo cantonés, léxico de `45` formas de risa escrita, filtro combinado de tecleo aleatorio y protección de URL, `@menciones` y emotes.
@@ -114,7 +114,7 @@ Twitch Chat Translator comparte **325 archivos idénticos byte a byte** (`sister
 
 1. **Mezcla estratificada frente a tráfico natural.** Los principales bancos multilingües (`2,000` + `963` + `5,248` líneas) están estratificados por idioma declarado del canal (`>= 30`/idioma donde hay datos). Miden precisión por idioma y coste de error, no proporciones globales naturales del tráfico de Twitch.
 2. **Jueces y anotadores basados en modelos.** Las penalizaciones MQM y etiquetas oro de idioma proceden de parejas de jueces/anotadores LLM ciegos independientes (kappa `0.95 a 0.96` en idioma, `0.73 a 0.81` en MQM), no de anotadores humanos nativos remunerados. Los propios metadatos de idioma de canal de Twitch/Kick discreparon de los anotadores en el **11.0%** de las líneas japonesas y el **4.5%** de las chinas solo Han.
-3. **MQM de DeepL y E2E en Gecko sin medir.** DeepL nunca se puntuó en MQM (sin clave API en el corredor). Las 44 compuertas automatizadas de Playwright se ejecutan en Chromium; Firefox (el `37%` de los usuarios activos opcionales de TCT) se verifica mediante `web-ext`, comprobaciones de paridad de manifiesto y pruebas manuales en lugar de E2E completo con Playwright en Gecko.
+3. **MQM de DeepL y E2E en Gecko sin medir.** DeepL nunca se puntuó en MQM (sin clave API en el corredor). Las compuertas automatizadas de Playwright se ejecutan en Chromium; Firefox (el `37%` de los usuarios activos opcionales de TCT) se verifica mediante `web-ext`, comprobaciones de paridad de manifiesto y pruebas manuales en lugar de E2E completo con Playwright en Gecko.
 4. **Razón de latencia en el dispositivo confundida.** La comparación en vivo de `22 ms` frente a `1,618 ms` (`n=8` `en->fr` en el dispositivo frente a `n=200` todos los pares en la nube, medida en el núcleo compartido) está confundida por par y tamaño muestral (`p95 = 210 ms` con `n=8` equivale al máximo).
 5. **Supuesto QWERTY en el filtro de tecleo aleatorio.** La detección por adyacencia de filas asume QWERTY y no ha sido auditada en AZERTY, QWERTZ, turco F, Dvorak ni teclados táctiles móviles.
 6. **Adaptación LID por canal aplazada.** La adaptación causal por canal bajó aún más el coste en Brave en `test2` (`0.261 -> 0.188`), pero sigue sin publicarse tras una auditoría de `313,989` líneas / `2,050` canales que demostró deriva monótona en canales largos (`0.09% -> 7.17%` pasadas `1,000` líneas seguras).
@@ -471,7 +471,7 @@ La superficie de chat de Twitch exige cinco mecanismos específicos de plataform
 
 ### 9.1 La familia pública de 6 extensiones `kilworks` Chat Translator (`sister.txt`)
 
-**325 archivos idénticos byte a byte** listados en [sister.txt](../../sister.txt) (`pipeline.ts`, `filters.ts`, `langDetect.ts`, `streamPrior.ts`, `public/lid/st3all-lin.bin`, los 43 idiomas de `src/content/i18n/*` y `src/shared/i18n/*`, clientes de servicios, interfaz de opciones) se sincronizan en toda la familia con `node scripts/sister.mjs copy <dir>` y se comprueban en cada PR mediante `.github/workflows/sister.yml`:
+**Archivos idénticos byte a byte** listados en [sister.txt](../../sister.txt) (`pipeline.ts`, `filters.ts`, `langDetect.ts`, `streamPrior.ts`, `public/lid/st3all-lin.bin`, los 43 idiomas de `src/content/i18n/*` y `src/shared/i18n/*`, clientes de servicios, interfaz de opciones) se sincronizan en toda la familia con `node scripts/sister.mjs copy <dir>` y se comprueban en cada PR mediante `.github/workflows/sister.yml`:
 
 | Repositorio público (`kilworks/...`) | Plataforma | Versión | Estado en tiendas | Arquitectura específica de plataforma |
 |---|---|---|---|---|
@@ -530,9 +530,9 @@ Sin cuenta, sin servidor backend propio y cero analítica por defecto. Especific
 
 ---
 
-## 11. Ingeniería de verificación: más de 2,550 pruebas unitarias, 44 compuertas de navegador sin conexión y telemetría de uso en producción
+## 11. Ingeniería de verificación: más de 2,550 pruebas unitarias, compuertas de navegador sin conexión y telemetría de uso en producción
 
-### 11.1 Las 44 compuertas de navegador sin conexión (`test/e2e/run-gates.mjs`)
+### 11.1 Las compuertas de navegador sin conexión (`test/e2e/run-gates.mjs`)
 
 Las pruebas unitarias por sí solas dejaron pasar fallos reales de navegador (una cascada de respaldo truncada aprobó `620` pruebas unitarias; un reescaneo desactivado tras navegación SPA y un acierto de caché sin renderizar aprobaron `621` pruebas unitarias cada uno). Cada PR ejecuta **3 trabajos paralelos en GitHub Actions** (`typecheck + lint + test`, `build (chrome + firefox)` y `browser gates (Playwright, headless)`):
 
@@ -646,12 +646,12 @@ Verificar la procedencia de compilación del lanzamiento contra GitHub Actions:
 gh attestation verify release/twitch-chat-translator-*-chromium.zip -R kilworks/twitch-chat-translator
 ```
 
-### Ejecutar las 44 compuertas de navegador sin conexión, bancos de Twitch y generador de capturas de tienda
+### Ejecutar las compuertas de navegador sin conexión, bancos de Twitch y generador de capturas de tienda
 
 Playwright (`1.66.1`) se mantiene fuera de `package.json` a propósito; apunta `UX_KIT` a un directorio cuyo `node_modules` contenga Playwright (o ejecuta `npm i -D playwright`):
 
 ```bash
-node test/e2e/run-gates.mjs --headless                  # las 44 compuertas sin conexión en paralelo por núcleos de CPU
+node test/e2e/run-gates.mjs --headless                  # las compuertas sin conexión en paralelo por núcleos de CPU
 node test/e2e/run-gates.mjs --headless --jobs 8         # menor consumo de memoria en equipos ajustados
 node test/e2e/twitch-dom.mjs                            # contratos DOM de Twitch (nativo, 7TV, VOD/clip)
 node test/e2e/twitch-compose.mjs                        # editor Slate y prioridad de Tab para emotes
@@ -685,10 +685,10 @@ node scripts/sister.mjs copy ../kick-chat-translator
 - `docs/`: [han-detection.md](../han-detection.md), [STREAM-LEXICON.md](../STREAM-LEXICON.md), [ROADMAP.md](../ROADMAP.md), [HANDOFF-lang-matrix.md](../HANDOFF-lang-matrix.md).
 - `figures/`: [data.json](../../figures/data.json), [make_figures.py](../../figures/make_figures.py) y las 11 figuras renderizadas (`fig0` a `fig10`).
 - `screenshots/`: `demo.gif`, `chat.png`, `popup.png`, `compose.png`, `languages.png`.
-- `test/e2e/` y `test/audits/`: `44` compuertas sin conexión, bancos DOM/compose/live de Twitch, auditorías estáticas/a11y/RTL/peso.
+- `test/e2e/` y `test/audits/`: compuertas sin conexión, bancos DOM/compose/live de Twitch, auditorías estáticas/a11y/RTL/peso.
 - `scripts/`: `bundle-content.ts`, `pack.ts` (zip determinista), `sister.mjs`, `dom-drift.ts`, `i18n-add.mjs`, `stores/`.
 - `store/`: `42` fichas de tienda localizadas, notas de versión y tablas de palabras clave.
-- Metadatos raíz: [sister.txt](../../sister.txt) (`325` rutas compartidas), [CHANGELOG.md](../../CHANGELOG.md), [PRIVACY.md](../../PRIVACY.md), [SECURITY.md](../../SECURITY.md), [LICENSE](../../LICENSE).
+- Metadatos raíz: [sister.txt](../../sister.txt) (rutas compartidas), [CHANGELOG.md](../../CHANGELOG.md), [PRIVACY.md](../../PRIVACY.md), [SECURITY.md](../../SECURITY.md), [LICENSE](../../LICENSE).
 
 ### Cuestiones abiertas pendientes
 
@@ -701,7 +701,7 @@ node scripts/sister.mjs copy ../kick-chat-translator
 ### Comunidad, investigación pública relacionada y repositorios hermanos
 
 - **[Discord de Chat Translator](https://discord.gg/xM2C33PkmR):** soporte de la comunidad, avisos de errores en superficies o emotes de Twitch, anuncios de versiones, `#stats` diarios y [`#open-problems`](https://discord.gg/jXSfz4sp9c).
-- **[Kick Chat Translator](https://github.com/kilworks/kick-chat-translator):** extensión hermana para el chat de Kick (325 archivos compartidos, [docs/language-identification.md](https://github.com/kilworks/kick-chat-translator/blob/master/docs/language-identification.md), [docs/kick-chat-2026-12-perf.md](https://github.com/kilworks/kick-chat-translator/blob/master/docs/kick-chat-2026-12-perf.md)).
+- **[Kick Chat Translator](https://github.com/kilworks/kick-chat-translator):** extensión hermana para el chat de Kick (archivos compartidos, [docs/language-identification.md](https://github.com/kilworks/kick-chat-translator/blob/master/docs/language-identification.md), [docs/kick-chat-2026-12-perf.md](https://github.com/kilworks/kick-chat-translator/blob/master/docs/kick-chat-2026-12-perf.md)).
 - **[twitch-chat-translator-request](https://github.com/kilworks/twitch-chat-translator-request)** y **[kick-chat-translator-request](https://github.com/kilworks/kick-chat-translator-request):** expedientes públicos de solicitudes de usuarios (Caso 001 detección de escritura Han, Caso 002 mandarín de Taiwán frente a China continental, sondas Google `sl`).
 - **[kick-translator-research](https://github.com/kilworks/kick-translator-research):** tesis empírica de 15 capítulos y 32 sondas ejecutables de auditoría que miden qué limita la traducción de chat en directo.
 - **[kct-detection-langue](https://github.com/kilworks/kct-detection-langue):** investigación de identificación de idioma en el dispositivo, `docs/data.json`, curvas de calibración y demostración interactiva en navegador.
