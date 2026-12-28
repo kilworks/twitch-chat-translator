@@ -23,10 +23,10 @@ hosted module. The only
 network calls are the translation engines the user selects (translate.googleapis.com,
 api-free.deepl.com, api.deepl.com, api.mymemory.translated.net),
 twitch.tv itself and gql.twitch.tv (the channel's broadcast language,
-id and current game, with the Client-Id the page already uses, read from the page at runtime), the
-emote lists of 7tv.io, api.betterttv.net and api.frankerfacez.com (names only, so they
-are never translated), and one GET to the project's own GitHub releases endpoint
-for the update notice, made only by a copy that is not the AMO one.
+id and current game, with the Client-Id read from the page), the
+emote lists of 7tv.io, api.betterttv.net and api.frankerfacez.com (names only) and,
+only if the user turns on usage statistics, one report a day to Google Analytics (counts,
+latency, version, browser, languages, engine mode, a random install id). This copy never makes the GitHub update check.
 
 scripting is used in two places, both in background/index.ts.
 First, on runtime.onInstalled, and on permissions.onAdded when the user gives the
@@ -39,12 +39,12 @@ with the translated text as its only argument, in the frame that sent the messag
 It writes into Twitch's Slate message box through the editor object React holds,
 which the isolated world cannot reach. Nothing is evaluated from a string.
 
-public/lid/st3all-lin.bin (3.01 MB) is data, not code: static quantized int8
+public/lid/st3all-lin.bin (3.01 MB) is data, not code: int8
 weights of a linear classifier for on-device language identification. The
 background script loads it from the package, verifies its FNV-1a checksum and
 parses it numerically (src/shared/lid/model.ts, src/background/lid.ts).
 
-Minification: esbuild and Vite defaults through @crxjs/vite-plugin, no obfuscation.
+Minification: esbuild and Vite defaults, no obfuscation.
 
 The source archive attached to this version is `git archive v{{VERSION}}` of that tag.
 

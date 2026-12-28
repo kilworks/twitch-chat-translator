@@ -177,7 +177,7 @@ Twitch はときどきチャット DOM を更新します。[Issue](https://gith
 
 ### メッセージが翻訳されるまで
 
-[Kick Chat Translator](https://github.com/kilworks/kick-chat-translator) とは `402` 個のファイルをバイト単位で共有しています。Twitch 固有の部分は `src/content/selectors.ts`、`src/content/twitchApi.ts`、`src/content/compose.ts`、`src/shared/bots.ts` にあります。
+[Kick Chat Translator](https://github.com/kilworks/kick-chat-translator) とは `403` 個のファイルをバイト単位で共有しています。Twitch 固有の部分は `src/content/selectors.ts`、`src/content/twitchApi.ts`、`src/content/compose.ts`、`src/shared/bots.ts` にあります。
 
 1. **チャンネルに入ると**、配信言語、ルーム番号、プレイ中のゲームを `gql.twitch.tv` に、エモート名を 3 つのエモートサービスに問い合わせます。エラーが返った場合は直前の名前を使い続け、1 分後にもう一度試します。
 2. **ページ内の規則**（`content.js`、`v1.6.0` で `306.8 KB`）が、確実に分かるものを決めます：文字の種類、漢字の表、文字で書かれた笑い声、キーボードの乱打。エモート、リンク、名前もここで取り分けます。
@@ -478,7 +478,7 @@ Twitch のチャット画面では、Kick には存在しない 5 つのプラ�
 
 ### 8.1 公開 6 拡張機能 `kilworks` チャット翻訳ファミリー（`sister.txt`）
 
-[sister.txt](../../sister.txt) に記載された **402 個のバイト同一ファイル**（`pipeline.ts`、`filters.ts`、`langDetect.ts`、`streamPrior.ts`、`public/lid/st3all-lin.bin`、全 43 ロケールの `src/content/i18n/*`・`src/shared/i18n/*`、プロバイダークライアント、オプション UI）は `node scripts/sister.mjs copy <dir>` でファミリー間に同期され、すべての PR で `.github/workflows/sister.yml` が自動検証します。
+[sister.txt](../../sister.txt) に記載された **403 個のバイト同一ファイル**（`pipeline.ts`、`filters.ts`、`langDetect.ts`、`streamPrior.ts`、`public/lid/st3all-lin.bin`、全 43 ロケールの `src/content/i18n/*`・`src/shared/i18n/*`、プロバイダークライアント、オプション UI）は `node scripts/sister.mjs copy <dir>` でファミリー間に同期され、すべての PR で `.github/workflows/sister.yml` が自動検証します。
 
 | 公開リポジトリ（`kilworks/...`） | プラットフォーム | バージョン | ストア状況 | プラットフォーム固有設計 |
 |---|---|---|---|---|
@@ -674,7 +674,7 @@ node scripts/sister.mjs copy ../kick-chat-translator
 - `test/e2e/` & `test/audits/`：`46` 個のオフラインゲート、Twitch DOM/compose/live ハーネス、静的・a11y・RTL・重量監査。
 - `scripts/`：`bundle-content.ts`、`pack.ts`（決定的 zip）、`sister.mjs`、`dom-drift.ts`、`i18n-add.mjs`、`stores/`。
 - `store/`：`42` ロケールのストア説明文、リリースノート、キーワード表。
-- ルートメタデータ：[sister.txt](../../sister.txt)（`402` 共有パス）、[CHANGELOG.md](../../CHANGELOG.md)、[PRIVACY.md](../../PRIVACY.md)、[SECURITY.md](../../SECURITY.md)、[LICENSE](../../LICENSE)。
+- ルートメタデータ：[sister.txt](../../sister.txt)（`403` 共有パス）、[CHANGELOG.md](../../CHANGELOG.md)、[PRIVACY.md](../../PRIVACY.md)、[SECURITY.md](../../SECURITY.md)、[LICENSE](../../LICENSE)。
 
 ### 未解決課題
 
@@ -688,7 +688,7 @@ node scripts/sister.mjs copy ../kick-chat-translator
 
 - **[Chat Translator Discord](https://discord.gg/xM2C33PkmR)：** コミュニティサポート、Twitch の画面/エモート不具合報告、リリース案内、毎日の `#stats`、および [`#open-problems`](https://discord.gg/jXSfz4sp9c)。
 
-- **[Kick Chat Translator](https://github.com/kilworks/kick-chat-translator)：** Kick チャット向け姉妹拡張機能（402 共有ファイル、[docs/language-identification.md](https://github.com/kilworks/kick-chat-translator/blob/master/docs/language-identification.md)、[docs/kick-chat-2026-12-perf.md](https://github.com/kilworks/kick-chat-translator/blob/master/docs/kick-chat-2026-12-perf.md)）。
+- **[Kick Chat Translator](https://github.com/kilworks/kick-chat-translator)：** Kick チャット向け姉妹拡張機能（403 共有ファイル、[docs/language-identification.md](https://github.com/kilworks/kick-chat-translator/blob/master/docs/language-identification.md)、[docs/kick-chat-2026-12-perf.md](https://github.com/kilworks/kick-chat-translator/blob/master/docs/kick-chat-2026-12-perf.md)）。
 - **[twitch-chat-translator-request](https://github.com/kilworks/twitch-chat-translator-request)** & **[kick-chat-translator-request](https://github.com/kilworks/kick-chat-translator-request)：** 公開ユーザー要望研究ファイル（Case 001 漢字スクリプト検出、Case 002 台湾対中国本土北京語、Google `sl` プローブ）。
 - **[kick-translator-research](https://github.com/kilworks/kick-translator-research)：** ライブ配信チャット翻訳の限界を計測した全 15 章の実証論文と 32 個の実行可能監査プローブ。
 - **[kct-detection-langue](https://github.com/kilworks/kct-detection-langue)：** オンデバイス言語識別の研究、`docs/data.json`、校正曲線、対話型ブラウザデモ。

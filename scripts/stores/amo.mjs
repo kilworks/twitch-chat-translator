@@ -21,6 +21,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { endpoint } from './endpoint.mjs';
+import { REVIEWER_NOTE_MAX } from './languages.mjs';
 
 // 'twitch-chat-translator' belongs to another developer on AMO (checked 2026-10-23).
 const SLUG = process.env.AMO_SLUG ?? 'twitch-chat-translator-pkkls';
@@ -125,6 +126,8 @@ if (cmd === 'previews') {
   const pkg = file(zip);
   const src = file(source);
   const { notes, rev } = JSON.parse(fs.readFileSync(notesFile ?? die('amo-notes.json manquant'), 'utf8'));
+  // Before the upload: AMO checks it last, once the version exists.
+  if (rev.length > REVIEWER_NOTE_MAX) die(`notes relecteurs : ${rev.length} caracteres, ${REVIEWER_NOTE_MAX} max, rien envoye`);
 
   const fd = new FormData();
   fd.set('upload', pkg, path.basename(zip));
@@ -171,6 +174,7 @@ if (cmd === 'previews') {
 } else if (cmd === 'notes') {
   // notes <amo-notes.json>: release and reviewer notes on the add-on's latest version.
   const { notes, rev } = JSON.parse(fs.readFileSync(args[0] ?? die('amo-notes.json manquant'), 'utf8'));
+  if (rev.length > REVIEWER_NOTE_MAX) die(`notes relecteurs : ${rev.length} caracteres, ${REVIEWER_NOTE_MAX} max, rien envoye`);
   const latest = (await call('GET', `${addon}/versions/?filter=all_with_unlisted`, undefined, true)).results?.[0] ?? die('aucune version');
   await call('PATCH', `${addon}/versions/${latest.id}/`, { release_notes: localised(notes), approval_notes: rev });
   const after = await call('GET', `${addon}/versions/${latest.id}/`, undefined, true);
