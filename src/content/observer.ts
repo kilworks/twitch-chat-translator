@@ -188,6 +188,18 @@ function keepAtBottom(list: Element): (() => void) | undefined {
   };
 }
 
+/**
+ * The deleted mark is a class, on the row or on the node inside it that carries the message
+ * (7TV, Twitch's own line). Those two nodes are watched for it, not the whole subtree.
+ * Observing a node again with the same options changes nothing, so every pass may call this.
+ */
+export function watchDeletionOf(row: Element, o: MutationObserver): void {
+  const opts = { attributes: true, attributeFilter: ['class'] };
+  o.observe(row, opts);
+  const holder = row.querySelector(DELETION_HOLDERS);
+  if (holder) o.observe(holder, opts);
+}
+
 export class ChatObserver {
   private listObserver: MutationObserver | undefined;
   private containerWatcher: MutationObserver | undefined;
@@ -197,7 +209,6 @@ export class ChatObserver {
   private container: Element | undefined;
   private pollHandle: ReturnType<typeof setTimeout> | undefined;
   private misses = 0;
-  private seenIds = new Set<string>();
   private cb: Callback;
   private running = false;
   /** Changes at every teardown, so a scan knows that a line it delivered took it down. */
@@ -263,7 +274,6 @@ export class ChatObserver {
     this.containerWatcher?.disconnect();
     this.containerWatcher = undefined;
     this.container = undefined;
-    this.seenIds.clear();
   }
 
   private tryAttach(): void {
@@ -405,6 +415,11 @@ export class ChatObserver {
       // is exactly what a Kick markup change looks like from in here.
       if (__KT_METRICS__) metrics.count('dom.row.textEmpty');
       if (this.kept?.enabled) this.kept.forget(row, pickInjectionTarget(row));
+      // The translation of the words it had goes with them.
+      if (row.hasAttribute(PROCESSED_MARK)) {
+        removeAllArtifacts(pickInjectionTarget(row));
+        row.removeAttribute(PROCESSED_MARK);
+      }
       this.onUntold?.(row, false);
       return;
     }
@@ -425,16 +440,7 @@ export class ChatObserver {
       }
       return;
     }
-    // An id already seen on a node that carries no mark is the same message drawn again in a
-    // new node (7TV re-renders, measured once in 36 lines): it must get its translation back.
-    if (this.seenIds.has(id) && prev !== null) {
-      row.setAttribute(PROCESSED_MARK, mark);
-      return;
-    }
-    this.seenIds.add(id);
     row.setAttribute(PROCESSED_MARK, mark);
-    // Bound memory on long sessions (hours of fast chat).
-    if (this.seenIds.size > 4000) this.cap(3000);
     const target = pickInjectionTarget(row);
     this.kept?.remember(row, target, text, username);
 
@@ -448,23 +454,7 @@ export class ChatObserver {
     });
   }
 
-  /**
-   * The deleted mark is a class, on the row or on the node inside it that carries the message
-   * (7TV, Twitch's own line). Those two nodes are watched for it, not the whole subtree.
-   * Observing a node again with the same options changes nothing, so every pass may call this.
-   */
   private watchDeletion(row: Element): void {
-    const o = this.listObserver;
-    if (!o) return;
-    const opts = { attributes: true, attributeFilter: ['class'] };
-    o.observe(row, opts);
-    const holder = row.querySelector(DELETION_HOLDERS);
-    if (holder) o.observe(holder, opts);
-  }
-
-  cap(maxSeen = 5000): void {
-    if (this.seenIds.size <= maxSeen) return;
-    const arr = Array.from(this.seenIds);
-    this.seenIds = new Set(arr.slice(-maxSeen));
+    if (this.listObserver) watchDeletionOf(row, this.listObserver);
   }
 }
