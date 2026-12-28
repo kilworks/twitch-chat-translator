@@ -634,7 +634,7 @@ gh attestation verify release/twitch-chat-translator-*-chromium.zip -R kilworks/
 
 ### 46 個のオフラインブラウザゲート・Twitch ハーネス・ストアスクリーンショット生成の実行
 
-Playwright（`1.62.1`）は意図的に `package.json` の外に置いています。`UX_KIT` に Playwright の `node_modules` を含むディレクトリを指定してください（または `npm i -D playwright` を実行）：
+Playwright（`1.66.1`）は意図的に `package.json` の外に置いています。`UX_KIT` に Playwright の `node_modules` を含むディレクトリを指定してください（または `npm i -D playwright` を実行）：
 
 ```bash
 node test/e2e/run-gates.mjs --headless                  # 全 46 オフラインゲートを CPU コア並列実行
