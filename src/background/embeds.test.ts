@@ -99,6 +99,8 @@ it('never loads a second script where one of this version already runs', async (
   alive = ['embed-a'];
   await (await startWorker()).update();
   expect(injected).toEqual([]);
+  // Still open, and it said so once: the next update has to find it.
+  expect(kept()).toEqual([[7, 'embed-a']]);
 });
 
 it('forgets an embed when its page closes, and all of them when the browser starts', async () => {

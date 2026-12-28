@@ -159,8 +159,8 @@ them. Read theirs if you care:
   cleanup.
 - `scripting`: when the extension is installed or updated, and when you give
   it back the access to twitch.tv you had removed, to load its
-  own content script into twitch.tv tabs, and twitch.tv chats embedded in other
-  sites, already open, so they keep translating
+  own content script into twitch.tv tabs already open (after an update, into
+  open chats embedded in other sites too), so they keep translating
   without a reload; and each time you insert a translation into the message
   box, to run one packaged function in the Twitch page that writes the text
   there. It runs nothing else, and nowhere but twitch.tv.

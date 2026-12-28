@@ -30,10 +30,10 @@ scripting
 Used in two places, always with the extension's own packaged code and on the
 three Twitch hosts below only.
 First, when the extension is installed or updated, and when the user gives the
-site access back, to load its own packaged
-content script into twitch.tv tabs and embedded chats already open. Chrome only injects a
-content script into pages loaded after an install, and an update cuts off the
-copy in pages already open, so without it a Twitch chat open at that moment shows
+site access back, to load its content script into twitch.tv tabs already open
+(after an update, embedded chats too). Chrome only injects a content script into
+pages loaded after an install, and an update cuts off the copy in pages already
+open, so without it a Twitch chat open at that moment shows
 the chat untranslated until the user reloads it.
 Second, when the user inserts a translation into the message box (Tab,
 Ctrl/Cmd+Enter or a click), to run one packaged function in the page's own world

@@ -30,7 +30,7 @@ function inTurn<T>(job: () => Promise<T>): Promise<T> {
   return run;
 }
 
-export function noteEmbed({ tab, documentId }: chrome.runtime.MessageSender, open: boolean): Promise<void> {
+export function noteEmbed({ tab, documentId }: { tab?: { id?: number }; documentId?: string }, open: boolean): Promise<void> {
   return inTurn(async () => {
     // No documentId in Firefox, which gives every open frame its new script by itself.
     if (tab?.id === undefined || !documentId) return;
@@ -57,8 +57,9 @@ export async function reinjectEmbeds(files: string[]): Promise<void> {
         () => false,
         (e: unknown) => /receiving end does not exist/i.test(String(e)),
       );
+      if (!cut) return noteEmbed({ tab: { id: tabId }, documentId }, true);
       // Refused when the page is gone: nothing to do for it.
-      if (cut) await chrome.scripting.executeScript({ target: { tabId, documentIds: [documentId] }, files }).catch(() => undefined);
+      await chrome.scripting.executeScript({ target: { tabId, documentIds: [documentId] }, files }).catch(() => undefined);
     }),
   );
 }
