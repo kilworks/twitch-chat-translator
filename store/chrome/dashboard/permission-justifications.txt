@@ -2,24 +2,28 @@ Paste each one into the matching field. Every claim here is checkable in the
 source at github.com/kilworks/twitch-chat-translator.
 
 storage
-Keeps the user's own settings and nothing else: reading language, display style,
-provider order, filters, per-channel choices (a remembered reading language, a
-paused channel, the last broadcast language seen on a channel), and the per-day
-counters the popup shows (kt.settings.v2, kt.stats.v1, kt.update.v1). A DeepL API
-key and a MyMemory contact e-mail, if the user chooses to add them, are held in
-local storage (kt.deeplKey.v1, kt.myMemoryEmail.v1) rather than synced storage, so
-they stay on the machine they were typed on instead of travelling to every Chrome
-signed into the same account. None of it is
-transmitted anywhere by the extension.
+Settings, synced by Chrome (kt.settings.v2): reading language, display style,
+engine order, filters, paused channels, the reading language kept per channel.
+On this device only: the counters the popup shows (kt.stats.v1), the last
+broadcast language of up to 200 channels (kt.lastlang.v2), whether a hint was
+shown (kt.composeInsertHintDone), the last update check (kt.update.v1) and marks
+of finished one-time migrations. A DeepL API key and a MyMemory contact email, if
+the user adds them, also stay on this device (kt.deeplKey.v1,
+kt.myMemoryEmail.v1): the key is sent only to DeepL and the email only to
+MyMemory, with the user's own requests. If the user turns on anonymous usage
+statistics, off by default, the day's counts and a random id (kt.usage.v1,
+kt.usage.cid) are kept here and sent to Google Analytics once a day.
 
 alarms
-Four periodic alarms, none of which makes a request on its own account:
-kt.keepalive touches chrome.storage.session so the MV3 service worker is not
-evicted between bursts of chat (without it the first messages after an idle gap
-wait for the worker to cold-start); kt.update wakes the update check of a copy
-installed by hand, every six hours; kt-usage closes the day of the opt-in
-anonymous statistics; kt-cache-prune runs once a day and deletes expired entries
-from the local translation cache. They carry no data.
+Four periodic alarms. kt.keepalive runs only while a Twitch tab is open and touches
+chrome.storage.session, so the MV3 service worker is not evicted between bursts
+of chat; without it the first messages after an idle gap wait for the worker to
+cold-start. kt-cache-prune runs once a day and deletes expired entries from the
+local translation cache. kt.update asks GitHub for the project's latest version
+every six hours, only in a copy installed by hand: a store copy never sets it.
+kt-usage exists only while the user has turned on anonymous usage statistics:
+every hour it checks whether the day is over, and a finished day's counts are
+sent once.
 
 scripting
 Used in two places, always with the extension's own packaged code and on the
@@ -50,10 +54,10 @@ Host permissions: 7tv.io, api.betterttv.net, api.frankerfacez.com
 The channel's emote names, so they are never translated. Names only, in memory;
 the request carries the channel id and nothing else.
 
-Host permissions: translate.googleapis.com, api.deepl.com, api-free.deepl.com,
-api.mymemory.translated.net
-The translation engines the user picks: only the text being translated goes to
-them, the next one stepping in when one fails.
+Host permissions: translate.googleapis.com, api.deepl.com, api-free.deepl.com, api.mymemory.translated.net
+Three online engines: Google Translate, DeepL (paid and free addresses) and
+MyMemory. Only the text to translate goes to them, with the user's own DeepL key
+or MyMemory email if entered; the next one steps in when one fails.
 
 Remote code
 None. All JavaScript ships inside the package. Nothing is fetched and executed

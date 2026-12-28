@@ -12,6 +12,7 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { justificationField, saveConfirmed } from './privacy-form.mjs';
 
 const CWS = path.join(path.dirname(fileURLToPath(import.meta.url)), 'cws.mjs');
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cws-selftest-'));
@@ -91,10 +92,33 @@ seen.length = 0;
 r = await run(['status'], 'key.json', { CWS_TOKEN_URL: 'https://evil.example/token' });
 expect(r.code !== 0 && /may only point at http:\/\/127\.0\.0\.1/.test(r.out) && seen.length === 0, 'URL hors boucle locale : refusee avant tout appel');
 
+// The Privacy tab, with labels as the dashboard writes them: the field's own text runs on after the name.
+{
+  const names = ['storage', 'alarms', 'scripting'];
+  const label = (n, text = '') => `Justification de l'autorisation ${n}Justification de l'autorisation ${n}${text}`;
+  const found = [
+    label('scripting', "Used on the three Twitch hosts below only."),
+    label('storage', 'Keeps the settings'),
+    label('alarms', 'keepalive, storage.session'),
+    label("Autorisation d'accès à l'hôte", 'The scripting text once landed here'),
+    "Description de l'objectif unique",
+  ].map((l) => justificationField(l, names));
+  expect(found.join() === 'scripting,storage,alarms,host,', `chaque justification retrouve son champ (${found.join()})`);
+  const saved = [
+    [["Enregistrement de l'élément…"], false],
+    [["Enregistrement de l'élément…"], true],
+    [['Modifications non enregistrées'], false],
+    [['Brouillon enregistré'], false],
+    [[], true],
+    [[], false],
+  ].map(([m, off]) => Boolean(saveConfirmed(m, off)));
+  expect(saved.join() === 'false,false,false,true,true,false', `un enregistrement en cours n est pas un brouillon enregistre (${saved.join()})`);
+}
+
 srv.close();
 fs.rmSync(dir, { recursive: true, force: true });
 if (fails.length) {
   for (const f of fails) console.error('  x   ' + f);
   process.exit(1);
 }
-console.log('cws-selftest : 6/6');
+console.log('cws-selftest : 8/8');

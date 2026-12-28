@@ -103,10 +103,17 @@ seen.length = 0;
 r = await run(['status'], 'wrong.json');
 expect(r.code === 1 && seen.includes('auth:false'), 'mauvais secret : refuse, sortie en erreur');
 
+{
+  fs.writeFileSync(path.join(dir, 'long.json'), JSON.stringify({ notes: { 'en-us': 'n' }, rev: 'x'.repeat(3001) }));
+  seen.length = 0;
+  r = await run(['release', path.join(dir, 'ff.zip'), path.join(dir, 'src.zip'), path.join(dir, 'long.json')]);
+  expect(r.code === 1 && seen.length === 0 && /3001 caracteres/.test(r.out), 'note relecteurs trop longue : refusee avant tout envoi');
+}
+
 srv.close();
 fs.rmSync(dir, { recursive: true, force: true });
 if (fails.length) {
   for (const f of fails) console.error('  x   ' + f);
   process.exit(1);
 }
-console.log('amo-selftest : 5/5');
+console.log('amo-selftest : 6/6');

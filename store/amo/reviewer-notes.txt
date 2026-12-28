@@ -24,9 +24,9 @@ network calls are the translation engines the user selects (translate.googleapis
 api-free.deepl.com, api.deepl.com, api.mymemory.translated.net),
 twitch.tv itself and gql.twitch.tv (the channel's broadcast language,
 id and current game, with the Client-Id the page already uses, read from the page at runtime), the
-emote lists of 7tv.io, api.betterttv.net and api.frankerfacez.com (names only, so they
-are never translated), and one GET to the project's own GitHub releases endpoint
-for the update notice, made only by a copy that is not the AMO one.
+emote lists of 7tv.io, api.betterttv.net and api.frankerfacez.com (names only) and,
+only if the user turns on usage statistics, one anonymous count a day to Google
+Analytics. This copy never makes the GitHub update check.
 
 scripting is used in two places, both in background/index.ts.
 First, on runtime.onInstalled, and on permissions.onAdded when the user gives the
@@ -44,7 +44,7 @@ weights of a linear classifier for on-device language identification. The
 background script loads it from the package, verifies its FNV-1a checksum and
 parses it numerically (src/shared/lid/model.ts, src/background/lid.ts).
 
-Minification: esbuild and Vite defaults through @crxjs/vite-plugin, no obfuscation.
+Minification: esbuild and Vite defaults, no obfuscation.
 
 The source archive attached to this version is `git archive v{{VERSION}}` of that tag.
 
