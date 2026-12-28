@@ -24,7 +24,8 @@ from the local translation cache. They carry no data.
 scripting
 Used in two places, always with the extension's own packaged code and on the
 three Twitch hosts below only.
-First, once, when the extension is installed or updated, to load its own packaged
+First, when the extension is installed or updated, and when the user gives back
+the site access they had removed, to load its own packaged
 content script into twitch.tv tabs that were already open. Chrome only injects a
 content script into pages loaded after an install, and an update cuts off the
 copy in pages already open, so without it a Twitch tab open at that moment shows
