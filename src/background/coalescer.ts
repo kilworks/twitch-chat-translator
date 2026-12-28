@@ -107,13 +107,18 @@ export class TranslationCoalescer {
     return chosen;
   }
 
-  /** True when this line adds no request: the same text is already asked, or a group for its language is still filling. */
-  joins(cacheKey: string, targetLang: string, sourceLangHint?: string): boolean {
-    return this.byKey.has(dedupKey(cacheKey, sourceLangHint)) || this.pending.some((e) => e.req.targetLang === targetLang);
+  /**
+   * True when this line adds no request: the same text is already asked, or a group for its language is still filling.
+   * With `channel`, only when a line of that channel is what it joins.
+   */
+  joins(cacheKey: string, targetLang: string, sourceLangHint?: string, channel?: string): boolean {
+    const counts = (e: Entry): boolean => channel === undefined || e.req.channel === channel;
+    const asked = this.byKey.get(dedupKey(cacheKey, sourceLangHint));
+    return (asked !== undefined && counts(asked)) || this.pending.some((e) => e.req.targetLang === targetLang && counts(e));
   }
 
-  /** `knownKey` is the cache key the caller already computed for this line (normalising it is not free). */
-  submit(req: TranslationRequest, knownKey = this.deps.cache.key(req.text, req.targetLang)): Promise<TranslationOutcome> {
+  /** `knownKey` is the cache key the caller already computed for this line (normalising it is not free). `scarce`: requests are running out, the group this line opens stays open for the longest window. */
+  submit(req: TranslationRequest, knownKey = this.deps.cache.key(req.text, req.targetLang), scarce = false): Promise<TranslationOutcome> {
     const cacheKey = knownKey;
     // A draft (formal) wants its own words back: the cache key folds case and the ends of a line.
     // Chat lines keep the folded key, the one joins() answers for.
@@ -134,7 +139,7 @@ export class TranslationCoalescer {
     if (this.pending.length >= BATCH_MAX_ITEMS) {
       void this.flush();
     } else if (!this.timer) {
-      this.timer = setTimeout(() => void this.flush(), this.adaptiveWindowMs());
+      this.timer = setTimeout(() => void this.flush(), scarce ? MAX_BATCH_WINDOW_MS : this.adaptiveWindowMs());
     }
     return p;
   }
