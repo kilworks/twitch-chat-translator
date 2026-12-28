@@ -734,6 +734,21 @@ describe('a list at its bottom', () => {
       }
     });
 
+    // A burst, or the list drawn again: the position says nothing of the reader.
+    it('goes on following when every line from halfway down is gone', () => {
+      const { list, scroll, trim, later, hover } = trimmed();
+      const lines = [...list.querySelector('[role="log"]')!.children];
+      hover(true);
+      trim();
+      for (const line of lines.slice(lines.length >> 1)) line.remove();
+      scroll(4200);
+      vi.advanceTimersByTime(100);
+      later();
+      hover(false);
+      expect(list.scrollTop).toBe(4453);
+      vi.useRealTimers();
+    });
+
     it('goes on following when the line halfway down was hidden all along', () => {
       const { list, scroll, trim, later, hover, halfway } = trimmed();
       halfway.style.display = 'none';

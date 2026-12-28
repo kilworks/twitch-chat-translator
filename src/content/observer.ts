@@ -121,9 +121,9 @@ function keepAtBottom(list: Element): (() => void) | undefined {
     // The end coming up takes the reader with it, by that much at most: that is not them going up.
     // Nor are old lines taken off the top: the browser moves the position with the lines that stay. The
     // lines above the halfway one have had their translation long ago, so it moves up by what was taken
-    // off. Gone or hidden itself, the next one still there says it.
+    // off. Gone or hidden itself, the next one still there says it; none left, the position says nothing.
     const mark = marks.find(([line]) => displayed(line));
-    const trimmed = mark ? Math.max(0, mark[1] - mark[0].offsetTop) : 0;
+    const trimmed = mark ? Math.max(0, mark[1] - mark[0].offsetTop) : marks.length > 0 ? Infinity : 0;
     const up = now < top - Math.max(removed, trimmed && trimmed + 1);
     // A gap without a move up is a row that grew: still at the bottom, and about to be followed.
     if (!atBottom && removed > 0 && now <= top) brought = now;
