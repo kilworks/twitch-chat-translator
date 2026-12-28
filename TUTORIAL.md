@@ -162,7 +162,7 @@ Run down this list:
 
 ## Privacy
 
-- No account and **no server on our side**.
+- No account and **no server on our side** while it runs. Removing it opens a page that asks why; answering is optional.
 - "On-device only" strategy: the chat you read is translated on your computer. What you type,
   a line you translate again with its button, and a few lines your device hands back untranslated
   still go to the cloud translator.
