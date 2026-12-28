@@ -1,5 +1,6 @@
 import { render } from 'preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { leavePage } from '~/test/leavePage';
 import { defaultSettings } from '~/shared/settings';
 
 /**
@@ -38,10 +39,7 @@ beforeEach(() => {
   deepl = false;
   refuse = false;
 });
-afterEach(() => {
-  document.body.innerHTML = '';
-  vi.unstubAllGlobals();
-});
+afterEach(leavePage);
 
 describe('the popup height', () => {
   // The line that says so is in the footer here: nothing has to step aside for it.
