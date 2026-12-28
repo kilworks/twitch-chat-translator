@@ -123,6 +123,13 @@ async function main(): Promise<void> {
   // reglages : Firefox et `onInstalled` injectent a quelques millisecondes
   // d'intervalle. Rien n'est encore monte, il n'y a qu'a s'effacer.
   if (document.documentElement.getAttribute(ATTR_INSTANCE) !== INSTANCE) return;
+  if (window !== window.top) {
+    // A chat embedded in another site: the worker cannot find it after an update unless it says it is there.
+    const tell = (open: boolean): void => void send({ type: 'embed', open }).catch(() => undefined);
+    tell(true);
+    window.addEventListener('pagehide', () => tell(false));
+    window.addEventListener('pageshow', (e) => e.persisted && tell(true));
+  }
   // Un predecesseur peut etre la : le script coupe par une mise a jour, dans un
   // onglet ou le service worker vient de reinjecter celui-ci. Ses pieces ont
   // perdu leurs ecouteurs, et le montage ci-dessous prendrait le bandeau pour le
