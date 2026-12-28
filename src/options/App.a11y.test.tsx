@@ -1,6 +1,7 @@
 import { render } from 'preact';
 import { defaultSettings } from '~/shared/settings';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { leavePage } from '~/test/leavePage';
 
 /**
  * UI-05: "saved" was outside any live region, so a screen reader never heard a change land.
@@ -31,10 +32,7 @@ async function mount(): Promise<HTMLElement> {
   return root;
 }
 
-afterEach(() => {
-  document.body.textContent = '';
-  vi.unstubAllGlobals();
-});
+afterEach(leavePage);
 
 describe('the saved confirmation', () => {
   it('is said in the status region, not only drawn', async () => {

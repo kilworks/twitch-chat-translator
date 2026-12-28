@@ -1,5 +1,6 @@
 import { render } from 'preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { leavePage } from '~/test/leavePage';
 import { defaultSettings } from '~/shared/settings';
 import type { Settings } from '~/shared/settings';
 
@@ -40,10 +41,7 @@ async function mount(): Promise<HTMLElement> {
 const CARD = 'Not translated: this channel is on your blocked list.';
 
 describe('popup, blocked channel on every Twitch route', () => {
-  afterEach(() => {
-    document.body.innerHTML = '';
-    vi.unstubAllGlobals();
-  });
+  afterEach(leavePage);
 
   it.each([
     ['https://www.twitch.tv/kt_blocked', 'kt_blocked'],
