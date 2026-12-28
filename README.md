@@ -20,6 +20,8 @@ Free, no account. 43 languages, on Chrome, Brave, Edge and Firefox.
 
 <img src="screenshots/demo.gif" alt="Spanish chat messages arrive one by one, each with its English translation underneath; then an English reply is typed, a Spanish preview appears above the chat box, and Tab swaps it in" width="380">
 
+[<img src="https://i.ytimg.com/vi/PMdRXfrnEh8/maxresdefault.jpg" alt="Watch the Twitch Chat Translator video" width="380">](https://www.youtube.com/watch?v=PMdRXfrnEh8)
+
 [Ask a question on Discord](https://discord.gg/xM2C33PkmR) &nbsp;·&nbsp; Watching Kick too? Get [Kick Chat Translator](https://github.com/kilworks/kick-chat-translator)
 
 <details>
