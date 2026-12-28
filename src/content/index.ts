@@ -43,6 +43,7 @@ import {
   pickFirst,
   pickInjectionTarget,
 } from './selectors';
+import { CLIP_LIST_SELECTOR } from './platform/twitch';
 import { fetchChannelGame, fetchChannelLangIso, fetchRoomId } from './twitchApi';
 import { setChannelEmotes } from './emoteParser';
 import { FILTER_KEYS, LANG_BLOCKED_ASK, settingsDiffer, START_ASK, START_SET } from './filters';
@@ -134,12 +135,14 @@ async function main(): Promise<void> {
   // onglet ou le service worker vient de reinjecter celui-ci. Ses pieces ont
   // perdu leurs ecouteurs, et le montage ci-dessous prendrait le bandeau pour le
   // sien. Le menu de langue, attache a la page, restait en double sous le meme id.
-  for (const mort of document.querySelectorAll('#kt-floating-bar, #kt-lang-menu')) mort.remove();
+  for (const mort of document.querySelectorAll('#kt-floating-bar, #kt-lang-menu, #kt-usage-ask, #kt-help-ask')) mort.remove();
   rootLogger.setEnabled(settings.debug);
   // Before anything is drawn. Every label the chat and the bar put on screen
   // reads this, and so do the language names in the chip menu.
   // Awaited: nothing is mounted yet, so the chat never shows English first.
   await loadChatTable(setContentLocale(settings.uiLang));
+  // Another copy may have come during this wait too: nothing is mounted yet.
+  if (document.documentElement.getAttribute(ATTR_INSTANCE) !== INSTANCE) return;
 
   // The 58 KB stylesheet goes in with the first thing that draws (a chat route,
   // the bar): home, browse and search pages do not get it for nothing.
@@ -374,6 +377,8 @@ async function main(): Promise<void> {
     if (barPolling) return; // a host-search loop is already running
     barPolling = true;
     const tryMount = (attempt = 0): void => {
+      // From a timer set before an update: the new copy would take this bar, whose buttons are dead, for its own.
+      if (estOrphelin()) return;
       const host = findChatPanel();
       if (host) {
         // A bar left behind in the hidden copy of the panel is not a mounted bar.
@@ -475,8 +480,10 @@ async function main(): Promise<void> {
         // the id survives inside the hidden copy Kick leaves behind.
         // No channel, no chat panel: on the home, browse and search pages this restarted a
         // 12 s search for a panel that is not there after every mutation of the page.
-        if (currentSlug && settings.showFloatingBar && !findChatPanel()?.querySelector('#kt-floating-bar'))
-          mountBar();
+        // A clip has its lines on the video and no panel either.
+        const panel = findChatPanel();
+        if (!panel && document.querySelector(CLIP_LIST_SELECTOR)) return;
+        if (currentSlug && settings.showFloatingBar && !panel?.querySelector('#kt-floating-bar')) mountBar();
       }, 500);
     });
     barWatcher.observe(document.body, { childList: true, subtree: true });
