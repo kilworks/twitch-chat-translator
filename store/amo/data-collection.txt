@@ -19,7 +19,12 @@ are present) go to Google Analytics. Never message text, names or channels.
 
 Everything else: no. No personally identifying information, no location, no
 browsing history, no financial or health data, no user activity tracking, no
-accounts, and no server operated by the developer.
+accounts.
+
+After removal, the browser opens a page on the developer's server that asks why.
+Opening it transmits nothing about the extension. An answer is optional and holds
+the extension's name and version, the page language, the reason and a free text,
+with no identifier and no IP address kept.
 
 One thing to say plainly in the form's free text if it asks: to read the
 channel's language and current game, and to keep emote names out of translations, the extension
