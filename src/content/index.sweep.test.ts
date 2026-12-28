@@ -134,4 +134,18 @@ describe('"pause when hidden" turned off while the tab is hidden', () => {
     list().insertAdjacentHTML('beforeend', nativeRow('buenas noches a todos los amigos', 'viewer1'));
     await vi.waitFor(() => expect(asked).toContain('buenas noches a todos los amigos'));
   });
+
+  it('translates the lines that were read and left alone meanwhile', async () => {
+    await open('kt_behind', nativeChat(nativeRow('hola amigo que tal estas', 'viewer0')));
+    announce({ ...settings(), pauseWhenHidden: false });
+    vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+    document.dispatchEvent(new Event('visibilitychange'));
+    // Turned on in a tab already hidden: its lines are still read, and none is asked.
+    announce(settings());
+    list().insertAdjacentHTML('beforeend', nativeRow('buenas noches a todos los amigos', 'viewer1'));
+    await wait(100);
+    expect(asked).toEqual(['hola amigo que tal estas']);
+    announce({ ...settings(), pauseWhenHidden: false });
+    await vi.waitFor(() => expect(asked).toContain('buenas noches a todos los amigos'));
+  });
 });
