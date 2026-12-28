@@ -11,7 +11,7 @@ Someone watching a Twitch stream whose chat is not in their language. They insta
 1. **The reader never loses a message.** Leaving a line untranslated that the reader wanted costs more than translating one too many. In doubt, translate.
 2. **The site keeps working.** The chat still scrolls, the message box stays reachable, nothing jumps. A missing translation is a smaller fault than a broken chat.
 3. **Nothing to set up.** No account, no key, no server of ours. The default settings suit most readers; an option exists only when two groups of readers need opposite things.
-4. **Private by default.** Only the text to translate leaves the browser. Statistics stay off until the reader says yes. The details are a promise: [PRIVACY.md](../PRIVACY.md).
+4. **Private by default.** A chat line goes to the translation service without its author's name. The channel is named to Twitch and to three emote services, to read its language, game and emotes. Statistics stay off until the reader says yes. Everything that leaves the browser is listed in [PRIVACY.md](../PRIVACY.md), and that list is a promise.
 5. **Light.** It runs beside a live video. A speed gain counts once the old and the new build have been measured side by side on a live chat.
 
 ## What it refuses

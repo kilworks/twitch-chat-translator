@@ -534,7 +534,7 @@ Twitch 的聊天环境需要五项 Kick 上不存在的平台专属机制：
 
 ### 11.1 离线浏览器门禁 (`test/e2e/run-gates.mjs`)
 
-单纯单元测试曾漏过真实浏览器故障（截断的回退级联通过了 `620` 项单元测试；失效的 SPA 导航重扫与未渲染的缓存命中各自通过了 `621` 项单元测试）。如今每个 PR 并行运行 **3 个 GitHub Actions 任务**（`typecheck + lint + test`、`build (chrome + firefox)` 与 `browser gates (Playwright, headless)`）：
+单纯单元测试曾漏过真实浏览器故障（截断的回退级联通过了 `620` 项单元测试；失效的 SPA 导航重扫与未渲染的缓存命中各自通过了 `621` 项单元测试）。如今每个 PR 并行运行 `typecheck + lint + test`、`build (chrome + firefox)` 和浏览器门禁；门禁分到 **5 台机器**上并行，由单一检查 `browser gates (Playwright, headless)` 给出结论：
 
 - **核心功能门禁 (18)：** `extension-load`、`manual-start`、`translate-offline`、`translate-repli`（回退级联）、`translate-recyclage`（虚拟行复用）、`translate-navigation`（SPA 重挂载）、`nav-monde`（单频道暂停隔离）、`mise-a-jour` 与 `mise-a-jour-firefox`（免刷新热升级）、`translate-survol`（悬停前零请求）、`translate-reglages`（状态栏实时生效）、`translate-seventv`、`translate-cache`、`emoji-flood`、`translate-maj`、`translate-compose`、`translate-esquive`（输入弹窗避让）、`translate-override`（90 条覆写表）。
 - **UI、布局、RTL 与无障碍门禁 (17)：** `snapshot`、`names`、`chip-live`、`chat-live`、`flag-surfaces`、`measure-popup`（校验**全部 43 种界面语言 x 6 种状态**下高度 `<= 600 px` 且零滚动条；英文版 `552 px`）、`emote-survival`、`bar-live`、`compose-live`、`rtl-live`、`rtl-surfaces`、`reduced-motion`、`long-content`、`da-surfaces`、`boundaries`、`bar-panel-live`、`bar-widths`（10 种宽度下满足 WCAG 2.5.8 `>= 24x24`）。
