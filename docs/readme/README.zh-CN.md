@@ -648,7 +648,7 @@ gh attestation verify release/twitch-chat-translator-*-chromium.zip -R kilworks/
 
 ### 运行离线浏览器门禁、Twitch 测试套件与商店截图生成器
 
-Playwright（`1.62.1`）刻意不写入 `package.json`；请将 `UX_KIT` 指向其 `node_modules` 内装有 Playwright 的目录（或执行 `npm i -D playwright`）：
+Playwright（`1.66.1`）刻意不写入 `package.json`；请将 `UX_KIT` 指向其 `node_modules` 内装有 Playwright 的目录（或执行 `npm i -D playwright`）：
 
 ```bash
 node test/e2e/run-gates.mjs --headless                  # 按 CPU 核心池并行跑完离线门禁

@@ -99,7 +99,8 @@ Click the gear on the chat bar, or right-click the toolbar icon and open Options
 | **Advanced** | IndexedDB cache size (`15,000` default) and TTL (`72 h`), concurrent request cap, per-channel request budget, and JSON backup/restore (without the DeepL key, MyMemory email, Lingva URL, or your choice on usage statistics; paused channels and per-channel languages are in the file). |
 | **Activity** | Live counters (messages translated, cache hits, provider split, languages seen in chat) and **"Read decisions"**, which says why each of the last 50 lines was translated or skipped. |
 | **About** | Installed version, how a message is translated, opt-in anonymous statistics switch, and links to the public research repositories. |
-| **Keyboard & Bar** | `Alt+Shift+T` toggles chat translation (deliberately avoiding `Alt+T`, which is Twitch's theater mode); `Alt+W` toggles compose preview. Action-bar language button below the message box picks your writing language; the top bar picks your reading language. |
+
+Shortcuts and the bar: `Alt+Shift+T` toggles chat translation (deliberately avoiding `Alt+T`, which is Twitch's theater mode); `Alt+W` toggles compose preview. Action-bar language button below the message box picks your writing language; the top bar picks your reading language.
 
 ## The 43 languages
 
@@ -137,7 +138,7 @@ Your source-language allowlist held back at least `3` of the last `10` lines. Th
 Refresh the page. If it recurs, open an [issue](https://github.com/kilworks/twitch-chat-translator/issues) with the surface (live, popout, embed, mod view, VOD) and whether you run 7TV, BTTV, or FFZ.
 
 **How do I get better translations on European languages?**
-Add your own [DeepL API key](https://www.deepl.com/pro-api) (DeepL lists its plans and their allowances there) in **Options -> Providers**. Your key stays on your device in `storage.local`, and is only used for the language pairs where DeepL does better than the free services.
+Add your own [DeepL API key](https://www.deepl.com/pro-api) (DeepL lists its plans and their allowances there) in **Options -> Providers**. Your key stays on your device in `storage.local`, and keeps its place in your provider order for the target languages where DeepL does better than the free services; for the others it is asked last.
 
 **Does it work with 7TV, BTTV, FFZ, VODs, and clips?**
 Yes, with any combination of them or none at all. Their emote names are protected automatically, Tab defers to 7TV/BTTV emote completion, and VODs/clips are translated like live chat.
@@ -188,13 +189,13 @@ The research has its own repositories: [twitch-chat-translator-request](https://
 
 ### What happens to a message
 
-The extension shares files, byte for byte, with [Kick Chat Translator](https://github.com/kilworks/kick-chat-translator). What is specific to Twitch lives in `src/content/selectors.ts`, `src/content/twitchApi.ts`, `src/content/compose.ts` and `src/shared/bots.ts`.
+The extension shares files, byte for byte, with [Kick Chat Translator](https://github.com/kilworks/kick-chat-translator). What is specific to Twitch lives in `src/content/selectors.ts`, `src/content/twitchApi.ts`, `src/content/compose.ts`, `src/content/platform/` and `src/shared/bots.ts`.
 
-1. **On arrival in a channel**, it asks `gql.twitch.tv` for the broadcast language, the room number and the current game, and the three emote services for the emote names. If one of them answers with an error, the last known names stay in use and it tries again after a minute.
+1. **On arrival in a channel**, it asks `gql.twitch.tv` for the broadcast language, the room number and the current game, and the three emote services for the emote names. If one of them answers with an error, the last known names stay in use, and that service is not asked again for at least a minute.
 2. **Rules in the page** (`content.js`, `306.8 KB` in `v1.6.0`) settle what is certain: alphabets, tables of Chinese characters, written laughter, keyboard smash. They also set emotes, links and names aside.
 3. **A small language model** in the service worker (`public/lid/st3all-lin.bin`, `3.01 MB`) names the language when the rules cannot, in `0.013 ms` for a median line. Below `0.90` confidence it says nothing and the browser's own detector is asked.
 4. **The translation services** are tried in the order you set: Google, DeepL with your own key, MyMemory, or a Lingva server of your own. Chrome's built-in translator takes over when they fail, or goes first if you ask for it.
-5. **The page gets the result.** Lines wait `40 ms` so that several travel in one request, and the answer goes in the cache. If a moderator deletes the message, the translation goes with it.
+5. **The page gets the result.** Lines wait `40` to `300 ms`, longer on a faster chat, so that several travel in one request, and the answer goes in the cache. If a moderator deletes the message, the translation goes with it.
 
 ### Main results
 
@@ -394,12 +395,12 @@ Because Twitch declares only a single Chinese broadcast code (`zh`: all `109,916
 
 ### 5.1 Order, quotas, timeouts and recovery
 
-Four cloud engines plus Chromium's built-in on-device translator are chained in user-configurable order. Single calls time out at **8 seconds**, coalesced batches at **12 seconds**, and page waits at **20 seconds**. A refused key, DeepL's spent quota or MyMemory's spent daily allowance rests that provider for **5 minutes**. On errors or `429` limits, exponential backoff (`min(10_000, 1500 * 2**(cf - 1))`, floor `6 req/min/provider` or `24 req/min` across 4) hands lines immediately to the next engine and retries the primary order after **60 seconds**:
+Four cloud engines plus Chromium's built-in on-device translator are chained in user-configurable order. Single calls time out at **8 seconds**, coalesced batches at **12 seconds**, and page waits at **20 seconds**. A refused key, DeepL's spent quota or MyMemory's spent daily allowance rests that provider for **5 minutes**. On `429` limits, exponential backoff (`min(10_000, 1500 * 2**(cf - 1))`, floor `6 req/min/provider` or `24 req/min` across 4) hands lines immediately to the next engine and retries the primary order after **60 seconds** (other errors back off up to `60 s`):
 
 | Provider | Key / Config | Quota & Cost | What was measured |
 |---|---|---|---|
 | **Google Translate** | None (default) | Free, no account | Default primary engine (`cloud-first` since `v1.2.0`). Lowest MQM penalty (`0.90` matched / `1.30` baseline); batch endpoint identical to single on `354/354` paired requests. |
-| **DeepL** | Your own API key (`storage.local` only) | Set by your DeepL plan | Optional upgrade for European language pairs; `deeplSmartRouting` spends DeepL quota only on pairs where it outperforms free engines. Never synced or exported. |
+| **DeepL** | Your own API key (`storage.local` only) | Set by your DeepL plan | Optional upgrade for European language pairs; `deeplSmartRouting` keeps DeepL in its place in your order for the target languages where it outperforms free engines, and moves it last for the others. Never synced or exported. |
 | **MyMemory** | Optional local contact email | `5,000` words/day anonymous -> **`50,000` words/day** with email | Free fallback (`2.34` MQM penalty, `29.3%` serious; Polish hardest at `3.75`). Same-language refusal bug (`137/399` French lines) fixed in `v1.3.0`. |
 | **Lingva** | Self-hosted `https://` URL (off by default) | Depends on host | Public instances `lingva.ml` and `lingva.lunar.icu` were removed (`v1.1.2`, `v1.4.0`) after HTTP 500s and undisclosed traffic exposure. |
 | **Chrome Built-in Translator** | Chrome / Edge `138+` (1-click model download per pair) | Zero network, zero quota | Fastest (`22 ms` p50 live, `n=8`, vs `1,618 ms` cloud), fully offline, but scored worse than Google on all 6 tested languages (`1.38 vs 0.90`). Ships as automatic fallback under `cloud-first`, or primary under `on-device first` / `on-device only`. Absent on Firefox. |
@@ -480,10 +481,10 @@ Streaming chat writes laughter in **45 attested forms across 9 writing systems**
 Five things are specific to Twitch:
 
 1. **7 Surfaces & 3 DOM Contracts (`manifest.config.ts`, `src/content/selectors.ts`):** `content_scripts` matches `www.twitch.tv/*`, `m.twitch.tv/*`, and `dashboard.twitch.tv/*` with `all_frames: true` so embedded player chats (which run inside a `www.twitch.tv` iframe in `8/8` tested embed cells) attach identically to top-level pages. Selectors cover (i) Twitch native + BTTV/FFZ lists, (ii) 7TV's replacement virtual renderer (including 7TV redraw rescue in `v1.0.2`), and (iii) VOD/clip replay lists (fixing a `v1.0.0` bug where `42 of 45` clip replay lines were skipped on replay loops).
-2. **Third-Party Emote Shield & `429`/`5xx` Resilience (`src/content/twitchApi.ts`, `v1.4.1`):** Twitch channels mix global and per-channel sets across **7TV** (`45` global), **BetterTTV** (`65` global), and **FrankerFaceZ** (`23` global). TCT resolves the channel's numeric room ID via `gql.twitch.tv` (never sending user Twitch login cookies) and loads the three emote sets. When an upstream emote service returns `429` or `5xx`, `v1.4.1` keeps the last known emote names active instead of caching "empty" for minutes, retries after **1 minute**, and aborts unresponsive calls after **20 seconds**.
+2. **Third-Party Emote Shield & `429`/`5xx` Resilience (`src/content/twitchApi.ts`, `v1.4.1`):** Twitch channels mix global and per-channel sets across **7TV** (`45` global), **BetterTTV** (`65` global), and **FrankerFaceZ** (`23` global). TCT resolves the channel's numeric room ID via `gql.twitch.tv` (never sending user Twitch login cookies) and loads the three emote sets. When an upstream emote service returns `429` or `5xx`, `v1.4.1` keeps the last known emote names active instead of caching "empty" for minutes, does not ask that service again for at least **1 minute**, and aborts unresponsive calls after **20 seconds**.
 3. **Slate Composer & 7TV/BTTV Tab Coexistence (`src/content/compose.ts`):** Twitch uses a Slate rich-text editor where emotes appear as structured tokens. TCT preserves spaces between adjacent emotes (`v1.4.1`), handles channels tagged `"Other"` or sign language without generating invalid target codes, and checks whether 7TV or BTTV autocomplete consumed `Tab` before swapping in the translated draft (`Ctrl/Cmd+Enter` and click always insert).
 4. **Moderation-Aware Cleanup & Shortcut Hygiene:** when a moderator deletes a message, times out, or bans a chatter, Twitch replaces the message text in place; TCT clears its injected translation node simultaneously. The toggle shortcut is `Alt+Shift+T` (never `Alt+T`, which triggers Twitch's theater mode).
-5. **Automated DOM Drift Monitoring (`scripts/dom-drift.ts`):** verifies Twitch selector contracts against captured fixtures alongside `test/e2e/twitch-dom.mjs`, `twitch-compose.mjs`, and `twitch-live.mjs`.
+5. **Automated DOM Drift Monitoring (`scripts/dom-drift.ts`):** verifies Twitch selector contracts against captured fixtures alongside `test/e2e/twitch-compose.mjs` and `twitch-live.mjs`.
 
 ## 8. Bundle size, releases and the sister extensions
 
@@ -492,7 +493,7 @@ Five things are specific to Twitch:
 
 ### 8.1 The 6 sister extensions (`sister.txt`)
 
-**Byte-identical files** listed in [sister.txt](sister.txt) (`pipeline.ts`, `filters.ts`, `langDetect.ts`, `streamPrior.ts`, `public/lid/st3all-lin.bin`, all 43 `src/content/i18n/*` & `src/shared/i18n/*` locales, provider clients, options UI) are synced across the family via `node scripts/sister.mjs copy <dir>` and checked on every PR by `.github/workflows/sister.yml`:
+**Byte-identical files** listed in [sister.txt](sister.txt) (`pipeline.ts`, `filters.ts`, `langDetect.ts`, `streamPrior.ts`, `public/lid/st3all-lin.bin`, the 43 `src/content/i18n/*` chat tables, provider clients, parts of the options UI) are synced across the family via `node scripts/sister.mjs copy <dir>` and checked on every PR by `.github/workflows/sister.yml`:
 
 | Public Repository (`kilworks/...`) | Platform | Version | Store Status | Platform-Specific Architecture |
 |---|---|---|---|---|
@@ -560,7 +561,7 @@ Unit tests alone missed real browser failures (a truncated fallback cascade pass
 - **Core functional gates (19):** `extension-load`, `manual-start`, `site-access` (site access removed, then restored), `translate-offline`, `translate-repli` (fallback cascade), `translate-recyclage` (virtualized row reuse), `translate-navigation` (SPA remount), `nav-monde` (per-channel pause isolation), `mise-a-jour` & `mise-a-jour-firefox` (live upgrade without tab reload, a chat embedded in another site included), `translate-survol` (zero pre-hover calls), `translate-reglages` (live bar updates), `translate-seventv`, `translate-cache`, `emoji-flood`, `translate-maj`, `translate-compose`, `translate-esquive` (composer popup dodge), `translate-override` (90-entry table).
 - **UI, layout, RTL, and accessibility gates (19):** `options-typing` (a word typed just before the tab closes, a DeepL key typed fast), `snapshot`, `names`, `chip-live`, `chat-live`, `flag-surfaces`, `options-reflow` (options at 400% zoom), `measure-popup` (verifies `<= 600 px` height and 0 scrollbars across **all 43 UI locales x 13 states**; `552 px` in English), `emote-survival`, `bar-live`, `compose-live`, `rtl-live`, `rtl-surfaces`, `reduced-motion`, `long-content`, `da-surfaces`, `boundaries`, `bar-panel-live`, `bar-widths` (WCAG 2.5.8 `>= 24x24` across 10 widths).
 - **Static, asset, and store-compliance gates (9):** `captures-readme` (regenerates and asserts all 4 README shots), `audit-strings`, `audit-da`, `audit-rtl`, `audit-surfaces-rtl`, `audit-selecteurs`, `audit-poids` (`2%` bundle-weight regression guard), `poids-notes` (proves prose tables stay tree-shaken), `audit-fiche` (validates Chrome/AMO field limits across all 42 store locales).
-- **Twitch-specific harnesses:** `test/e2e/twitch-dom.mjs`, `test/e2e/twitch-compose.mjs`, `test/e2e/twitch-live.mjs`, `scripts/dom-drift.ts`, and `scripts/dom-drift-selftest.mjs`.
+- **Twitch-specific harnesses:** `test/e2e/twitch-dom.mjs` (row fixtures for other gates), `test/e2e/twitch-compose.mjs`, `test/e2e/twitch-live.mjs`, `scripts/dom-drift.ts`, and `scripts/dom-drift-selftest.mjs`.
 
 ### 10.2 Usage snapshot of 2026-12-19
 
@@ -648,12 +649,11 @@ gh attestation verify release/twitch-chat-translator-*-chromium.zip -R kilworks/
 
 ### Run the 47 browser gates, the Twitch harnesses and take the screenshots
 
-Playwright (`1.62.1`) is kept outside `package.json` on purpose; point `UX_KIT` at a directory whose `node_modules` contains Playwright (or run `npm i -D playwright`):
+Playwright (`1.66.1`) is kept outside `package.json` on purpose; point `UX_KIT` at a directory whose `node_modules` contains Playwright (or run `npm i -D playwright`):
 
 ```bash
 node test/e2e/run-gates.mjs --headless                  # all 47 offline gates, pooled across CPU cores
 node test/e2e/run-gates.mjs --headless --jobs 8         # lower memory footprint on constrained machines
-node test/e2e/twitch-dom.mjs                            # Twitch DOM contracts (native, 7TV, VOD/clip)
 node test/e2e/twitch-compose.mjs                        # Slate composer & Tab emote priority
 node scripts/dom-drift-selftest.mjs                     # DOM drift detector self-test
 node test/e2e/store-shots-fixture.mjs --lang=ja         # store screenshots in one listing language
