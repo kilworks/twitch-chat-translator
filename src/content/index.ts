@@ -43,6 +43,7 @@ import {
   pickFirst,
   pickInjectionTarget,
 } from './selectors';
+import { CLIP_LIST_SELECTOR } from './platform/twitch';
 import { fetchChannelGame, fetchChannelLangIso, fetchRoomId } from './twitchApi';
 import { setChannelEmotes } from './emoteParser';
 import { FILTER_KEYS, LANG_BLOCKED_ASK, settingsDiffer, START_ASK, START_SET } from './filters';
@@ -475,8 +476,10 @@ async function main(): Promise<void> {
         // the id survives inside the hidden copy Kick leaves behind.
         // No channel, no chat panel: on the home, browse and search pages this restarted a
         // 12 s search for a panel that is not there after every mutation of the page.
-        if (currentSlug && settings.showFloatingBar && !findChatPanel()?.querySelector('#kt-floating-bar'))
-          mountBar();
+        // A clip has its lines on the video and no panel either.
+        const panel = findChatPanel();
+        if (!panel && document.querySelector(CLIP_LIST_SELECTOR)) return;
+        if (currentSlug && settings.showFloatingBar && !panel?.querySelector('#kt-floating-bar')) mountBar();
       }, 500);
     });
     barWatcher.observe(document.body, { childList: true, subtree: true });

@@ -40,7 +40,7 @@ Each message in a Twitch chat gets its translation underneath, in your browser's
 
 It works as soon as it is installed, with or without 7TV, BetterTTV and FrankerFaceZ. Google Translate does the work by default, without a key; you can put another service first, or on Chrome and Edge 138 or later let the browser translate on your device.
 
-The extension has no server of its own: the text of the messages goes from your browser to the translation service, without the names of the people who wrote them. Usage statistics are off unless you turn them on. The details are in [PRIVACY.md](PRIVACY.md).
+The extension talks to no server of its own: the text of the messages goes from your browser to the translation service, without the names of the people who wrote them. Usage statistics are off unless you turn them on. Once you remove it, one page on my server asks why, and you can close it without answering. The details are in [PRIVACY.md](PRIVACY.md).
 
 | Chat, translated as it scrolls | The toolbar popup |
 |---|---|
@@ -182,7 +182,7 @@ The research has its own repositories: [twitch-chat-translator-request](https://
 
 ### What makes chat hard to translate
 
-1. **Twitch has many chats.** The same channel can be read on 7 kinds of page, with 3 different page structures: Twitch's own (with or without BTTV and FFZ), 7TV's replacement, and the list used by replays and clips. Emote extensions already use **Tab**, and Twitch already uses **Alt+T**.
+1. **Twitch has many chats.** The same channel can be read on 7 kinds of page, with 4 different page structures: Twitch's own (with or without BTTV and FFZ), 7TV's replacement, the list used by replays, and the lines laid over a clip. Emote extensions already use **Tab**, and Twitch already uses **Alt+T**.
 2. **Emote names look like words.** Google mangles 44% of the emote names left in the text. And when 7TV, BTTV or FFZ answers with an error, that must not be read as "this channel has no emotes".
 3. **Messages are short and messy.** In an 8.5-hour stream (`804` distinct messages, measured on Kick), the median message was 15 characters long, 67% were in capitals and 28% were a single word.
 4. **Translation services misname languages.** Left to guess, Google called `148` of `150` short Traditional Chinese sentences English. Believing it hid `318` of `1,091` test lines from English readers. A line hidden by mistake is the worst error here: the cost model counts it as `10`, and an uncertain line left to the service as `0.5`.
@@ -481,7 +481,7 @@ Streaming chat writes laughter in **45 attested forms across 9 writing systems**
 
 Five things are specific to Twitch:
 
-1. **7 Surfaces & 3 DOM Contracts (`manifest.config.ts`, `src/content/selectors.ts`):** `content_scripts` matches `www.twitch.tv/*`, `m.twitch.tv/*`, and `dashboard.twitch.tv/*` with `all_frames: true` so embedded player chats (which run inside a `www.twitch.tv` iframe in `8/8` tested embed cells) attach identically to top-level pages. Selectors cover (i) Twitch native + BTTV/FFZ lists, (ii) 7TV's replacement virtual renderer (including 7TV redraw rescue in `v1.0.2`), and (iii) VOD/clip replay lists (fixing a `v1.0.0` bug where `42 of 45` clip replay lines were skipped on replay loops).
+1. **7 Surfaces & 4 DOM Contracts (`manifest.config.ts`, `src/content/selectors.ts`):** `content_scripts` matches `www.twitch.tv/*`, `m.twitch.tv/*`, and `dashboard.twitch.tv/*` with `all_frames: true` so embedded player chats (which run inside a `www.twitch.tv` iframe in `8/8` tested embed cells) attach identically to top-level pages. Selectors cover (i) Twitch native + BTTV/FFZ lists, (ii) 7TV's replacement virtual renderer (including 7TV redraw rescue in `v1.0.2`), (iii) the lines laid over a clip, and (iv) VOD replay lists (fixing a `v1.0.0` bug where `42 of 45` clip replay lines were skipped on replay loops).
 2. **Third-Party Emote Shield & `429`/`5xx` Resilience (`src/content/twitchApi.ts`, `v1.4.1`):** Twitch channels mix global and per-channel sets across **7TV** (`45` global), **BetterTTV** (`65` global), and **FrankerFaceZ** (`23` global). TCT resolves the channel's numeric room ID via `gql.twitch.tv` (never sending user Twitch login cookies) and loads the three emote sets. When an upstream emote service returns `429` or `5xx`, `v1.4.1` keeps the last known emote names active instead of caching "empty" for minutes, does not ask that service again for at least **1 minute**, and aborts unresponsive calls after **20 seconds**.
 3. **Slate Composer & 7TV/BTTV Tab Coexistence (`src/content/compose.ts`):** Twitch uses a Slate rich-text editor where emotes appear as structured tokens. TCT preserves spaces between adjacent emotes (`v1.4.1`), handles channels tagged `"Other"` or sign language without generating invalid target codes, and checks whether 7TV or BTTV autocomplete consumed `Tab` before swapping in the translated draft (`Ctrl/Cmd+Enter` and click always insert).
 4. **Moderation-Aware Cleanup & Shortcut Hygiene:** when a moderator deletes a message, times out, or bans a chatter, Twitch replaces the message text in place; TCT clears its injected translation node simultaneously. The toggle shortcut is `Alt+Shift+T` (never `Alt+T`, which triggers Twitch's theater mode).
@@ -558,12 +558,14 @@ The full texts are [PRIVACY.md](PRIVACY.md) and [SECURITY.md](SECURITY.md).
 
 ### 10.1 The 48 browser gates (`test/e2e/run-gates.mjs`)
 
-Unit tests alone missed real browser failures (a truncated fallback cascade passed `620` unit tests; a disabled SPA navigation rescan and a non-rendering cache hit each passed `621` unit tests). Every PR runs **3 parallel GitHub Actions jobs** (`typecheck + lint + test`, `build (chrome + firefox)`, and `browser gates (Playwright, headless)`):
+Unit tests alone missed real browser failures (a truncated fallback cascade passed `620` unit tests; a disabled SPA navigation rescan and a non-rendering cache hit each passed `621` unit tests). Every PR runs `typecheck + lint + test`, `build (chrome + firefox)` and the browser gates, the gates split over **5 parallel machines** (`run-gates.mjs --shard k/n`) and judged under one check, `browser gates (Playwright, headless)`:
 
 - **Core functional gates (20):** `extension-load`, `manual-start`, `slang-switch` (the slang switch, moved in the popup and the options), `site-access` (site access removed, then restored), `translate-offline`, `translate-repli` (fallback cascade), `translate-recyclage` (virtualized row reuse), `translate-navigation` (SPA remount), `nav-monde` (per-channel pause isolation), `mise-a-jour` & `mise-a-jour-firefox` (live upgrade without tab reload, a chat embedded in another site included), `translate-survol` (zero pre-hover calls), `translate-reglages` (live bar updates), `translate-seventv`, `translate-cache`, `emoji-flood`, `translate-maj`, `translate-compose`, `translate-esquive` (composer popup dodge), `translate-override` (90-entry table).
 - **UI, layout, RTL, and accessibility gates (19):** `options-typing` (a word typed just before the tab closes, a DeepL key typed fast), `snapshot`, `names`, `chip-live`, `chat-live`, `flag-surfaces`, `options-reflow` (options at 200% and 400% zoom), `measure-popup` (verifies `<= 600 px` height, 0 scrollbars and nothing sticking out of its card across **all 43 UI locales x 21 states**; `552 px` in English), `emote-survival`, `bar-live`, `compose-live`, `rtl-live`, `rtl-surfaces`, `reduced-motion`, `long-content`, `da-surfaces`, `boundaries`, `bar-panel-live`, `bar-widths` (WCAG 2.5.8 `>= 24x24` across 10 widths).
 - **Static, asset, and store-compliance gates (9):** `captures-readme` (regenerates and asserts all 4 README shots), `audit-strings`, `audit-da`, `audit-rtl`, `audit-surfaces-rtl`, `audit-selecteurs`, `audit-poids` (`2%` bundle-weight regression guard), `poids-notes` (proves prose tables stay tree-shaken), `audit-fiche` (validates Chrome/AMO field limits across all 42 store locales).
 - **Twitch-specific harnesses:** `test/e2e/twitch-dom.mjs` (row fixtures for other gates), `test/e2e/twitch-compose.mjs`, `test/e2e/twitch-live.mjs`, `scripts/dom-drift.ts`, and `scripts/dom-drift-selftest.mjs`.
+
+`node test/e2e/verify-live.mjs` runs the built extension on a real live chat, signed out and posting nothing, then switches it off and on, reloads, changes channel and refuses the engines; [.claude/skills/verify](.claude/skills/verify/SKILL.md) says how to read it.
 
 ### 10.2 Usage snapshot of 2026-12-19
 
@@ -690,6 +692,7 @@ node scripts/sister.mjs copy ../kick-chat-translator
 - `screenshots/`: `demo.gif`, `chat.png`, `popup.png`, `compose.png`, `languages.png`.
 - `test/e2e/` & `test/audits/`: `48` offline gates, Twitch DOM/compose/live harnesses, static/a11y/RTL/weight audits.
 - `scripts/`: `bundle-content.ts`, `pack.ts` (deterministic zip), `sister.mjs`, `dom-drift.ts`, `i18n-add.mjs`, `stores/`, `viewer-data.mjs` (keeps chat text and author names out of the tracked probe reports), `heavy/` (long tests of settings, storage and updates, run by hand).
+- `site/uninstall/`: the page that asks why the extension was removed, its nginx site and `deploy.sh`.
 - `store/`: `42` localized store listings, release notes, and keyword tables.
 - Root metadata: [sister.txt](sister.txt) (the shared paths), [CHANGELOG.md](CHANGELOG.md), [PRIVACY.md](PRIVACY.md), [SECURITY.md](SECURITY.md), [LICENSE](LICENSE).
 

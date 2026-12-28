@@ -144,6 +144,9 @@ expect(r.code !== 0 && /may only point at http:\/\/127\.0\.0\.1/.test(r.out) && 
   put('PRIVACY.md', '`storage` `alarms` `scripting` `activeTab`\n');
   put('store/chrome/description/en.txt', 'text\n');
   put('manifest.config.ts', manifest());
+  // A data: address answers without a network, like the real page or like somebody else's.
+  const uninstallPage = (body) => put('src/background/uninstall.ts', `const PAGE = 'data:text/html,${body}';\n`);
+  uninstallPage('<p id="choices">');
   put(JUSTIFS, texts('Keeps the settings.', 'Reads the chat.'));
   git('init', '-q');
   commit('one');
@@ -152,6 +155,11 @@ expect(r.code !== 0 && /may only point at http:\/\/127\.0\.0\.1/.test(r.out) && 
   commit('rewrapped');
   const same = preflight();
   expect(/the tag can go/.test(same), 'preflight : un simple retour a la ligne ne demande rien');
+  uninstallPage('parked');
+  let refused = '';
+  try { preflight(); } catch (e) { refused = String(e.stderr); }
+  expect(/uninstall page does not answer/.test(refused), 'preflight : pas de version tant que la page de desinstallation ne repond pas');
+  uninstallPage('<p id="choices">');
   put(JUSTIFS, texts('Keeps the settings and the counters.', 'Reads the chat and the game.', '\nscripting\nRuns one function.\n\nactiveTab\nReads one tab.\n'));
   put('manifest.config.ts', manifest(", 'scripting', 'activeTab'"));
   commit('rewritten');

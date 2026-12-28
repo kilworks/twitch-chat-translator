@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The words of a live stream are understood in English: "tysm for the sub" came back in French as "tysm pour le sous", and now thanks for the subscription. Subtitles, a player sent in and the sandwich stay what they are.
 - About sixty more English abbreviations ("g2g", "otw", "fkn", "deadass"), and slang written in full ("bet", "stop yapping", "he is crashing out") where the line shows the chat sense: "I bet 5 bucks" goes as typed.
 - Chat slang and abbreviations in Spanish, Portuguese, German, Russian and Polish, and a few in Turkish, are understood inside a sentence: "wey" came back as "wow", "скок" (how much) as "jump", "beka" (funny) as a burp, and the German "nd" lost the "not" of its sentence.
+- When you remove the extension, a page asks why. One click answers, a text can be added, and you can close it. Opening it tells the server nothing about the extension. The page is in 43 languages.
 
 ### Fixed
 
@@ -23,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - In a popout or embedded chat, the language of a channel never opened before was not known, and the preview offered English on a Japanese channel. It is now read there too.
 - MyMemory past its allowance for the day is no longer asked once for every line of a group: the first refusal answers for the others.
 - Traditional Chinese could be badged with your own language, and a line then left as already readable: asked for much of it, Google names the browser's first language as the source. A line written in Chinese characters is no longer taken for a language that does not use them.
+- The chat shown over a clip is translated again. Twitch moved these lines onto the video in mid-December, and none of them was read any more.
 - On the chat replay of a video, the translation was drawn as one more column beside its line, which squeezed the message into a narrow strip. It now sits under the message, like on the live chat.
 - One dropped connection to Google no longer leaves a line without its translation: the request is made once more before Google is set aside. With MyMemory out for the day, the line failed and the chat said every service was down.
 - MyMemory past its daily allowance is left alone for five minutes at a time. It was read as a passing throttle and asked again every few seconds. A new contact email is tried at once.

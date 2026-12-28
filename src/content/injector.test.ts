@@ -4,10 +4,12 @@ import { defaultSettings } from '~/shared/settings';
 import type { Settings } from '~/shared/settings';
 import type { TranslationResult } from '~/shared/types';
 import { HANDLED_SELECTOR, applyDisplayStyle, applyShowOriginal, armHoverTranslate, incrementFloatingCount, inject, markSkipped, mountFloatingBar, updateActiveProvider, removeAllArtifacts, showError, showLangBlocked, showLoading, showThrottleIndicator, showToast, unmountFloatingBar, updateFloatingBar } from './injector';
-import { nativeChat } from './twitchFixtures';
+import { CLIP_LIST_SELECTOR } from './platform/twitch';
+import { clipChat, clipRow, nativeChat, nativeRow } from './twitchFixtures';
 // Read from disk: vitest runs with CSS processing off, so `?inline` imports
 // resolve to an empty string and would make these assertions pass on anything.
 const injectCss = readFileSync('src/content/inject.css', 'utf8');
+const themeCss = readFileSync('src/shared/theme.css', 'utf8');
 
 const result = (translatedText: string): TranslationResult => ({
   messageId: '1',
@@ -32,6 +34,15 @@ const frame = (): Promise<void> => new Promise((r) => requestAnimationFrame(() =
 afterEach(() => {
   document.body.innerHTML = '';
   document.documentElement.classList.remove('kt-hide-original');
+});
+
+describe('the buttons of a clip line', () => {
+  it('take no Tab stop where Twitch hides the lines from screen readers', () => {
+    document.body.innerHTML = clipChat(clipRow('hola')) + nativeChat(nativeRow('hola'));
+    const rows = [document.querySelector('[class*="chatColumn--"] > div > div')!, document.querySelector('.chat-line__message')!];
+    for (const row of rows) showError(row, 'Failed', () => undefined);
+    expect(rows.map((r) => r.querySelector<HTMLElement>('.kt-retry')!.tabIndex)).toEqual([-1, 0]);
+  });
 });
 
 describe('injector artifacts', () => {
@@ -538,6 +549,16 @@ describe('injector artifacts', () => {
       const panneau = ruleFor(injectCss, '.kt-lang-panel');
       expect(panneau).toMatch(/--kt-lp-accent:\s*var\(--kt-green-ink\)/);
       expect(panneau).not.toMatch(/#[0-9a-fA-F]{3}|rgba?\(/);
+    });
+
+    // The lines of a clip are white on the video whatever Twitch's theme: ink on paper vanished there.
+    it('keeps the dark palette on the lines of a clip in the light theme', () => {
+      const clip = ruleFor(injectCss, `html[data-kt-scheme='light'] ${CLIP_LIST_SELECTOR}`);
+      for (const token of ['text', 'muted', 'surface']) {
+        const dark = new RegExp(`--kt-${token}-rgb: [\\d ]+;`).exec(themeCss)?.[0];
+        expect(dark).toBeTruthy();
+        expect(clip).toContain(dark);
+      }
     });
 
     // Control for the one above: the desktop must no longer decide anything.
