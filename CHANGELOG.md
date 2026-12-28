@@ -15,8 +15,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- The interface in 42 languages was read line by line and about a thousand texts were corrected. Four of them said the opposite of the English in Hungarian, Vietnamese, Tamil and Bulgarian, among them "chat text is never encrypted". The last texts added spoke to the reader formally in catalogues written informally, and options such as "On-device" were used as if they were the subject of a sentence.
-- In Portuguese, Twitch is feminine, as on the site itself: "a Twitch", no longer "o Twitch".
+- A game typed in one word with its number was taken for an emote and left out: "cyberpunk2077 is so good" was translated as "is so good". So were "counterstrike2", "residentevil4" and "playStation5".
+- A word with a capital inside is no longer cut at an accented letter: "ÇokGüzel bir oyun" went to the service as "Ç üzel bir oyun".
+- An Arabic, Persian or Hebrew translation that starts with a link was drawn left to right, its punctuation on the wrong side. It now reads right to left.
+- After an update of the extension with the chat open, the bar could stay on screen with buttons that did nothing until the page was reloaded. A question left under the bar by the version before goes away too.
+- A settings file is no longer refused whole for one value this version cannot read: that setting stays as it was. One saved before November 2026 no longer brings back the old default engine.
+- On a full disk, the first start of the day stopped halfway, and old translations were no longer cleaned up.
 - When every translation service was down, the lines refused meanwhile stayed without translation for as long as the chat kept scrolling, and those marked "Translation failed" were never asked again. Once a service answers, each one still on screen is asked again, once and one at a time.
 - In a popout or embedded chat, the language of a channel never opened before was not known, and the preview offered English on a Japanese channel. It is now read there too.
 - MyMemory past its allowance for the day is no longer asked once for every line of a group: the first refusal answers for the others.
@@ -29,6 +33,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On a busy chat, the newest translated lines could stay under the bottom of the chat until someone else wrote: Twitch takes its oldest lines off the top, and that was read as you scrolling up.
 - Turning "Pause when the tab is hidden" off while a tab was in the background did nothing for that tab until it was shown again.
 - A line whose translation took a second or so could be asked twice on a chat that was scrolling to its newest message, and the second ask was counted as a cache hit in the statistics.
+- The interface in 42 languages was read line by line and about a thousand texts were corrected. Four of them said the opposite of the English in Hungarian, Vietnamese, Tamil and Bulgarian, among them "chat text is never encrypted". The last texts added spoke to the reader formally in catalogues written informally, and options such as "On-device" were used as if they were the subject of a sentence.
+- In Portuguese, Twitch is feminine, as on the site itself: "a Twitch", no longer "o Twitch".
 
 ## [1.6.0] - 2026-12-28
 
