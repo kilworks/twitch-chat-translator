@@ -279,6 +279,29 @@ describe('clicks in the window', () => {
   });
 });
 
+// We hear the click in the capture phase, before the site's own handler changes the box.
+describe('a click whose handler changes the box', () => {
+  const click = (does: () => void): void => {
+    const button = document.body.appendChild(document.createElement('button'));
+    button.addEventListener('click', does);
+    button.click();
+  };
+
+  it('takes the preview away when the send button empties it', async () => {
+    await previewFor(composer(), 'hola amigos');
+    click(() => (composer().textContent = ''));
+    await vi.advanceTimersByTimeAsync(COMPOSE_DEBOUNCE_MS + 10);
+    expect(ui.state).toBe('hidden');
+  });
+
+  it('translates what the emote picker added', async () => {
+    await previewFor(composer(), 'hola amigos');
+    click(() => (composer().textContent = 'hola amigos que tal todo'));
+    await vi.advanceTimersByTimeAsync(COMPOSE_DEBOUNCE_MS + 10);
+    expect(net.asked.at(-1)).toBe('hola amigos que tal todo');
+  });
+});
+
 // A stop that landed on a pending check left its timer set, and the guard then skipped every later one.
 describe('a stop while the composer is being looked for', () => {
   it('still binds the next channel composer', async () => {

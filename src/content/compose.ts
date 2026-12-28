@@ -78,8 +78,14 @@ export class ComposeController {
    * nothing: compare what a read without layout sees, and evaluate only if it moved.
    */
   private readonly onWindowClick = (): void => {
-    if (this.snapshot() !== this.seen) this.scheduleEvaluate();
+    // Looked at once the click was handled: we hear it first, before the site's button or the emote
+    // picker has emptied or filled the box, and compared then, the change was never seen.
+    clearTimeout(this.clickTimer);
+    this.clickTimer = setTimeout(() => {
+      if (this.snapshot() !== this.seen) void this.evaluate();
+    }, COMPOSE_DEBOUNCE_MS);
   };
+  private clickTimer: ReturnType<typeof setTimeout> | undefined;
   private seen = '';
   /** Whether compose_session has already been recorded for the current draft. */
   private sessionCounted = false;
@@ -182,6 +188,7 @@ export class ComposeController {
 
   stop(): void {
     this.running = false;
+    clearTimeout(this.clickTimer);
     if (this.debounceTimer) clearTimeout(this.debounceTimer);
     if (this.pollTimer) clearTimeout(this.pollTimer);
     if (this.guardTimer) clearTimeout(this.guardTimer);
