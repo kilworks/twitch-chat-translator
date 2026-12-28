@@ -10,7 +10,7 @@ COMMENT ÇA MARCHE
 
 La langue de la chaîne est celle que le streamer a définie sur Twitch, et tu peux changer les deux langues dans les réglages. L'extension fonctionne dans le chat en direct, les chats popout et intégrés, la vue modérateur et le gestionnaire de stream, ainsi que sur les replays de VOD et de clips, avec ou sans 7TV, BTTV et FFZ. Dans les onglets en arrière-plan, elle se met en pause d'elle-même (un réglage, activé par défaut).
 
-La voir tourner sur un vrai chat : https://www.youtube.com/watch?v=PMdRXfrnEh8
+La voir tourner sur un vrai chat : https://www.youtube.com/watch?v=cA_bUAInkwI
 
 MOTEURS ET RÉGLAGES
 

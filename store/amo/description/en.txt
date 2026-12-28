@@ -10,7 +10,7 @@ HOW IT WORKS
 
 The channel's language is the one the streamer set on Twitch, and you can change both languages in the settings. It works in the live chat, the popout and embedded chats, the moderator view and the stream manager, and on VOD and clip replays, with or without 7TV, BTTV and FFZ. In background tabs it pauses itself (a setting, on by default).
 
-See it running on a real chat: https://www.youtube.com/watch?v=PMdRXfrnEh8
+See it running on a real chat: https://www.youtube.com/watch?v=cA_bUAInkwI
 
 ENGINES AND SETTINGS
 

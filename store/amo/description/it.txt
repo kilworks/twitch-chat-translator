@@ -10,7 +10,7 @@ COME FUNZIONA
 
 La lingua del canale è quella che lo streamer ha impostato su Twitch, e puoi cambiare entrambe le lingue nelle impostazioni. Funziona nella chat live, nei popout e nelle chat incorporate, nella vista moderatore e nello stream manager, e nei replay di VOD e clip, con o senza 7TV, BTTV e FFZ. Nelle schede in background si mette in pausa da solo (un'impostazione, attiva per impostazione predefinita).
 
-Guardalo in azione su una chat vera: https://www.youtube.com/watch?v=PMdRXfrnEh8
+Guardalo in azione su una chat vera: https://www.youtube.com/watch?v=cA_bUAInkwI
 
 MOTORI E IMPOSTAZIONI
 

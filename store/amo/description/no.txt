@@ -10,7 +10,7 @@ SLIK FUNGERER DET
 
 Kanalens språk er det streameren har satt på Twitch, og du kan endre begge språkene i innstillingene. Utvidelsen fungerer i live-chatten, i popout og embed, i moderatorvisningen og i stream manager, og på VOD- og klippgjenavspillinger, med eller uten 7TV, BTTV og FFZ. I faner i bakgrunnen setter den seg selv på pause (en innstilling, på som standard).
 
-Se den i bruk i en ekte chat: https://www.youtube.com/watch?v=PMdRXfrnEh8
+Se den i bruk i en ekte chat: https://www.youtube.com/watch?v=cA_bUAInkwI
 
 MOTORER OG INNSTILLINGER
 

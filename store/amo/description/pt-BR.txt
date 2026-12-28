@@ -10,7 +10,7 @@ COMO FUNCIONA
 
 O idioma do canal é o que o streamer definiu na Twitch, e você pode trocar os dois idiomas nas configurações. A extensão funciona no chat ao vivo, nos chats popout e incorporados, na visão de moderador e no gerenciador da transmissão, e em replays de VOD e de clipes, com ou sem 7TV, BTTV e FFZ. Em abas em segundo plano, ela se pausa sozinha (uma configuração, ligada por padrão).
 
-Veja funcionando em um chat de verdade: https://www.youtube.com/watch?v=PMdRXfrnEh8
+Veja funcionando em um chat de verdade: https://www.youtube.com/watch?v=cA_bUAInkwI
 
 MOTORES E CONFIGURAÇÕES
 

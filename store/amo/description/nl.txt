@@ -10,7 +10,7 @@ ZO WERKT HET
 
 De taal van het kanaal is de taal die de streamer op Twitch heeft ingesteld, en je kunt beide talen in de instellingen wijzigen. De extensie werkt in de livechat, in popout- en embedchats, in de moderatorweergave en in de streammanager, en bij VOD- en clipherhalingen, met of zonder 7TV, BTTV en FFZ. In achtergrondtabbladen pauzeert hij zichzelf (een instelling, standaard aan).
 
-Zie het draaien in een echte chat: https://www.youtube.com/watch?v=PMdRXfrnEh8
+Zie het draaien in een echte chat: https://www.youtube.com/watch?v=cA_bUAInkwI
 
 ENGINES EN INSTELLINGEN
 

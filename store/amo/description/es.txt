@@ -10,7 +10,7 @@ CÓMO FUNCIONA
 
 El idioma del canal es el que el streamer ha definido en Twitch, y puedes cambiar ambos idiomas en los ajustes. Funciona en el chat en directo, en los chats popout e integrados, en la vista de moderador y en el gestor del stream, y en repeticiones de VOD y de clips, con o sin 7TV, BTTV y FFZ. En las pestañas en segundo plano se pausa sola (un ajuste, activado por defecto).
 
-Mírala funcionar en un chat real: https://www.youtube.com/watch?v=PMdRXfrnEh8
+Mírala funcionar en un chat real: https://www.youtube.com/watch?v=cA_bUAInkwI
 
 MOTORES Y AJUSTES
 

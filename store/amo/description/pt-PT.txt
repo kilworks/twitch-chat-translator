@@ -10,7 +10,7 @@ COMO FUNCIONA
 
 A língua do canal é a que o streamer definiu na Twitch, e podes alterar as duas línguas nas definições. Funciona no chat em direto, nos chats popout e incorporados, na vista de moderador e no gestor da transmissão, e nas repetições de VOD e de clipes, com ou sem 7TV, BTTV e FFZ. Nos separadores em segundo plano, pausa-se sozinho (uma definição, ativada por predefinição).
 
-Vê-o a funcionar num chat real: https://www.youtube.com/watch?v=PMdRXfrnEh8
+Vê-o a funcionar num chat real: https://www.youtube.com/watch?v=cA_bUAInkwI
 
 MOTORES E DEFINIÇÕES
 

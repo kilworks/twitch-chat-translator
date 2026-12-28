@@ -10,7 +10,7 @@ SÅ HÄR FUNGERAR DET
 
 Kanalens språk är det som streamern ställt in på Twitch, och du kan ändra båda språken i inställningarna. Tillägget fungerar i livechatt, i popout och inbäddad chatt, i moderatorvyn och i stream manager, samt på VOD- och klipprepriser, med eller utan 7TV, BTTV och FFZ. I bakgrundsflikar pausar det sig självt (en inställning, på som standard).
 
-Se den i gång i en riktig chatt: https://www.youtube.com/watch?v=PMdRXfrnEh8
+Se den i gång i en riktig chatt: https://www.youtube.com/watch?v=cA_bUAInkwI
 
 MOTORER OCH INSTÄLLNINGAR
 

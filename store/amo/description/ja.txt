@@ -10,7 +10,7 @@ Twitch Chat Translator は、Twitch 用の無料ライブチャット翻訳拡�
 
 チャンネルの言語は、配信者が Twitch で設定した言語です。どちらの言語も設定で変更できます。ライブチャット、ポップアウトや埋め込みのチャット、モデレータービュー、配信マネージャー、VOD とクリップのリプレイで動作し、7TV、BTTV、FFZ があってもなくても使えます。バックグラウンドのタブでは自動で一時停止します（設定で、初期状態はオン）。
 
-実際のチャットで動いている様子: https://www.youtube.com/watch?v=PMdRXfrnEh8
+実際のチャットで動いている様子: https://www.youtube.com/watch?v=cA_bUAInkwI
 
 エンジンと設定
 

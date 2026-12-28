@@ -10,7 +10,7 @@ Twitch Chat Translator는 Twitch를 위한 무료 실시간 채팅 번역 확장
 
 채널의 언어는 스트리머가 Twitch에서 설정한 언어이며, 두 언어 모두 설정에서 바꿀 수 있습니다. 라이브 채팅, 팝아웃과 임베드된 채팅, 관리자 보기, 방송 관리자, 그리고 VOD와 클립 다시보기에서 동작하며, 7TV, BTTV, FFZ가 있어도 없어도 됩니다. 백그라운드 탭에서는 스스로 멈춥니다(설정이며, 기본으로 켜져 있습니다).
 
-실제 채팅에서 작동하는 모습: https://www.youtube.com/watch?v=PMdRXfrnEh8
+실제 채팅에서 작동하는 모습: https://www.youtube.com/watch?v=cA_bUAInkwI
 
 엔진과 설정
 

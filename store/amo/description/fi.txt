@@ -10,7 +10,7 @@ NÄIN SE TOIMII
 
 Kanavan kieli on se, jonka striimaaja on asettanut Twitchissä, ja molempia kieliä voi muuttaa asetuksissa. Laajennus toimii live-chatissa, popoutissa, upotetuissa chateissa, moderaattorinäkymässä ja stream managerissa sekä VOD- ja klippiuusinnoissa, 7TV:n, BTTV:n ja FFZ:n kanssa tai ilman. Taustavälilehdissä se pysäyttää itsensä (asetus, oletuksena päällä).
 
-Katso se toiminnassa oikeassa chatissa: https://www.youtube.com/watch?v=PMdRXfrnEh8
+Katso se toiminnassa oikeassa chatissa: https://www.youtube.com/watch?v=cA_bUAInkwI
 
 MOOTTORIT JA ASETUKSET
 
