@@ -655,6 +655,60 @@ describe('a list at its bottom', () => {
     vi.useRealTimers();
   });
 
+  // Twitch keeps its list short by taking lines off the top, and the browser moves the scroll
+  // position with them so that nothing jumps. Read as the reader going up, the newest lines
+  // stayed under the fold until someone else wrote (measured 2026-12-28, up to a whole screen).
+  describe('when the site takes old lines off the top', () => {
+    function trimmed() {
+      vi.useFakeTimers();
+      const chat = attach(5000, 4400);
+      const log = chat.list.querySelector('[role="log"]')!;
+      /** How much was taken off above the lines still there. */
+      let gone = 0;
+      for (let i = 0; i < 9; i++) log.append(document.createElement('div'));
+      [...log.children].forEach((line, i) => Object.defineProperty(line, 'offsetTop', { get: () => i * 500 - gone }));
+      // The new lines, followed once they have slid in: the reader is at the end.
+      chat.grow(5000);
+      vi.advanceTimersByTime(300);
+      chat.scroll(4400);
+      vi.advanceTimersByTime(100);
+      // 200 px go from the top while translations add 230 px: the list is only taller by 30.
+      const trim = (): void => {
+        log.firstElementChild!.remove();
+        gone += 200;
+        chat.grow(5030);
+      };
+      const later = (): void => {
+        chat.grow(5053);
+        vi.advanceTimersByTime(300);
+      };
+      return { ...chat, trim, later };
+    }
+
+    it('goes on following a reader at the end, the pointer on the chat or not', () => {
+      const { list, scroll, trim, later, hover } = trimmed();
+      hover(true);
+      trim();
+      scroll(4200);
+      vi.advanceTimersByTime(100);
+      later();
+      hover(false);
+      expect(list.scrollTop).toBe(4453);
+      vi.useRealTimers();
+    });
+
+    // Selecting text past the edge, middle click scrolling, find in page: no wheel and no key says so.
+    it('still lets go of a reader who goes up at the same moment by other means', () => {
+      const { list, scroll, trim, later } = trimmed();
+      trim();
+      scroll(4100);
+      vi.advanceTimersByTime(100);
+      later();
+      expect(list.scrollTop).toBe(4100);
+      vi.useRealTimers();
+    });
+  });
+
   it('keeps following when the page is zoomed with the wheel', () => {
     const { list, grow } = attach(5000, 4400);
     // happy-dom's WheelEvent has no modifier keys.

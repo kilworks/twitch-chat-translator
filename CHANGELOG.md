@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- On a busy chat, the newest translated lines could stay under the bottom of the chat until someone else wrote: Twitch takes its oldest lines off the top, and that was read as you scrolling up.
 - Turning "Pause when the tab is hidden" off while a tab was in the background did nothing for that tab until it was shown again.
 - A line whose translation took a second or so could be asked twice on a chat that was scrolling to its newest message, and the second ask was counted as a cache hit in the statistics.
 

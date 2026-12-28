@@ -94,6 +94,15 @@ function keepAtBottom(list: Element): (() => void) | undefined {
   let pending: ReturnType<typeof setTimeout> | undefined;
   let sliding: ReturnType<typeof setTimeout> | undefined;
   let moved = false;
+  /** A line halfway down the list at the last look, and where it sat: what was taken off above it since. */
+  let halfway: HTMLElement | undefined;
+  let halfwayTop = 0;
+  const look = (): void => {
+    const line = list.children[list.children.length >> 1];
+    halfway = line instanceof HTMLElement ? line : undefined;
+    halfwayTop = halfway?.offsetTop ?? 0;
+  };
+  look();
   const measure = (): void => {
     const tall = box.scrollHeight;
     const seen = box.clientHeight;
@@ -110,7 +119,11 @@ function keepAtBottom(list: Element): (() => void) | undefined {
     const now = box.scrollTop;
     const left = height - now - view;
     // The end coming up takes the reader with it, by that much at most: that is not them going up.
-    const up = now < top - removed;
+    // Nor are old lines taken off the top: the browser moves the position with the lines that stay. The
+    // lines above the halfway one have had their translation long ago, so it moves up by what was taken
+    // off; gone itself, so much was taken off that the position says nothing.
+    const trimmed = !halfway ? 0 : halfway.isConnected ? Math.max(0, halfwayTop - halfway.offsetTop) : Infinity;
+    const up = now < top - Math.max(removed, trimmed && trimmed + 1);
     // A gap without a move up is a row that grew: still at the bottom, and about to be followed.
     if (!atBottom && removed > 0 && now <= top) brought = now;
     else if (now !== top) brought = -1;
@@ -118,6 +131,7 @@ function keepAtBottom(list: Element): (() => void) | undefined {
     else if (up) atBottom = false;
     top = now;
     removed = 0;
+    look();
   };
   // Read later, not here: on a fast chat the event comes with a new row not laid out yet, and
   // asking for sizes then made a line of emoji spam cost five times more.
@@ -138,6 +152,7 @@ function keepAtBottom(list: Element): (() => void) | undefined {
     box.scrollTop = height;
     top = box.scrollTop;
     removed = 0;
+    look();
   };
   const waitForSlide = (): void => {
     moved = false;
