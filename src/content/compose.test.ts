@@ -1046,6 +1046,22 @@ describe('a key that sends, pressed while the translation is still being written
     expect(ui.state).toBe('ready');
   });
 
+  // With 7TV, Tab waits 60 ms for 7TV to complete a word first: the pause came in that wait, and the box changed after it.
+  it('calls off a Tab still waiting on 7TV when translation is paused', async () => {
+    const base = { ...defaultSettings(), composeTargetLang: 'en', showComposerChip: false } as const;
+    document.body.insertAdjacentHTML('beforeend', '<div class="seventv-chat-list"></div>');
+    await previewFor(composer(), 'hola amigo como estas');
+    pressTab(composer());
+    await vi.advanceTimersByTimeAsync(30);
+    controller!.updateSettings({ ...base, enabled: false });
+    await vi.advanceTimersByTimeAsync(100);
+    expect(ui.inserted).toEqual([]);
+    controller!.updateSettings({ ...base });
+    pressTab(composer());
+    await vi.advanceTimersByTimeAsync(100);
+    expect(ui.inserted).toHaveLength(1);
+  });
+
   it('is still held 2 s in while a slow write is on its way', async () => {
     let answer = (): void => undefined;
     ui.write = new Promise<void>((ok) => (answer = ok));
