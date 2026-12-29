@@ -62,6 +62,9 @@ const OPEN_WORD_WAIT_MS = 1_500;
 /** And for the translation of what that word became, when it closed into other letters. */
 const ANSWER_WAIT_MS = 3_000;
 
+/** A write never answered gives the Enter key back after this long. */
+const WRITE_HOLD_MS = 1_500;
+
 /** How long the preview waits for its second try. */
 const SECOND_TRY_MS = 1_500;
 
@@ -75,8 +78,14 @@ export class ComposeController {
    * nothing: compare what a read without layout sees, and evaluate only if it moved.
    */
   private readonly onWindowClick = (): void => {
-    if (this.snapshot() !== this.seen) this.scheduleEvaluate();
+    // Looked at once the click was handled: we hear it first, before the site's button or the emote
+    // picker has emptied or filled the box, and compared then, the change was never seen.
+    clearTimeout(this.clickTimer);
+    this.clickTimer = setTimeout(() => {
+      if (this.snapshot() !== this.seen) void this.evaluate();
+    }, COMPOSE_DEBOUNCE_MS);
   };
+  private clickTimer: ReturnType<typeof setTimeout> | undefined;
   private seen = '';
   /** Whether compose_session has already been recorded for the current draft. */
   private sessionCounted = false;
@@ -121,6 +130,8 @@ export class ComposeController {
    * and Tab took the emoji out of the box.
    */
   private readonly drafts = new Map<string, MemEntry>();
+  /** The translation on its way into the box, when the editor is written from the page's world. */
+  private writing: Promise<unknown> | undefined;
   /** Source text we last produced a preview for, drives dedup. */
   private lastSource: string | undefined;
   /** Source text of the translation on its way, if any. */
@@ -177,6 +188,7 @@ export class ComposeController {
 
   stop(): void {
     this.running = false;
+    clearTimeout(this.clickTimer);
     if (this.debounceTimer) clearTimeout(this.debounceTimer);
     if (this.pollTimer) clearTimeout(this.pollTimer);
     if (this.guardTimer) clearTimeout(this.guardTimer);
@@ -407,6 +419,8 @@ export class ComposeController {
   // ─── Translation pipeline ──────────────────────────────────────────────────
 
   private scheduleEvaluate(): void {
+    // Typing after a click takes over: the click's look would fall in the middle of a word.
+    clearTimeout(this.clickTimer);
     if (this.debounceTimer) clearTimeout(this.debounceTimer);
     this.debounceTimer = setTimeout(() => void this.evaluate(), COMPOSE_DEBOUNCE_MS);
   }
@@ -612,11 +626,21 @@ export class ComposeController {
       return;
     }
     this.cancelInsert(); // a click on the preview serves a press still waiting
-    insertIntoComposer(this.composer, this.lastTranslation, this.settings.composeInsertMode);
+    const written = insertIntoComposer(this.composer, this.lastTranslation, this.settings.composeInsertMode);
+    if (written) this.holdEnter(written.done);
     countUsage('compose_insert');
     noteComposeInserted();
     // The preview did its job, hide it (the synthetic insert doesn't re-fire `input`).
     this.dismiss();
+  }
+
+  private holdEnter(written: Promise<unknown>): void {
+    this.writing = written;
+    const free = (): void => {
+      if (this.writing === written) this.writing = undefined;
+    };
+    setTimeout(free, WRITE_HOLD_MS);
+    void written.then(free, free);
   }
 
   /**
@@ -635,6 +659,13 @@ export class ComposeController {
     const again = this.insertTimer !== undefined && e.metaKey && e.key === 'Enter';
     // Typing on means a waiting Cmd+Enter was not meant for the word that closes next.
     if (e.key !== 'Meta') this.cancelInsert();
+    // The box still holds what was typed: an Enter now, a second Ctrl+Enter as much as a plain one,
+    // would send it untranslated.
+    if (this.writing && e.key === 'Enter' && !e.shiftKey && !imeHasKey(e) && e.target instanceof Node && this.composer?.contains(e.target)) {
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
     if (!isComposePreviewVisible() && !(again && this.asking !== undefined)) return;
     if (!(e.target instanceof Node) || !this.composer?.contains(e.target)) return;
     if (imeHasKey(e)) {

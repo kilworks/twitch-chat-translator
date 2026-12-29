@@ -179,7 +179,19 @@ const SUGGESTION_PANELS = '.autocomplete-match-list, .seventv-autocomplete-list,
 
 export function isSuggestionOpen(): boolean {
   return [...document.querySelectorAll<HTMLElement>(SUGGESTION_PANELS)].some(
-    (el) => el.getBoundingClientRect().height > 0,
+    (el) => el.getBoundingClientRect().height > 0 && !hasNothingToOffer(el),
+  );
+}
+
+/**
+ * Twitch's list with no match ("No matches.", behind a name nobody here has): Tab completes
+ * nothing there, and it stays up as long as the caret does, so the preview never came.
+ */
+function hasNothingToOffer(el: HTMLElement): boolean {
+  return (
+    el.matches('.autocomplete-match-list') &&
+    el.childElementCount > 0 &&
+    !el.querySelector('button, a, img, [role], [data-a-target], [data-click-index]')
   );
 }
 
@@ -413,6 +425,14 @@ export function unmountComposePreview(): void {
 
 // ─── Writing the translation back into Twitch's composer ─────────────────────
 
+/** Past this, a write that has not answered is taken for lost. */
+const WRITE_UNANSWERED_MS = 3_000;
+
+/** A write still on its way: the box holds the old words until `done`. */
+export interface PendingWrite {
+  done: Promise<unknown>;
+}
+
 /**
  * Insert `text` into the composer, replacing its current content. Falls back to
  * the clipboard (with a toast) when the editor genuinely doesn't accept the write.
@@ -422,7 +442,7 @@ export function unmountComposePreview(): void {
  * `beforeinput`/insertText over a full selection is the fallback. The editor
  * reconciles a frame later, so success is checked async.
  */
-export function insertIntoComposer(el: HTMLElement, text: string, mode: 'insert' | 'copy'): void {
+export function insertIntoComposer(el: HTMLElement, text: string, mode: 'insert' | 'copy'): PendingWrite | void {
   if (mode === 'copy') {
     copyAndToast(text);
     return;
@@ -445,7 +465,7 @@ export function insertIntoComposer(el: HTMLElement, text: string, mode: 'insert'
     // (background/slateWrite). No editor reachable (another layout, a browser
     // without world MAIN): the DOM replace.
     el.dataset.ktComposer = '';
-    send({ type: 'compose.write', text })
+    const written = send({ type: 'compose.write', text })
       .then((r) => r.type === 'ack' || replaceAll(el, text))
       .catch(() => replaceAll(el, text));
 
@@ -455,9 +475,18 @@ export function insertIntoComposer(el: HTMLElement, text: string, mode: 'insert'
     // An unchanged box only means the insert failed when the translation would
     // have changed it. When it matches what was typed there is nothing to rescue,
     // and copying anyway would overwrite the user's clipboard for nothing.
-    window.setTimeout(() => {
+    // Counted from the answer: a worker asleep takes 120 to 440 ms (measured 2026-12-28), and
+    // counted from the key the translation was copied over the clipboard of a write that then landed.
+    let checked = false;
+    const check = (): void => {
+      if (checked) return;
+      checked = true;
       if (text.trim() !== before && readComposerText(el).trim() === before) copyAndToast(text);
-    }, 180);
+    };
+    void written.then(() => window.setTimeout(check, 180));
+    // A write never answered still owes the reader their translation.
+    window.setTimeout(check, WRITE_UNANSWERED_MS);
+    return { done: written };
   } catch {
     copyAndToast(text);
   }

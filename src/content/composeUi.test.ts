@@ -137,7 +137,7 @@ describe('insertIntoComposer', () => {
 
   // A rich contenteditable that ignores the synthetic insert is exactly what the
   // clipboard fallback exists for: the translation must not be silently lost.
-  it('falls back to the clipboard when the editor ignores the insert', () => {
+  it('falls back to the clipboard when the editor ignores the insert', async () => {
     vi.useFakeTimers();
     const el = document.createElement('div');
     el.setAttribute('contenteditable', 'true');
@@ -147,7 +147,7 @@ describe('insertIntoComposer', () => {
     insertIntoComposer(el, 'hello', 'insert');
     expect(writeText).not.toHaveBeenCalled();
 
-    vi.advanceTimersByTime(200);
+    await vi.advanceTimersByTimeAsync(200);
     expect(writeText).toHaveBeenCalledWith('hello');
     expect(toastSpy).toHaveBeenCalled();
   });
@@ -192,6 +192,43 @@ describe('insertIntoComposer', () => {
 
   // Slate written through its own API (background/slateWrite): no DOM event on top,
   // which would write the words a second time.
+  it('does not take a slow write for a failed one, nor touch the clipboard', async () => {
+    vi.useFakeTimers();
+    const el = document.createElement('div');
+    el.setAttribute('contenteditable', 'true');
+    el.textContent = 'bonjour';
+    document.body.appendChild(el);
+    sendSpy.mockImplementation(
+      () =>
+        new Promise((ok) =>
+          setTimeout(() => {
+            el.textContent = 'hello';
+            ok({ type: 'ack' });
+          }, 440),
+        ),
+    );
+
+    void insertIntoComposer(el, 'hello', 'insert');
+    await vi.advanceTimersByTimeAsync(1_000);
+
+    expect(el.textContent).toBe('hello');
+    expect(writeText).not.toHaveBeenCalled();
+  });
+
+  it('copies the translation when the write is never answered', async () => {
+    vi.useFakeTimers();
+    const el = document.createElement('div');
+    el.setAttribute('contenteditable', 'true');
+    el.textContent = 'bonjour';
+    document.body.appendChild(el);
+    sendSpy.mockImplementation(() => new Promise(() => undefined));
+
+    void insertIntoComposer(el, 'hello', 'insert');
+    await vi.advanceTimersByTimeAsync(3_100);
+
+    expect(writeText).toHaveBeenCalledExactlyOnceWith('hello');
+  });
+
   it('leaves the box to the editor when the page-world write answers', async () => {
     vi.useFakeTimers();
     const el = document.createElement('div');
@@ -233,6 +270,16 @@ describe('isSuggestionOpen', () => {
     expect(isSuggestionOpen()).toBe(false);
     open('autocomplete-match-list', 0);
     expect(isSuggestionOpen()).toBe(false);
+  });
+
+  // Read on twitch.tv, 2026-12-28: behind "@name" nobody here has, the list stays up and says so.
+  it('does not take a list with no match for an open one', () => {
+    open('autocomplete-match-list', 20);
+    const list = document.querySelector('.autocomplete-match-list')!;
+    list.innerHTML = '<div class="scrollable-area"><span>No matches.</span></div>';
+    expect(isSuggestionOpen()).toBe(false);
+    list.innerHTML = '<div class="scrollable-area"><button data-a-target="@someone">someone</button></div>';
+    expect(isSuggestionOpen()).toBe(true);
   });
 
   it("sees 7TV's popup too", () => {
