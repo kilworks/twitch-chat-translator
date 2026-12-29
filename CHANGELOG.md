@@ -60,6 +60,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Once a day, the clean-up of old translations held the chat's new lines for 1 to 3 seconds, longer on a large store. They no longer wait for it.
 - The interface in 42 languages was read line by line and about a thousand texts were corrected. Four of them said the opposite of the English in Hungarian, Vietnamese, Tamil and Bulgarian, among them "chat text is never encrypted". The last texts added spoke to the reader formally in catalogues written informally, and options such as "On-device" were used as if they were the subject of a sentence.
 - In Portuguese, Twitch is feminine, as on the site itself: "a Twitch", no longer "o Twitch".
+- "that steak place ($$$)" lost its "($$$)", and "he called me a (***)" its censored word: one sign repeated between brackets was taken for a face. The bow "m(_ _)m" left its second "m" as a word when others followed.
+- When Google went blank on a group of lines, then refused lines asked alone, it was asked again at once. It now rests, and the next service answers.
+- After a change of interface language, the bar, its language lists and the mark of a deleted line still told a screen reader the old one, and two buttons of the bar kept their old names.
+- Searching a language by its Korean name found nothing until each syllable was whole.
+- Korean text of the site itself was broken at its spaces only, a rule meant for our own text.
 
 ## [1.6.0] - 2026-12-28
 
