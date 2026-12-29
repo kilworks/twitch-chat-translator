@@ -85,3 +85,6 @@ The Kick extension settles Han-only lines by the language of the channel (decisi
 
 Same change and tests as the Kick extension (rule, the real-service comparison and the gold-label check are in its `docs/han-detection.md`). The pipeline returns the stream family as the source hint of a Han-only line no rule names. Three pipeline tests, two seen red with the change neutralised.
 
+## Chinese words on a Japanese stream (port of the Kick extension)
+
+Same list, change and tests as the Kick extension (`src/content/chineseWords.ts`; how it was made and measured is in its `docs/han-detection.md`).

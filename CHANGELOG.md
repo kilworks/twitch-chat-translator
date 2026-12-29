@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The words of a live stream are understood in English: "tysm for the sub" came back in French as "tysm pour le sous", and now thanks for the subscription. Subtitles, a player sent in and the sandwich stay what they are.
 - About sixty more English abbreviations ("g2g", "otw", "fkn", "deadass"), and slang written in full ("bet", "stop yapping", "he is crashing out") where the line shows the chat sense: "I bet 5 bucks" goes as typed.
 - Chat slang in Japanese, Korean, Chinese, Vietnamese, Thai and Indonesian is said plainly before the translation: 主播 (a streamer) came back as "anchor", 방종 (the end of the stream) as "self-indulgence", 鯖 (a server) as "mackerel", and `thua r` (lost already) as "lose r".
+- Chat slang and abbreviations in Spanish, Portuguese, German, Russian and Polish, and a few in Turkish, are understood inside a sentence: "wey" came back as "wow", "скок" (how much) as "jump", "beka" (funny) as a burp, and the German "nd" lost the "not" of its sentence.
 - When you remove the extension, a page asks why. One click answers, a text can be added, and you can close it. Opening it tells the server nothing about the extension. The page is in 43 languages.
 
 ### Fixed
@@ -28,6 +29,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A slow insert was taken for a failed one, and the translation was copied over your clipboard before it landed.
 - The bar read "Translating" on a chat where nothing was translated. It now says "Chat in your language" when the first lines need no translation, and "Translation failed", with a grey dot, while no translation service answers.
 - "Retrying shortly" was not true on a quiet chat: a refused line waited for another message. One line now tries again on its own every 40 seconds until a service answers.
+- A Chinese visitor on a Japanese channel is translated as Chinese: "加油" came back in English as "Added oil" and "恭喜" as "Kyouki", and a Japanese reader got no translation of them at all. Now "come on" and "Congratulations".
+- A number with its unit, such as "x2", "1.5x", "200k" or "1080p", stays as typed. It got a translation that said the same ("1,5x") and the badge of a language nobody wrote.
 - A game typed in one word with its number was taken for an emote and left out: "cyberpunk2077 is so good" was translated as "is so good". So were "counterstrike2", "residentevil4" and "playStation5".
 - A word with a capital inside is no longer cut at an accented letter: "ÇokGüzel bir oyun" went to the service as "Ç üzel bir oyun".
 - An Arabic, Persian or Hebrew translation that starts with a link was drawn left to right, its punctuation on the wrong side. It now reads right to left.
@@ -46,6 +49,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On a busy chat, the newest translated lines could stay under the bottom of the chat until someone else wrote: Twitch takes its oldest lines off the top, and that was read as you scrolling up.
 - Turning "Pause when the tab is hidden" off while a tab was in the background did nothing for that tab until it was shown again.
 - A line whose translation took a second or so could be asked twice on a chat that was scrolling to its newest message, and the second ask was counted as a cache hit in the statistics.
+- Once a day, the clean-up of old translations held the chat's new lines for 1 to 3 seconds, longer on a large store. They no longer wait for it.
 - The interface in 42 languages was read line by line and about a thousand texts were corrected. Four of them said the opposite of the English in Hungarian, Vietnamese, Tamil and Bulgarian, among them "chat text is never encrypted". The last texts added spoke to the reader formally in catalogues written informally, and options such as "On-device" were used as if they were the subject of a sentence.
 - In Portuguese, Twitch is feminine, as on the site itself: "a Twitch", no longer "o Twitch".
 
