@@ -52,6 +52,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - An Arabic, Persian or Hebrew translation that starts with a link was drawn left to right, its punctuation on the wrong side. It now reads right to left.
 - After an update of the extension with the chat open, the bar could stay on screen with buttons that did nothing until the page was reloaded. A question left under the bar by the version before goes away too.
 - A settings file is no longer refused whole for one value this version cannot read: that setting stays as it was. One saved before November 2026 no longer brings back the old default engine.
+- A JSON file that is no settings file ("{"foo":1}") is refused with a message. It was accepted, and put every setting back to its default.
 - On a full disk, the first start of the day stopped halfway, and old translations were no longer cleaned up.
 - When every translation service was down, the lines refused meanwhile stayed without translation for as long as the chat kept scrolling, and those marked "Translation failed" were never asked again. Once a service answers, each one still on screen is asked again, once and one at a time.
 - In a popout or embedded chat, the language of a channel never opened before was not known, and the preview offered English on a Japanese channel. It is now read there too.
