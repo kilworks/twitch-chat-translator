@@ -290,5 +290,7 @@
   "Allow access",
   "Reload",
   "Access to Twitch is temporary in this tab.",
-  "A Twitch chat inside another site's page needs a reload."
+  "A Twitch chat inside another site's page needs a reload.",
+  "Translate slang",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed."
 ]

@@ -292,4 +292,6 @@ export const hu: Record<string, string> = {
   "Reload": "Újratöltés",
   "Access to Twitch is temporary in this tab.": "A Twitch elérése ezen a lapon ideiglenes.",
   "A Twitch chat inside another site's page needs a reload.": "A más webhely oldalába ágyazott Twitch-csevegést újra kell tölteni.",
+  "Translate slang": "Szleng fordítása",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "A szleng és a rövidítések előbb közérthető szavakat kapnak: a „tysm for the sub” jelentése „nagyon köszönöm az előfizetést”. Kikapcsolva az üzenetek úgy kerülnek fordításra, ahogy beírták őket.",
 };

@@ -292,4 +292,6 @@ export const tr: Record<string, string> = {
   "Reload": "Yenile",
   "Access to Twitch is temporary in this tab.": "Twitch erişimi bu sekmede geçici.",
   "A Twitch chat inside another site's page needs a reload.": "Başka bir sitenin sayfasındaki Twitch sohbetinin yenilenmesi gerekir.",
+  "Translate slang": "Argoyu çevir",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "Argo ve kısaltmalar önce sade sözlerle yazılır: \"tysm for the sub\", \"abonelik için çok teşekkürler\" olarak okunur. Kapalıyken mesajlar yazıldığı gibi çevrilir.",
 };

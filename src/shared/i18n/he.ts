@@ -292,4 +292,6 @@ export const he: Record<string, string> = {
   "Reload": "טעינה מחדש",
   "Access to Twitch is temporary in this tab.": "הגישה אל Twitch זמנית בלשונית הזו.",
   "A Twitch chat inside another site's page needs a reload.": "צ'אט של Twitch בתוך דף של אתר אחר דורש טעינה מחדש.",
+  "Translate slang": "תרגום סלנג",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "סלנג וקיצורים נכתבים קודם במילים פשוטות: \"tysm for the sub\" נקרא \"תודה רבה על המינוי\". כשהאפשרות כבויה, ההודעות מתורגמות כפי שנכתבו.",
 };

@@ -292,4 +292,6 @@ export const da: Record<string, string> = {
   "Reload": "Genindlæs",
   "Access to Twitch is temporary in this tab.": "Adgangen til Twitch er midlertidig i denne fane.",
   "A Twitch chat inside another site's page needs a reload.": "En Twitch-chat på et andet websteds side skal genindlæses.",
+  "Translate slang": "Oversæt slang",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "Slang og forkortelser skrives først om til almindelige ord: \"tysm for the sub\" læses som \"tusind tak for abonnementet\". Når det er slået fra, oversættes beskeder, som de er skrevet.",
 };

@@ -292,4 +292,6 @@ export const lt: Record<string, string> = {
   "Reload": "Įkelti iš naujo",
   "Access to Twitch is temporary in this tab.": "Prieiga prie Twitch šiame skirtuke laikina.",
   "A Twitch chat inside another site's page needs a reload.": "Twitch pokalbį kitos svetainės puslapyje reikia įkelti iš naujo.",
+  "Translate slang": "Versti žargoną",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "Žargonas ir santrumpos pirmiausia užrašomi paprastais žodžiais: „tysm for the sub“ skaitoma kaip „labai ačiū už prenumeratą“. Išjungus, žinutės verčiamos taip, kaip parašytos.",
 };
