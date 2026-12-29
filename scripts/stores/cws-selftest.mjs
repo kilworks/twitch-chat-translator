@@ -145,6 +145,7 @@ expect(r.code !== 0 && /may only point at http:\/\/127\.0\.0\.1/.test(r.out) && 
   put('store/chrome/description/en.txt', 'text\n');
   put('manifest.config.ts', manifest());
   // A data: address answers without a network, like the real page or like somebody else's.
+  put('site/uninstall/index.html', "const ANSWERS = 'data:,';\n");
   const uninstallPage = (body) => put('src/background/uninstall.ts', `const PAGE = 'data:text/html,${body}';\n`);
   uninstallPage('<p id="choices">');
   put(JUSTIFS, texts('Keeps the settings.', 'Reads the chat.'));
