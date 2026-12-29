@@ -40,11 +40,12 @@ vi.mock('./updateChecker', () => ({
 vi.mock('./lid', () => ({
   classifyLine: async (text: string) => (text === 'bonjour le monde' ? { lang: 'fr', p: 0.99 } : undefined),
 }));
+const counted = { providerErrors: 0 };
 vi.mock('./usage', () => ({
   installUsage: () => undefined,
   addUsage: async () => undefined,
   dropUsage: async () => undefined,
-  recordProviderError: async () => undefined,
+  recordProviderError: async () => void counted.providerErrors++,
   recordTranslation: async () => undefined,
   flushUsage: async () => undefined,
   syncUsageAlarm: async () => undefined,
@@ -137,6 +138,13 @@ async function loadWorker(
     });
   return { syncWrites, alarms, access, sent, queries, ask };
 }
+
+/** Google, one answer per line for a group and segments for a line alone. */
+const googleAnswers = (input: unknown, init?: { body?: unknown }): Promise<Response> => {
+  const asked = new URLSearchParams(init?.body as URLSearchParams | undefined).getAll('q');
+  const alone = new URL(String(input)).searchParams.get('q') ?? '';
+  return Promise.resolve(new Response(JSON.stringify(asked.length > 0 ? asked.map((q) => [`T:${q}`, 'es']) : [[[`T:${alone}`, alone]], null, 'es'])));
+};
 
 const settle = async (): Promise<void> => {
   for (let i = 0; i < 10; i++) await new Promise((r) => setTimeout(r, 0));
@@ -282,6 +290,54 @@ describe('storage is closed to content scripts', () => {
     );
     expect([...new Set(codes)]).toContain('channel_budget');
   }, 20_000);
+
+  // A chat at the edge of its budget spent it a little faster than it came back, and once it was
+  // empty lost the lines that opened a group.
+  it('groups more once the budget runs low, instead of refusing lines', async () => {
+    const w = await loadWorker({ [STORAGE_KEY_SETTINGS]: { engineModeMoved: true, perChannelBudgetPerMin: 200 } }, {});
+    await settle();
+    vi.stubGlobal('fetch', googleAnswers);
+    vi.useFakeTimers();
+    try {
+      const refused: string[] = [];
+      // Eight lines a second: with groups of 180 ms, 240 requests a minute for a budget of 200.
+      for (let i = 0; i < 8 * 60 * 8; i++) {
+        void w
+          .ask({ type: 'translate', payload: { messageId: 'm', text: `steady line ${i}`, targetLang: 'fr', channel: 'steady', noCache: true } }, TWITCH_TAB)
+          .then((r) => JSON.stringify(r).includes('channel_budget') && refused.push(`line ${i}`));
+        await vi.advanceTimersByTimeAsync(125);
+      }
+      expect(refused).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  // Google resting refuses every line before asking anything, yet each one spent the budget: ten
+  // seconds of rest on a fast chat emptied it, and the lines after it were refused too.
+  it('spends no budget on lines no service is asked for', async () => {
+    const w = await loadWorker({ [STORAGE_KEY_SETTINGS]: { engineModeMoved: true, perChannelBudgetPerMin: 10, providerOrder: ['google'] } }, {});
+    await settle();
+    vi.useFakeTimers();
+    try {
+      const tr = async (text: string) => {
+        const r = w.ask({ type: 'translate', payload: { messageId: 'm', text, targetLang: 'fr', channel: 'resting', noCache: true } }, TWITCH_TAB);
+        await vi.advanceTimersByTimeAsync(400);
+        return JSON.stringify(await r);
+      };
+      vi.stubGlobal('fetch', () => Promise.resolve(new Response('no', { status: 429 })));
+      expect(await tr('refused by the service')).toContain('rate_limit');
+      const errors = counted.providerErrors;
+      const resting = await Promise.all(Array.from({ length: 50 }, (_, i) => tr(`while it rests ${i}`)));
+      expect(resting.every((o) => o.includes('saturated'))).toBe(true);
+      expect(counted.providerErrors, 'no service failed: none was asked').toBe(errors);
+      await vi.advanceTimersByTimeAsync(3_000);
+      vi.stubGlobal('fetch', googleAnswers);
+      for (let i = 0; i < 5; i++) expect(await tr(`after its rest ${i}`)).toContain('"ok":true');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 
   // The ceiling was charged before the channel's own budget: the lines one loud channel
   // was refused still used it up, and every other tab went untranslated with it.
