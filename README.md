@@ -386,6 +386,7 @@ Because Twitch declares only a single Chinese broadcast code (`zh`: all `109,916
 
 - **Twitch channel replay (`83` channels with `>= 200` lines):** present for **99.7%** of `4,773` unanswered Han-only Japanese lines and **95.6%** of `42,805` Chinese lines, with **100.0%** family accuracy.
 - **Hidden lines on `design` (`3,608` lines, `3,140` stored verdicts):** English reader on ZH room `537 (35.5%) -> 8 (0.5%)`; Chinese reader on JA room `39 (2.01%) -> 0 (0.0%)`; Japanese reader on ZH room `14 (0.93%) -> 6 (0.40%)`.
+- **Chinese words on a Japanese channel (`src/content/chineseWords.ts`):** a Han-only line that holds a word Japanese does not write (`加油`, `恭喜`, `你好`) is asked as Chinese there. The list hits **0** of `249,030` Japanese Tatoeba sentences and names **31%** (`2,744/8,976`) of the short Chinese ones the character tables leave unnamed.
 - **Cantonese stream counter:** across all **31** Twitch Chinese channels with `>= 50` Han-only lines, `yue` share stayed `<= 0.4%` in every Mandarin room vs `~55%` in written Cantonese. At `threshold = 0.25` (`min = 30`), simulated held-out streams (`100 x 300` lines/origin) cut Cantonese skips for Traditional Chinese readers from **36.7% -> 0.1%** (HK written `33.1% -> 0.1%`, 50/50 mixed `52.7% -> 4.5%`) with **0%** false triggers on Taiwan (`69.7%` unchanged) and Mainland (`82.0%` unchanged).
 
 ## 5. Translation services compared
