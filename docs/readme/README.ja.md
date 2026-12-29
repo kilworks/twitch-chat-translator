@@ -40,7 +40,7 @@ Twitch のチャットの各メッセージの下に、ブラウザの言語で�
 
 インストールすればすぐに使えます。既定では Google Translate がキーなしで翻訳します。ほかの翻訳サービスを優先することも、Chrome と Edge の 138 以降ではブラウザに端末内で翻訳させることもできます。
 
-この拡張機能は独自のサーバーを持ちません。メッセージの本文は、書いた人の名前を付けずに、ブラウザから翻訳サービスへ直接送られます。利用統計は、自分でオンにしない限り送信されません。詳しくは [PRIVACY.md](../../PRIVACY.md) をご覧ください。
+この拡張機能は翻訳に独自のサーバーを使いません。メッセージの本文は、書いた人の名前を付けずに、ブラウザから翻訳サービスへ直接送られます。利用統計は、自分でオンにしない限り送信されません。拡張機能を削除すると、GitHub が配信するページで理由をお聞きします。答えずに閉じてもかまいません。回答は私のサーバーに送られ、サーバーは IP アドレスを保存しません。GitHub は自社ページへのアクセスを記録します。詳しくは [PRIVACY.md](../../PRIVACY.md) をご覧ください。
 
 | チャットが流れるそばから翻訳表示 | ツールバーポップアップ |
 |---|---|
@@ -81,7 +81,8 @@ Twitch のチャットの各メッセージの下に、ブラウザの言語で�
 - **4 種類の表示スタイル：** 原文の下（既定）、原文の横、置き換え、ホバー時。ホバー時は、カーソルを合わせるまで何も送信しません。
 - **Twitch のすべてのチャット：** ライブ配信、ポップアウト、埋め込みプレーヤー、モデレータービュー、配信マネージャー、VOD、クリップ。
 - **7TV、BTTV、FFZ を入れていなくてもエモートを保護：** チャンネルのエモート名を `7tv.io`、`api.betterttv.net`、`api.frankerfacez.com` から取得し、読むメッセージでも書くメッセージでも、翻訳に送る文から外します。誤訳されやすい名前には、自分で置き換えを登録できます。
-- **チャンネルごとの操作：** チャットバーから 1 つのチャンネルだけを一時停止できます。翻訳が全体でオフのときは、同じボタンで、一時停止したチャンネル以外をオンに戻せます。「バーでオンにしたチャンネルだけを翻訳する」を選ぶと、新しいチャンネルはそのタブでオンにするまで翻訳されません。
+- **チャンネルごとの操作：** チャットバーから 1 つのチャンネルだけを一時停止できます。翻訳が全体でオフのときは、同じボタンで、一時停止したほかのチャンネル以外をオンに戻せます。「バーでオンにしたチャンネルだけを翻訳する」を選ぶと、新しいチャンネルはそのタブでオンにするまで翻訳されません。
+- **スラング：** "tysm for the sub" は、翻訳する前に "thank you so much for the subscription" と読み替えます。「**スラングを翻訳**」（既定でオン、ポップアップと「**フィルター**」にあります）は、スラングの表があるすべての言語が対象です。オフにすると、入力されたまま翻訳します。
 - **再読み込み不要：** チャンネルを移動しても拡張機能が更新されても、開いているタブの翻訳は続きます。
 - **フィルター：** 既知のボット（`StreamElements`、`Fossabot`、`Moobot`、`Streamlabs`、`Nightbot`）を飛ばす、ユーザーやチャンネルをミュートする、ブロックしたユーザーのメッセージを隠す（既定はオフ）、選んだ単語を含む行を隠す、すでに読める言語はそのままにする、選んだ言語だけを翻訳する、といった設定ができます。言語の一覧が直近 10 行のうち 3 行以上を止めると、チャットバーに印が出ます。
 - **モデレーション：** モデレーターがメッセージを削除したりユーザーを追放したりすると、翻訳も消えます。残したい場合は、「**表示**」タブの「**モデレーターが削除したメッセージを残す**」をオンにしてください（既定はオフ）。その行が、「**削除されました**」の印、原文、翻訳とともに残ります。残るのはページを開いている間に読んだ行だけで、リンクとエモートを除いた文字のみです。チャット全体が消去された場合は何も残りません。2026-12-24 にライブのチャットで確認しました（7 分間に実際の削除 34 件、いずれも 1 回だけ保存）。
@@ -95,11 +96,12 @@ Twitch のチャットの各メッセージの下に、ブラウザの言語で�
 |---|---|
 | **表示** | 翻訳先の言語、表示スタイル（「原文の下」「原文の横」「置き換え」「ホバー時」）、原文表示と翻訳元の言語バッジ、モデレーターが削除したメッセージを残す（既定はオフ）、文字サイズ、行間、フォント、表示密度、4 色のアクセントカラー、チャットのテーマ（Twitch に合わせる / 常にダーク / 常にライト）、入力プレビュー切替、クリック時の動作、置換キー、自動翻訳と「バーでオンにしたチャンネルだけを翻訳する」の切替。 |
 | **翻訳サービス** | ドラッグ＆ドロップによるエンジン優先順位とリアルタイム状態（正常 / 一時停止中）、翻訳方法（「クラウド優先、必要ならオンデバイス（推奨）」「オンデバイス優先、必要ならクラウド」「オンデバイスのみ（オンラインには何も送信しません）」）、端末限定の DeepL API キー、任意のローカル MyMemory 連絡先メールアドレス（日次 `5,000 -> 50,000` 語）、任意の自己ホスト `https://` Lingva URL。 |
-| **フィルター** | チャットボット無視、すでに読める言語、ユーザーブロックリストとそのメッセージを隠すスイッチ、チャンネルの許可リスト / ブロックリスト（対象外チャンネルではライブ・ポップアウト・モデビュー・VOD すべてで「ここでは翻訳しません」を表示）、単語単位の非表示キーワード、翻訳元言語の許可リストのチェックチップ、用語集の置換ルール。 |
+| **フィルター** | スラングのスイッチ、チャットボット無視、すでに読める言語、ユーザーブロックリストとそのメッセージを隠すスイッチ、チャンネルの許可リスト / ブロックリスト（対象外チャンネルではライブ・ポップアウト・モデビュー・VOD すべてで「ここでは翻訳しません」を表示）、単語単位の非表示キーワード、翻訳元言語の許可リストのチェックチップ、用語集の置換ルール。 |
 | **詳細設定** | IndexedDB キャッシュの最大件数（既定 `15,000` 件）と保持期間（`72` 時間）、同時翻訳数上限、チャンネルごとのリクエスト上限、JSON 設定のエクスポート / インポート（DeepL キー、MyMemory メール、Lingva URL、利用統計の同意設定は厳格に除外。一時停止中のチャンネルとチャンネルごとの言語はファイルに含まれます）。 |
 | **アクティビティ** | リアルタイム集計（翻訳したメッセージ、キャッシュから取得、翻訳サービス内訳、チャットで見られた言語）および「**判定を読み込む**」（直近 50 行について翻訳またはスキップされた理由を表示するメモリ内リングバッファ）。 |
 | **バージョン情報** | インストール済みバージョン、翻訳パイプライン概要、オプトイン匿名利用統計スイッチ、公開研究リポジトリへのリンク。 |
-| **ショートカットとバー** | `Alt+Shift+T` でチャット翻訳を切替（Twitch のシアターモード `Alt+T` を意図的に回避）、`Alt+W` で入力プレビューを切替。メッセージ入力欄下のアクションバー言語ボタンで書く言語を選び、上部バーで読む言語を選びます。 |
+
+ショートカットとバー：`Alt+Shift+T` でチャット翻訳を切替（Twitch のシアターモード `Alt+T` を意図的に回避）、`Alt+W` で入力プレビューを切替。メッセージ入力欄下のアクションバー言語ボタンで書く言語を選び、上部バーで読む言語を選びます。
 
 ## 対応する 43 言語
 
@@ -126,7 +128,7 @@ Twitch のチャットの各メッセージの下に、ブラウザの言語で�
 ページを再読み込みしてください。再発する場合は画面種別（ライブ、ポップアウト、埋め込み、モデビュー、VOD）と 7TV・BTTV・FFZ の利用有無を添えて [Issue](https://github.com/kilworks/twitch-chat-translator/issues) を立ててください。
 
 **ヨーロッパ言語の翻訳品質を上げるには？**
-**オプション -> 翻訳サービス** でご自身の [DeepL API キー](https://www.deepl.com/pro-api)（プランと上限はこのページに記載）を追加してください。キーは端末内の `storage.local` にのみ保存され、`deeplSmartRouting`（「DeepL はヨーロッパ言語のために温存」）により無料エンジンを上回る言語ペアに優先配分されます。
+**オプション -> 翻訳サービス** でご自身の [DeepL API キー](https://www.deepl.com/pro-api)（プランと上限はこのページに記載）を追加してください。キーは端末内の `storage.local` にのみ保存され、DeepL が無料サービスより優れる翻訳先言語では、設定した順序の位置がそのまま使われます。それ以外の言語では、最後に試します。
 
 **7TV、BTTV、FFZ、VOD、クリップに対応していますか？**
 はい。いずれの組み合わせでも未導入でも動作します。エモート名は自動で保護され、Tab は 7TV/BTTV のエモート補完を優先し、VOD やクリップもライブチャットと同様に翻訳されます。
@@ -169,7 +171,7 @@ Twitch はときどきチャット DOM を更新します。[Issue](https://gith
 
 ### チャットの翻訳が難しい理由
 
-1. **Twitch にはチャットがいくつもあります。** 同じチャンネルを 7 種類の画面で読むことができ、ページの構造は 3 通りあります：Twitch 標準（BTTV と FFZ の有無を問わず）、7TV の置き換え、VOD とクリップの一覧。**Tab** はエモート拡張機能が、**Alt+T** は Twitch 自身がすでに使っています。
+1. **Twitch にはチャットがいくつもあります。** 同じチャンネルを 7 種類の画面で読むことができ、ページの構造は 4 通りあります：Twitch 標準（BTTV と FFZ の有無を問わず）、7TV の置き換え、VOD の一覧、クリップに重ねて表示される行。**Tab** はエモート拡張機能が、**Alt+T** は Twitch 自身がすでに使っています。
 2. **エモート名は単語に見えます。** 文に残ったエモート名の 44% を Google が壊します。また、7TV、BTTV、FFZ がエラーを返したときに「このチャンネルにはエモートがない」と受け取ってはいけません。
 3. **メッセージは短く、崩れています。** 8.5 時間の配信（一意のメッセージ `804` 件、Kick で計測）では、長さの中央値が 15 文字、67% が全大文字、28% が 1 語だけでした。
 4. **翻訳サービスは言語を間違えます。** 判定を任せると、Google は繁体字の短文 `150` 件のうち `148` 件を英語と答えました。これを信じると、英語の読者から `1,091` 行中 `318` 行が隠れてしまいました。誤って隠した行は最も重い誤りで、コストの計算では `10`、サービスに任せた不確かな行は `0.5` です。
@@ -177,13 +179,13 @@ Twitch はときどきチャット DOM を更新します。[Issue](https://gith
 
 ### メッセージが翻訳されるまで
 
-[Kick Chat Translator](https://github.com/kilworks/kick-chat-translator) とは多数のファイルをバイト単位で共有しています。Twitch 固有の部分は `src/content/selectors.ts`、`src/content/twitchApi.ts`、`src/content/compose.ts`、`src/shared/bots.ts` にあります。
+[Kick Chat Translator](https://github.com/kilworks/kick-chat-translator) とは多数のファイルをバイト単位で共有しています。Twitch 固有の部分は `src/content/selectors.ts`、`src/content/twitchApi.ts`、`src/content/compose.ts`、`src/content/platform/`、`src/shared/bots.ts` にあります。
 
-1. **チャンネルに入ると**、配信言語、ルーム番号、プレイ中のゲームを `gql.twitch.tv` に、エモート名を 3 つのエモートサービスに問い合わせます。エラーが返った場合は直前の名前を使い続け、1 分後にもう一度試します。
-2. **ページ内の規則**（`content.js`、`v1.6.0` で `306.8 KB`）が、確実に分かるものを決めます：文字の種類、漢字の表、文字で書かれた笑い声、キーボードの乱打。エモート、リンク、名前もここで取り分けます。
+1. **チャンネルに入ると**、配信言語、ルーム番号、プレイ中のゲームを `gql.twitch.tv` に、エモート名を 3 つのエモートサービスに問い合わせます。エラーが返った場合は直前の名前を使い続け、そのサービスには少なくとも 1 分間は再度問い合わせません。
+2. **ページ内の規則**（`content.js`、`v1.7.0` で `388.6 KB`）が、確実に分かるものを決めます：文字の種類、漢字の表、文字で書かれた笑い声、キーボードの乱打。エモート、リンク、名前もここで取り分けます。
 3. ページ内の規則では決まらないとき、サービスワーカーの小さな言語モデル（`public/lid/st3all-lin.bin`、`3.01 MB`）が言語を答えます。中央値は 1 行 `0.013 ms` です。確信度が `0.90` 未満なら何も答えず、ブラウザ自身の判定に任せます。
 4. **翻訳サービス**を設定した順に試します：Google、自分のキーを使う DeepL、MyMemory、自分の Lingva サーバー。すべて失敗すると Chrome 内蔵の翻訳機能が引き継ぎます。設定で内蔵の翻訳を先にすることもできます。
-5. **ページに結果が戻ります。** 複数の行を 1 回で送るために `40 ms` 待ち、結果をキャッシュに入れます。モデレーターがメッセージを削除すると、翻訳も一緒に消えます。
+5. **ページに結果が戻ります。** 複数の行を 1 回で送るために `40` から `300 ms` 待ち（チャットが速いほど長くなります）、結果をキャッシュに入れます。モデレーターがメッセージを削除すると、翻訳も一緒に消えます。
 
 ### 主な結果
 
@@ -193,12 +195,12 @@ Twitch はときどきチャット DOM を更新します。[Issue](https://gith
 | **漢字スクリプト・広東語識別** | 手動 `45` 繁体 / `45` 簡体テーブル、判定ガードなし | OpenCC `506` 繁体 / `592` 簡体 / `151` 日本語固有 + ストリーム事前確率 + 広東語カウンタ | TCT `design` 英語読者の誤削除 **318 -> 0**（ペアコスト **-15.81**）；中国本土再現率 **+44.6 pp**（`37.8 -> 82.4%`）；台湾 **+18.5 pp**（`59.3 -> 77.8%`）；広東語スキップ **36.7% -> 0.1%** | TCT `design`（`3,581` 行、判定 `1,091`）、漢字約 `340k` 行、Twitch `83` チャンネル、`100 x 300` 広東語ストリーム | gzip `+3.8 KB`（ガード `+213 B`、リスト `+3,275 B`、A2b `+539 B`、TCT 事前確率 `+351 B`）；広東語の `zh-tw` 判定が `25.1% -> 36.6%` に上昇；メッセージのチャンネル変更時に事前確率をリセット |
 | **Twitch マルチサーフェス・エモート保護** | `v1.0.0`（クリップ `42/45` 行スキップ；429 でエモート集合消滅） | 7 サーフェス（`all_frames: true`）、3 DOM 構造、7TV/BTTV/FFZ 古キャッシュ保持、Slate Tab 優先譲渡、モデ削除同期 | クリップリプレイ網羅率 **6.7% -> 100%**（`3/45 -> 45/45`）；エモート集合が `429`/`5xx` を耐える（`1 min` 再試行、`20 s` タイムアウト）；シアターモード衝突 `0`（`Alt+Shift+T`） | `twitch-dom`、`twitch-compose`、`twitch-live`、`translate-seventv`、`scripts/dom-drift.ts` | オンデバイスのみモードでも `gql.twitch.tv` および `7tv.io`/`BTTV`/`FFZ` へチャンネルルーム ID を照会（`PRIVACY.md` に明記） |
 | **翻訳エンジンカスケード** | 既定 `local-first`、`lingva.lunar.icu` | 既定 `cloud-first`（Google -> DeepL -> MyMemory -> 独自 Lingva）+ オンデバイスフォールバック | MQM 誤りペナルティ **0.90**（Google）対 **1.38**（Chrome Translator）対 **2.34**（MyMemory）対 **2.82**（Gemini Nano）；不要再試行 **598 -> 310（-48%）** | ブラインド MQM 審査（`454` から `686` 出力、kappa `0.73 から 0.81`）；実チャット `2,900` 行 | クラウド遅延（`450 から 1,618 ms`）はオンデバイス（`22 ms` p50、`n=8`）より長い；DeepL は MQM 未計測（キーなし） |
-| **バンドル容量と高速チャット負荷** | `popup.js` `1,010.7 KB`（`v1.0.0`）、`content.js` `269.9 KB`（`v1.3.0`）、即時 `"..."` | `popup.js` `162.9 KB`（単一ロケール遅延読込）、`content.js` `161.0 KB`（`v1.4.1`；`v1.6.0` では `306.8 KB`）、遅延 `"..."`、`40 ms` 結合器 | `popup.js` **-84.0%**；`content.js` **-40.4%**；`25` msg/s での待機点滅 **780 -> 145/分（-81.4%）**、タスク **-30%**、レイアウト **-60%**；行コスト **0.2 ms p50**（フレーム余裕 `55 倍`） | `audit-poids`、`row-cost.mjs`、`cold-start.mjs`、`probe-long-session.mjs`（`1,200` 件） | 初回 LID 呼び出し時のみ SW で `37 ms` のデコード（SW ヒープ `+15 MB`）が発生 |
+| **バンドル容量と高速チャット負荷** | `popup.js` `1,010.7 KB`（`v1.0.0`）、`content.js` `269.9 KB`（`v1.3.0`）、即時 `"..."` | `popup.js` `162.9 KB`（単一ロケール遅延読込）、`content.js` `161.0 KB`（`v1.4.1`；`v1.6.0` では `306.8 KB`、`v1.7.0` ではスラングの表を含み `388.6 KB`）、遅延 `"..."`、`40 ms` 結合器 | `popup.js` **-84.0%**；`content.js` `v1.4.1` で **-40.4%**；`25` msg/s での待機点滅 **780 -> 145/分（-81.4%）**、タスク **-30%**、レイアウト **-60%**；行コスト **0.2 ms p50**（フレーム余裕 `55 倍`） | `audit-poids`、`row-cost.mjs`、`cold-start.mjs`、`probe-long-session.mjs`（`1,200` 件） | 初回 LID 呼び出し時のみ SW で `37 ms` のデコード（SW ヒープ `+15 MB`）が発生 |
 | **セキュリティとプライバシー攻撃面** | `v1.4.0` で MyMemory メールが `storage.sync`、DeepL キー同期リスク | `storage.local` 秘密情報、Chromium `TRUSTED_CONTEXTS`、`16` 種 SW 許可リスト（現行版）、WAR `0`、署名来歴 | 非信頼 `innerHTML` シンク **0**；本番 `npm audit` 脆弱性 **0**；バイト同一 zip **2/2**；エクスポートから秘密情報・GA4 選択を除外 | `probe-key-storage`、`probe-render-sinks`、`probe-archive`、OpenSSF Scorecard | Firefox には `TRUSTED_CONTEXTS` がない（SW 許可リストで分離）；ストア公開は手動アップロード（CI にストア認証情報なし） |
 
 ### これらの数字の制約
 
-バージョン `1.6.0` の日付は 2026-12-28 です。2026-12-19 の時点で 2 つのストアのユーザーは合わせて `208` 名（7 日間で `+48`）、統計を共有しているユーザーの翻訳は 7 日間で `47.6k` 行でした。このページの数字には次の 6 つの制約があります。
+バージョン `1.7.0` の日付は 2026-12-29 です。2026-12-19 の時点で 2 つのストアのユーザーは合わせて `208` 名（7 日間で `+48`）、統計を共有しているユーザーの翻訳は 7 日間で `47.6k` 行でした。このページの数字には次の 6 つの制約があります。
 
 1. **層化サンプルと自然言語分布の差異。** 主要な多言語チャットベンチマーク（`2,000` + `963` + `5,248` 行）は配信言語宣言ごとに層化抽出しています（可能な言語で `>= 30` 行）。言語別の精度と誤りコストを測るものであり、Twitch 全体の世界的な自然トラフィック比率ではありません。
 2. **モデル審査員・モデルアノテーターのみによる評価。** MQM 翻訳ペナルティとチャット言語の正解ラベルは 2 名の独立したブラインド LLM 審査員/アノテーターによるもので（言語 kappa `0.95 から 0.96`、MQM kappa `0.73 から 0.81`）、有償のネイティブ人間アノテーターではありません。Twitch/Kick のチャンネル言語メタデータ自体も、漢字のみの行では日本語の **11.0%**、中国語の **4.5%** でアノテーターと不一致でした。
@@ -374,6 +376,7 @@ Twitch の配信言語コードは中国語に対して単一の `zh` しか持�
 
 - **Twitch チャンネルリプレイ（`>= 200` 行の `83` チャンネル）：** 未判定の漢字のみ日本語行 `4,773` 件の **99.7%**、中国語行 `42,805` 件の **95.6%** で有効となり、系統精度 **100.0%**。
 - **`design` 上の非表示行（`3,608` 行、保存判定 `3,140` 件）：** ZH ルームの英語読者 `537 (35.5%) -> 8 (0.5%)`、JA ルームの中国語読者 `39 (2.01%) -> 0 (0.0%)`、ZH ルームの日本語読者 `14 (0.93%) -> 6 (0.40%)`。
+- **日本語チャンネルの中国語の単語（`src/content/chineseWords.ts`）：** 日本語では書かない単語（`加油`、`恭喜`、`你好`）を含む漢字のみの行は、日本語チャンネルでも中国語として翻訳を依頼します。この一覧は日本語の Tatoeba の文 `249,030` 件に **0** 件も当たらず、漢字の表では判別できない中国語の短文の **31%**（`2,744/8,976`）を特定します。
 - **広東語ストリームカウンタ：** 漢字のみ `>= 50` 行を持つ Twitch 中国語 **31** チャンネルすべてで、北京語ルームの `yue` 比率は `<= 0.4%` に収まったのに対し、書面広東語は約 `55%` でした。しきい値 `0.25`（最小 `30`）での模擬ホールドアウトストリーム（各系統 `100 x 300` 行）では、繁体字中国語読者の広東語スキップが **36.7% -> 0.1%**（香港書面語 `33.1% -> 0.1%`、50/50 混在 `52.7% -> 4.5%`）に低下し、台湾（`69.7%` 維持）・中国本土（`82.0%` 維持）の誤発動は **0%** でした。
 
 ## 5. 翻訳サービスの比較
@@ -383,12 +386,12 @@ Twitch の配信言語コードは中国語に対して単一の `zh` しか持�
 
 ### 5.1 プロバイダーカスケード、クォータ、タイムアウト、復帰制御
 
-4 つのクラウドエンジンと Chromium 組み込みオンデバイス翻訳器を、ユーザーが並べ替え可能な順序で連結しています。単発呼び出しは **8 秒**、結合バッチは **12 秒**、ページ側待機は **20 秒**でタイムアウトします。エラーや `429` 制限時は指数バックオフ（`min(10_000, 1500 * 2**(cf - 1))`、下限 `6 req/min/provider` または 4 社合計 `24 req/min`）で即座に次のエンジンへ渡し、**60 秒後**に元の優先順位を再試行します。
+4 つのクラウドエンジンと Chromium 組み込みオンデバイス翻訳器を、ユーザーが並べ替え可能な順序で連結しています。単発呼び出しは **8 秒**、結合バッチは **12 秒**、ページ側待機は **20 秒**でタイムアウトします。拒否されたキー、DeepL の利用枠の使い切り、MyMemory の 1 日分の使い切りでは、そのサービスを **5 分間**休ませます。`429` 制限時は指数バックオフ（`min(10_000, 1500 * 2**(cf - 1))`、下限 `6 req/min/provider` または 4 社合計 `24 req/min`）で即座に次のエンジンへ渡し、**60 秒後**に元の優先順位を再試行します（その他のエラーは最大 `60 s` まで待ち時間を延ばします）。
 
 | 翻訳サービス | キー / 設定 | クォータと料金 | 実測挙動と役割 |
 |---|---|---|---|
 | **Google Translate** | 不要（既定） | 無料、アカウント不要 | 既定の主エンジン（`v1.2.0` 以降 `cloud-first`）。MQM ペナルティ最小（一致条件 `0.90` / 全体基準 `1.30`）；バッチエンドポイントは `354/354` ペアで単発と同一出力。 |
-| **DeepL** | ご自身の API キー（`storage.local` のみ） | DeepL のプランによる | ヨーロッパ言語ペア向け任意アップグレード；`deeplSmartRouting`（「DeepL はヨーロッパ言語のために温存」）により無料エンジンを上回るペアに限定使用。同期・エクスポート対象外。 |
+| **DeepL** | ご自身の API キー（`storage.local` のみ） | DeepL のプランによる | ヨーロッパ言語ペア向け任意アップグレード；`deeplSmartRouting` は、DeepL が無料エンジンを上回る翻訳先言語では設定した順序の位置のままにし、それ以外の言語では最後に回します。同期・エクスポート対象外。 |
 | **MyMemory** | 任意のローカル連絡先メール | 匿名 `5,000` 語/日 -> メール設定で **`50,000` 語/日** | 無料フォールバック（MQM `2.34`、重大誤り `29.3%`；ポーランド語が最難 `3.75`）。同一言語拒否バグ（フランス語 `137/399` 行）を `v1.3.0` で修正。 |
 | **Lingva** | 自己ホスト `https://` URL（既定オフ） | ホスト依存 | 公開インスタンス `lingva.ml` と `lingva.lunar.icu` は HTTP 500 と未告知通信露出のため削除（`v1.1.2`、`v1.4.0`）。 |
 | **Chrome 組み込み Translator** | Chrome / Edge `138+`（言語ペアごとにワンクリックDL） | 通信ゼロ、クォータゼロ | 最速（実測 `22 ms` p50、`n=8` 対クラウド `1,618 ms`）かつ完全オフラインだが、テスト 6 言語すべてで Google に劣る（`1.38 vs 0.90`）。`cloud-first` 下の自動フォールバック、またはユーザー選択時の主エンジンとして動作。Firefox では非搭載。 |
@@ -433,7 +436,8 @@ Twitch の配信言語コードは中国語に対して単一の `zh` しか持�
 - **キーボードスマッシュの変遷：** 母音不在規則はチェコ語の音節主音流音語（`krk, prst, smrt, vlk`）を削除したため棄却。QWERTY 同一行比率（`0.7`）単独では出荷 UI 語彙 **3,438 語中 77 語**（`Traduire, Pourquoi, porque, primeiro`）と Tatoeba **27,297 語中 62 語**に誤爆しました。低母音率 + 繰り返しグループまたは隣接キー走査の組み合わせにより、確認済みスマッシュ **17/17** を捕捉しつつ実単語誤爆 **0/68** を達成しました。
 - **エモート除去器の修復（`emoteParser.ts`）：** `12,061` トークンの監査で 2 つの破壊的正規表現（`communications, completamente` を消す `>= 13` 文字小文字規則と、フランス語動詞 `13` 語を削除しトルコ語否定を反転させる `-ez` 規則：`içmez -> iç`）を検出し除去しました。破壊語数が **30 -> 13** に減り、CamelCase ブランド（`iPhone, PlayStation`）は許可リストで保護しています。Twitch ではさらに 7TV・BTTV・FFZ のライブエモート集合がこのパーサーを直接補完します。
 - **プレースホルダー残存率（dev `100` 行）：** Google は `[n]` **99/100**、`{n}` **98/100**、`⟦n⟧` **98/100**、`__n__` **97/100**、`#n` **95/100**、私用領域 **67/100** を保持。MyMemory は `[n]` **93/100** で `⟦n⟧` 括弧を **34/100** 行で分断したため（生 `61/100`）、実出力 `95` 件で検証済みの括弧再結合処理を導入しました。
-- **短表現・略語・全大文字：** `90` 件上書きテーブルが非ラテン音訳失敗 **26/90**（`bonjour -> ja` 等）を `0 ms` で修正。英語略語展開（`ngl`、`idc`）で生漏れを **952/1,386 -> 0** に削減。非英語略語候補 `44` 件のうち通過したのは `2` 件（ポルトガル語 `slk`、`pqp`：MQM `10.50 -> 0.72`）。全大文字叫び行（`>= 2` 語、`v1.3.0`）の小文字化は 6 言語 `170` 行で **104 改善 対 32 悪化** でした。
+- **他言語のスラング：** 12 言語の約 `110` の表現（`oh la vache`、`que onda`、`tkt`、`ないす`）は、行全体がその表現の場合に平易な言い方にします。`18` 個は、言語が分かっている文の中でも同様です。それぞれ 1 人の読み手が Google で前後を比較したもので、実際のチャットでの評価者による判定ではありません。ほかの約 `50` 個は、普通のメッセージでも同じ言葉を使うため外しました（`la vache`、`foda`）。その後、日本語、韓国語、中国語、ベトナム語、タイ語、インドネシア語には専用の表を用意しました（`src/content/asianSlang.ts`）：`主播` は "anchor"、`방종` は "self-indulgence" と読まれていました。この表で変わる `242` 行（うち実際の行は `161`）で、同じモデルによる 2 回のブラインド読解がともに行全体を正しいと判定したのは、以前は `34` 件、以後は `166` 件でした。母語話者による確認はまだありません（[出典、ライセンス、未解決の問題](../chat-abbreviations.md)）。
+- **短表現・略語・全大文字：** `90` 件上書きテーブルが非ラテン音訳失敗 **26/90**（`bonjour -> ja` 等）を `0 ms` で修正。英語略語展開（`ngl`、`idc`）で生漏れを **952/1,386 -> 0** に削減。その後さらに 50 語ほど（`idgaf`、`tysm`、`brb`）を追加し、略語だけの行は英語として読みます：単独の `wdym` はポーランド語と判定され、"fumée" と返っていました。Google が直訳してしまう英語のスラング表現 約 40 個（`he is cooked`、`no cap`）は、先に平易な言い方（`he is doomed`、`seriously`）に直します。チャットで普通の意味もある表現（`he fell off`）はそのままにします。2 回目の作業では、英語チャンネルの異なる `382,648` 行に含まれる短縮形とスラングから、略語 `58` 個、ライブ配信の用語（`sub`、`gifted`、`raid`）、そのままの単語で書くスラング（`bet`、`yapping`、`crash out`）を追加しました。いずれも行のほかの部分で意味が決まる場合にだけそう読みます。無作為に抽出した書き換え対象 `220` 行（フランス語、スペイン語、ドイツ語への翻訳 `637` 件）で、ブラインド評価者 2 名がともに行全体を正しいと判定したのは、以前は **89** 件、以後は **426** 件でした。3 回目の作業では、評価者が不合格にした行を扱いました：小文字の `w` がキー名や "with" の意味なのに "win" と読まれる（実際の行 `638` 件、残りは `52` 件）、`hard af`、`lock in`、`ik`。新しい `130` 行、翻訳 `390` 件で、2 名がともに行全体を正しいと判定したのは、以前は **127** 件、以後は **263** 件でした。先に既存のプロジェクトとコーパスを調べました（[何も流用しなかった理由](../chat-abbreviations.md#what-exists-already)）。非英語略語候補 `44` 件のうち厳格な証拠ゲートを通過したのは `2` 件のみ（ポルトガル語 `slk`、`pqp`：MQM `10.50 -> 0.72`）。その後、ポルトガル語、フランス語、オランダ語、トルコ語、ルーマニア語のチャット語 約 50 語（`vcs`、`mtn`、`gwn`、`knk`、`nush`）も、その言語だと確実な行では正式な綴りに直すようにしました：5 言語全体でテスト行 `269` 件が改善、`50` 件が悪化（[出典と除外した単語](../chat-abbreviations.md)）。全大文字叫び行（`>= 2` 語、`v1.3.0`）の小文字化は 6 言語 `170` 行で **104 改善 対 32 悪化** でした。続いて、Twitch の異なる `460,194` 行の書き方から、スペイン語、ポルトガル語、ドイツ語、ロシア語、ポーランド語で約 `140` 語（`wey`、`mlk`、`nd`、`скок`、`beka`）と、トルコ語で数語を追加しました：無作為に抽出した書き換え対象 `412` 行（英語とフランス語）で、ブラインド評価者 2 名がともに行全体を正しいと判定したのは、以前は **73** 件、以後は **208** 件で、`7` 件では 2 名とも元のままのほうを選びました。アラビア語は、測定できるほどのアラビア語チャットがなく、改善はありません。
 
 ![多軸実証スコアカード：言語別検出精度と出荷アーキテクチャ改善](../../figures/fig10_per_language_gain_matrix.png)
 *図 10：(a) 実チャット上位 16 言語（`dev`、`711` 行、`accrom-b16` 適応）および Tatoeba（`5,040` 文）の言語別スコアカード。青が高精度・大幅改善・低沈黙、赤が難関残差を示す（ヒンディー語の dev 沈黙 `61.9%` はほぼ全量がローマ字ヒングリッシュ由来）。(b) Twitch Chat Translator における 6 大エンジニアリング改善の統合インパクトマトリクス。*
@@ -465,11 +469,11 @@ Twitch の配信言語コードは中国語に対して単一の `zh` しか持�
 
 Twitch のチャット画面では、Kick には存在しない 5 つのプラットフォーム固有機構が必要です。
 
-1. **7 サーフェスと 3 つの DOM 契約（`manifest.config.ts`、`src/content/selectors.ts`）：** `content_scripts` が `www.twitch.tv/*`、`m.twitch.tv/*`、`dashboard.twitch.tv/*` に `all_frames: true` で一致するため、埋め込みプレーヤーチャット（テスト済み `8/8` 埋め込みセルすべてで `www.twitch.tv` iframe 内動作）もトップレベルページと同一にアタッチします。セレクタは (i) Twitch 標準 + BTTV/FFZ リスト、(ii) 7TV 置換仮想レンダラー（`v1.0.2` の 7TV 再描画救済を含む）、(iii) VOD/クリップリプレイリスト（リプレイループ時にクリップ `45` 行中 `42` 行がスキップされていた `v1.0.0` バグを修正）の 3 種を網羅します。
-2. **サードパーティ製エモート保護と `429`/`5xx` 耐性（`src/content/twitchApi.ts`、`v1.4.1`）：** Twitch チャンネルは **7TV**（グローバル `45`）、**BetterTTV**（グローバル `65`）、**FrankerFaceZ**（グローバル `23`）のグローバルおよびチャンネル固有集合を混在させます。TCT は `gql.twitch.tv` 経由でチャンネルの数値ルーム ID を解決し（ユーザーの Twitch ログイン Cookie は一切送信しません）、3 社のエモート集合を読み込みます。上流エモートサービスが `429` または `5xx` を返した場合、`v1.4.1` は「空」を数分キャッシュせず直近の既知エモート名を維持し、**1 分後**に再試行し、応答がない呼び出しは **20 秒**で中断します。
+1. **7 サーフェスと 4 つの DOM 契約（`manifest.config.ts`、`src/content/selectors.ts`）：** `content_scripts` が `www.twitch.tv/*`、`m.twitch.tv/*`、`dashboard.twitch.tv/*` に `all_frames: true` で一致するため、埋め込みプレーヤーチャット（テスト済み `8/8` 埋め込みセルすべてで `www.twitch.tv` iframe 内動作）もトップレベルページと同一にアタッチします。セレクタは (i) Twitch 標準 + BTTV/FFZ リスト、(ii) 7TV 置換仮想レンダラー（`v1.0.2` の 7TV 再描画救済を含む）、(iii) クリップに重ねて表示される行、(iv) VOD リプレイリスト（リプレイループ時にクリップ `45` 行中 `42` 行がスキップされていた `v1.0.0` バグを修正）の 4 種を網羅します。
+2. **サードパーティ製エモート保護と `429`/`5xx` 耐性（`src/content/twitchApi.ts`、`v1.4.1`）：** Twitch チャンネルは **7TV**（グローバル `45`）、**BetterTTV**（グローバル `65`）、**FrankerFaceZ**（グローバル `23`）のグローバルおよびチャンネル固有集合を混在させます。TCT は `gql.twitch.tv` 経由でチャンネルの数値ルーム ID を解決し（ユーザーの Twitch ログイン Cookie は一切送信しません）、3 社のエモート集合を読み込みます。上流エモートサービスが `429` または `5xx` を返した場合、`v1.4.1` は「空」を数分キャッシュせず直近の既知エモート名を維持し、そのサービスには少なくとも **1 分間**は再度問い合わせず、応答がない呼び出しは **20 秒**で中断します。
 3. **Slate コンポーザーと 7TV/BTTV Tab 共存（`src/content/compose.ts`）：** Twitch はエモートを構造化トークンとして扱う Slate リッチテキストエディタを使用しています。TCT は隣接エモート間のスペースを保持し（`v1.4.1`）、`"Other"` や手話タグ付きチャンネルで無効な言語コードを生成しないように処理し、翻訳下書きを挿入する前に 7TV/BTTV のオートコンプリートが `Tab` を消費したか確認します（`Ctrl/Cmd+Enter` とクリックは常に挿入）。
 4. **モデレーション連動削除とショートカット衛生：** モデレーターがメッセージ削除、タイムアウト、または BAN を行うと Twitch がその場でテキストを置換するため、TCT も注入済み翻訳ノードを同時に消去します。翻訳トグルは `Alt+Shift+T` を採用しています（Twitch のシアターモード `Alt+T` は使いません）。
-5. **自動 DOM ドリフト監視（`scripts/dom-drift.ts`）：** `test/e2e/twitch-dom.mjs`、`twitch-compose.mjs`、`twitch-live.mjs` と並んで、キャプチャ済みフィクスチャに対する Twitch セレクタ契約を検証します。
+5. **自動 DOM ドリフト監視（`scripts/dom-drift.ts`）：** `test/e2e/twitch-compose.mjs`、`twitch-live.mjs` と並んで、キャプチャ済みフィクスチャに対する Twitch セレクタ契約を検証します。
 
 ## 8. バンドル容量、リリース、姉妹拡張機能
 
@@ -478,21 +482,22 @@ Twitch のチャット画面では、Kick には存在しない 5 つのプラ�
 
 ### 8.1 公開 6 拡張機能 `kilworks` チャット翻訳ファミリー（`sister.txt`）
 
-[sister.txt](../../sister.txt) に記載された **バイト同一ファイル**（`pipeline.ts`、`filters.ts`、`langDetect.ts`、`streamPrior.ts`、`public/lid/st3all-lin.bin`、全 43 ロケールの `src/content/i18n/*`・`src/shared/i18n/*`、プロバイダークライアント、オプション UI）は `node scripts/sister.mjs copy <dir>` でファミリー間に同期され、すべての PR で `.github/workflows/sister.yml` が自動検証します。
+[sister.txt](../../sister.txt) に記載された **バイト同一ファイル**（`pipeline.ts`、`filters.ts`、`langDetect.ts`、`streamPrior.ts`、`public/lid/st3all-lin.bin`、43 言語のチャット用テーブル `src/content/i18n/*`、プロバイダークライアント、オプション UI の一部）は `node scripts/sister.mjs copy <dir>` でファミリー間に同期され、すべての PR で `.github/workflows/sister.yml` が自動検証します。
 
 | 公開リポジトリ（`kilworks/...`） | プラットフォーム | バージョン | ストア状況 | プラットフォーム固有設計 |
 |---|---|---|---|---|
-| **[twitch-chat-translator](https://github.com/kilworks/twitch-chat-translator)** *（本リポジトリ）* | Twitch（`www`/`m`/`dashboard.twitch.tv`） | **1.6.0** | [CWS](https://chromewebstore.google.com/detail/twitch-chat-translator/cbfmiinjkceibkpdodaegnmpbeiempib) & [AMO](https://addons.mozilla.org/firefox/addon/twitch-chat-translator-pkkls/) | 7 サーフェス（`all_frames: true`）；`gql.twitch.tv` + `7tv.io`/`BTTV`/`FFZ` API（429 キャッシュ保持）；モデレーター削除同期；7TV/BTTV に Tab 優先譲渡；`Alt+Shift+T`；Firefox `>= 128`；オプトイン GA4。 |
-| **[kick-chat-translator](https://github.com/kilworks/kick-chat-translator)** | Kick（`kick.com`） | **3.11.0** | [CWS](https://chromewebstore.google.com/detail/kick-chat-translator/nkkjmbkmacbdkboijmnhjnblcaiclhni) & [AMO](https://addons.mozilla.org/firefox/addon/kick-chat-translator/) | ライブ・VOD リプレイ；TanStack Virtual `keepAtBottom` + `2 s` ガード；7TV エモート；`Alt+T` / `Alt+W`；`all_frames: false`；Firefox `>= 128`；オプトイン GA4。 |
+| **[twitch-chat-translator](https://github.com/kilworks/twitch-chat-translator)** *（本リポジトリ）* | Twitch（`www`/`m`/`dashboard.twitch.tv`） | **1.7.0** | [CWS](https://chromewebstore.google.com/detail/twitch-chat-translator/cbfmiinjkceibkpdodaegnmpbeiempib) & [AMO](https://addons.mozilla.org/firefox/addon/twitch-chat-translator-pkkls/) | 7 サーフェス（`all_frames: true`）；`gql.twitch.tv` + `7tv.io`/`BTTV`/`FFZ` API（429 キャッシュ保持）；モデレーター削除同期；7TV/BTTV に Tab 優先譲渡；`Alt+Shift+T`；Firefox `>= 128`；オプトイン GA4。 |
+| **[kick-chat-translator](https://github.com/kilworks/kick-chat-translator)** | Kick（`kick.com`） | **3.12.0** | [CWS](https://chromewebstore.google.com/detail/kick-chat-translator/nkkjmbkmacbdkboijmnhjnblcaiclhni) & [AMO](https://addons.mozilla.org/firefox/addon/kick-chat-translator/) | ライブ・VOD リプレイ；TanStack Virtual `keepAtBottom` + `2 s` ガード；7TV エモート；`Alt+T` / `Alt+W`；`all_frames: false`；Firefox `>= 128`；オプトイン GA4。 |
 | **[douyin-chat-translator](https://github.com/kilworks/douyin-chat-translator)** | Douyin（`live.douyin.com`） | **1.0.0** | [CWS](https://chromewebstore.google.com/detail/douyin-chat-translator-by/djahhidpfdeeppcjcpmmbkjhfdkhjmia) & [AMO](https://addons.mozilla.org/firefox/addon/douyin-chat-translator/) | 仮想リスト（約 `20` 行）；ハッシュ化クラス回避；ギフト・フォロー通知スキップ；中国語ルーム固定；`followBottom.ts`；テレメトリなし；Firefox `>= 128`。 |
 | **[bilibili-chat-translator](https://github.com/kilworks/bilibili-chat-translator)** | Bilibili（`live.bilibili.com`） | **1.0.0** | [CWS](https://chromewebstore.google.com/detail/bilibili-chat-translator/eafomclgcpopmplgmhkhfbdljffolmnf) & [AMO](https://addons.mozilla.org/firefox/addon/bilibili-chat-translator/) | 通常 `#chat-items` リスト（上限 `300` 行）；`.gift-item`/`.chat-emoticon` スキップ；中国語ルーム固定；`followBottom.ts`；テレメトリなし；Firefox `>= 128`。 |
 | **[soop-chat-translator](https://github.com/kilworks/soop-chat-translator)** | SOOP（`play.sooplive.com`） | **1.0.0** | [CWS](https://chromewebstore.google.com/detail/soop-chat-translator-by-k/gadeogiimembkjpkgdbnnokgcabfcohc) & [AMO](https://addons.mozilla.org/firefox/addon/soop-chat-translator/) | `#chat_area`（上限 `200` 行）；既定韓国語ルーム；`>60 px` 見切れ対策の `followBottom.ts`；SOOP 標準翻訳を無視；テレメトリなし；Firefox `>= 128`。 |
 | **[youtube-chat-translator](https://github.com/kilworks/youtube-chat-translator)** | YouTube（`youtube.com/live_chat*`） | **1.0.0** | 手動 zip リリース | Polymer ライト DOM（`yt-live-chat-text-message-renderer` とスーパーチャット）；`#chatframe` + ポップアウト（`all_frames: true`）；`followBottom.ts`；テレメトリなし；Firefox `>= 128`。 |
 
-### 8.2 リリース年表（`v1.0.0` から `v1.6.0`：880 件超のコミット、15 リリース）
+### 8.2 リリース年表（`v1.0.0` から `v1.7.0`：1,180 件超のコミット、16 リリース）
 
 | バージョン（日付） | 主要な構造変更と厳密な実測改善 |
 |---|---|
+| **1.7.0**（`2026-12-29`） | `13` 言語のチャットスラングと略語を翻訳前に平易な言い方に直す機能（スイッチ付き。ブラインド評価者 2 名が翻訳を完全に正しいとした件数：英語 `495` 件中 `75 -> 339`、日本語・韓国語・中国語・ベトナム語・タイ語・インドネシア語 `242` 件中 `34 -> 166`、スペイン語・ポルトガル語・ドイツ語・ロシア語・ポーランド語・トルコ語 `412` 件中 `73 -> 208`）；毎秒 `10` 行でも拒否される行はなく（シミュレーションで計測、以前は 4 分間に `145` から `178` 件）、1 分あたり約 `465` 行を翻訳（以前は `385` 行）；障害で拒否された行は復旧後に再依頼；チャットが自分の言語の場合や、どのサービスも応答しない場合はバーに表示；Enter は書きかけの翻訳を待つ；日次のキャッシュ削除が行の表示を止めないように修正（`2.5` から `3.0 s -> 0.54 s`）；削除後にページで理由を質問；統計の確認は 3 日目から；クリップに重ねたチャットを再び読み取り、リプレイではメッセージの下に翻訳を表示。 |
 | **1.6.0**（`2026-12-28`） | ラテン文字で書かれたギリシャ語・ブルガリア語と、アクセント記号なしのハンガリー語・チェコ語を、本来の綴りに直してから翻訳（試作版、実際のチャット `473` 行、ブラインド評価 2 名：改善 `265`、悪化 `43`）；ポルトガル語、フランス語、オランダ語、トルコ語、ルーマニア語のチャット略語 約 `50` 語；韓国語の初声略語と日本語のチャットスラング；引き伸ばした `nooo` が文を否定に変えないように修正；入力プレビューでリンク、名前、FACEIT を保持；Twitch へのアクセスが外された場合はポップアップで通知；一時停止中に削除されたメッセージの翻訳も消去；Firefox `>= 128`。 |
 | **1.5.1**（`2026-12-25`） | 単語と同じ名前のエモート（`sleep`、`work`）があるチャンネルでも、文頭と文末の単語を保持；2 語からなるユーザー名が普通の単語の翻訳を妨げないように変更：`honeycomb`、`matchmaking`（名前と誤認される複合語は `7,928` 語中 `5,159` から `1,995` に減少）；数字で終わる名前（`Shadow7`）と隣のゲーム名は入力どおり保持。 |
 | **1.5.0**（`2026-12-25`） | チャットから誤訳を報告（旗ボタン、Discord へ）；すでに読める言語、ブロックしたユーザー、モデレーターが削除したメッセージのフィルター；伏せ字（`f1sh`）、コンマ区切り、エモート名でもブロック語を検出；名前、ゲーム名、リンク、`@名前` は文中の位置のまま保持；`12` 言語の約 `110` のスラング；外国語の笑い声で終わる `225` 行中 `196` 行を正しく判定（以前は `161`）；ローマ字の日本語はかなにして Google へ送信。 |
@@ -522,6 +527,7 @@ Twitch のチャット画面では、Kick には存在しない 5 つのプラ�
 | `api.mymemory.translated.net` | 主エンジン失敗・停滞時（`8 s`）のフォールバック | 前処理済み本文 + 任意の連絡先メール（`storage.local`） | ユーザー名、チャンネル、DeepL キー |
 | ユーザー独自の `https://` Lingva ホスト | 明示的に設定した場合のみ（既定オフ） | 前処理済み本文 | キー、メール、チャンネル |
 | `gql.twitch.tv` | Twitch チャンネル/VOD へ入ったとき（全エンジンモード） | チャンネルログイン名または VOD ID + 公開ページ Client-Id（配信言語・数値ルーム ID・プレイ中のゲームの取得用） | ユーザーの Twitch ログイン情報、メッセージ、下書き |
+| `www.twitch.tv`、またはチャットがある Twitch のホスト（トップページ） | ポップアウトや埋め込みチャットで、ページに Client-Id がない場合、上のリクエストの前 | なし：公開 Client-Id を得るために、セッションなしでページを読みます | ユーザーの Twitch ログイン情報、チャンネル、メッセージ、下書き |
 | `7tv.io`、`api.betterttv.net`、`api.frankerfacez.com` | チャンネルへ入ったとき（全エンジンモード、メモリキャッシュ） | チャンネルの数値 Twitch ルーム ID（エモート名保護用） | ユーザー識別情報、メッセージ、下書き |
 | `www.google-analytics.com` | **オプトイン時のみ**（既定オフ；Firefox `< 140` は一切送信せず） | 1 日 1 回、集計イベント 2 件（バージョン、ブラウザ、UI/翻訳先言語、7TV/BTTV/FFZ とオンデバイスの有無、エンジン/キャッシュ/エラー/スキップ件数、中央値/p95 遅延、ランダムインストール ID） | メッセージ本文、下書き、ユーザー名、チャンネル、キー |
 | `api.github.com` | **手動 zip インストール時のみ**（ストア版は呼び出さない；最大 `6 h` に 1 回） | 最新リリースタグの読み取り専用確認（ホスト権限不要） | あらゆるユーザー識別子 |
@@ -539,14 +545,16 @@ Twitch のチャット画面では、Kick には存在しない 5 つのプラ�
 
 ## 10. テスト
 
-### 10.1 オフラインブラウザゲート（`test/e2e/run-gates.mjs`）
+### 10.1 50 個のオフラインブラウザゲート（`test/e2e/run-gates.mjs`）
 
-単体テストだけでは実ブラウザの統合障害を見逃します（フォールバック連鎖切り詰めは単体テスト `620` 件を通過し、SPA ナビゲーション再スキャン無効化や非描画キャッシュヒットはそれぞれ単体テスト `621` 件を通過しました）。現在は全 PR で `typecheck + lint + test`、`build (chrome + firefox)` とブラウザゲートが走ります。ゲートは **5 台のマシンに分割**して並列実行し、1 つのチェック `browser gates (Playwright, headless)` で判定します。
+単体テストだけでは実ブラウザの統合障害を見逃します（フォールバック連鎖切り詰めは単体テスト `620` 件を通過し、SPA ナビゲーション再スキャン無効化や非描画キャッシュヒットはそれぞれ単体テスト `621` 件を通過しました）。現在は全 PR で `typecheck + lint + test`、`build (chrome + firefox)` とブラウザゲートが走ります。ゲートは **5 台のマシンに分割**（`run-gates.mjs --shard k/n`）して並列実行し、1 つのチェック `browser gates (Playwright, headless)` で判定します。
 
-- **コア機能ゲート（19）：** `extension-load`、`manual-start`、`site-access`（サイトへのアクセスの解除と復帰）、`translate-offline`、`translate-repli`（フォールバック連鎖）、`translate-recyclage`（仮想行再利用）、`translate-navigation`（SPA 再マウント）、`nav-monde`（チャンネル別一時停止分離）、`mise-a-jour` & `mise-a-jour-firefox`（タブリロードなしライブ更新）、`translate-survol`（ホバー前通信ゼロ）、`translate-reglages`（バーのライブ反映）、`translate-seventv`、`translate-cache`、`emoji-flood`、`translate-maj`、`translate-compose`、`translate-esquive`（入力欄ポップアップ回避）、`translate-override`（90 件上書きテーブル）。
-- **UI・レイアウト・RTL・アクセシビリティゲート（18）：** `snapshot`、`names`、`chip-live`、`chat-live`、`flag-surfaces`、`options-reflow`（400% ズームの設定画面）、`measure-popup`（**全 43 UI ロケール x 13 状態**で高さ `<= 600 px`・スクロールバー 0 を検証；英語 `552 px`）、`emote-survival`、`bar-live`、`compose-live`、`rtl-live`、`rtl-surfaces`、`reduced-motion`、`long-content`、`da-surfaces`、`boundaries`、`bar-panel-live`、`bar-widths`（10 幅で WCAG 2.5.8 `>= 24x24`）。
+- **コア機能ゲート（21）：** `extension-load`、`manual-start`、`slang-switch`（ポップアップとオプションで切り替えるスラングのスイッチ）、`site-access`（サイトへのアクセスの解除と復帰）、`uninstall-page`（削除後の質問）、`translate-offline`、`translate-repli`（フォールバック連鎖）、`translate-recyclage`（仮想行再利用）、`translate-navigation`（SPA 再マウント）、`nav-monde`（チャンネル別一時停止分離）、`mise-a-jour` & `mise-a-jour-firefox`（タブリロードなしライブ更新。他サイトに埋め込んだチャットも含む）、`translate-survol`（ホバー前通信ゼロ）、`translate-reglages`（バーのライブ反映）、`translate-seventv`、`translate-cache`、`emoji-flood`、`translate-maj`、`translate-compose`、`translate-esquive`（入力欄ポップアップ回避）、`translate-override`（90 件上書きテーブル）。
+- **UI・レイアウト・RTL・アクセシビリティゲート（20）：** `options-typing`（タブを閉じる直前に入力した単語、素早く入力した DeepL キー）、`snapshot`、`names`、`chip-live`、`chat-live`、`flag-surfaces`、`options-reflow`（200% と 400% ズームの設定画面）、`measure-popup`（**全 43 UI ロケール x 22 状態**で高さ `<= 600 px`、スクロールバー 0、カードからのはみ出しなし、24 px 未満の操作部品なしを検証；英語 `552 px`）、`emote-survival`、`bar-live`、`compose-live`、`rtl-live`、`rtl-surfaces`、`reduced-motion`、`long-content`、`da-surfaces`、`boundaries`、`bar-panel-live`、`bar-widths`（10 幅で WCAG 2.5.8 `>= 24x24`）、`first-day`（12 言語で、翻訳の下に空行がなく、障害中もバーの文言が欠けないこと）。
 - **静的・アセット・ストア準拠ゲート（9）：** `captures-readme`（README 用 4 枚の画像を再生成・検証）、`audit-strings`、`audit-da`、`audit-rtl`、`audit-surfaces-rtl`、`audit-selecteurs`、`audit-poids`（`2%` バンドル重量回帰ガード）、`poids-notes`（解説テーブルのツリーシェイク証明）、`audit-fiche`（全 42 ストアロケールの Chrome/AMO 文字数制限検証）。
-- **Twitch 専用ハーネス：** `test/e2e/twitch-dom.mjs`、`test/e2e/twitch-compose.mjs`、`test/e2e/twitch-live.mjs`、`scripts/dom-drift.ts`、`scripts/dom-drift-selftest.mjs`。
+- **Twitch 専用ハーネス：** `test/e2e/twitch-dom.mjs`（ほかのゲート用の行フィクスチャ）、`test/e2e/twitch-compose.mjs`、`test/e2e/twitch-live.mjs`、`scripts/dom-drift.ts`、`scripts/dom-drift-selftest.mjs`。
+
+`node test/e2e/verify-live.mjs` は、ビルド済みの拡張機能を実際のライブチャットで、ログインせず何も投稿せずに動かし、オフとオン、再読み込み、チャンネル移動、翻訳サービスの拒否を行います。結果の読み方は [.claude/skills/verify](../../.claude/skills/verify/SKILL.md) にあります。
 
 ### 10.2 本番利用テレメトリ（スナップショットおよび毎日自動更新チャート）
 
@@ -632,14 +640,13 @@ GitHub Actions に対するリリースビルド来歴証明の検証：
 gh attestation verify release/twitch-chat-translator-*-chromium.zip -R kilworks/twitch-chat-translator
 ```
 
-### オフラインブラウザゲート・Twitch ハーネス・ストアスクリーンショット生成の実行
+### 50 個のオフラインブラウザゲート・Twitch ハーネス・ストアスクリーンショット生成の実行
 
 Playwright（`1.66.1`）は意図的に `package.json` の外に置いています。`UX_KIT` に Playwright の `node_modules` を含むディレクトリを指定してください（または `npm i -D playwright` を実行）：
 
 ```bash
-node test/e2e/run-gates.mjs --headless                  # 全オフラインゲートを CPU コア並列実行
+node test/e2e/run-gates.mjs --headless                  # 全 50 オフラインゲートを CPU コア並列実行
 node test/e2e/run-gates.mjs --headless --jobs 8         # メモリ制約環境向けの並列数抑制
-node test/e2e/twitch-dom.mjs                            # Twitch DOM 契約 (標準、7TV、VOD/クリップ)
 node test/e2e/twitch-compose.mjs                        # Slate コンポーザーおよび Tab エモート優先順位
 node scripts/dom-drift-selftest.mjs                     # DOM ドリフト検出器セルフテスト
 node test/e2e/store-shots-fixture.mjs --lang=ja         # 単一ストア言語のスクリーンショット生成
@@ -671,8 +678,9 @@ node scripts/sister.mjs copy ../kick-chat-translator
 - `docs/`：[han-detection.md](../han-detection.md)、[STREAM-LEXICON.md](../STREAM-LEXICON.md)、[ROADMAP.md](../ROADMAP.md)、[HANDOFF-lang-matrix.md](../HANDOFF-lang-matrix.md)。
 - `figures/`：[data.json](../../figures/data.json)、[make_figures.py](../../figures/make_figures.py)、および描画済み図版全 11 枚（`fig0` から `fig10`）。
 - `screenshots/`：`demo.gif`、`chat.png`、`popup.png`、`compose.png`、`languages.png`。
-- `test/e2e/` & `test/audits/`：オフラインゲート、Twitch DOM/compose/live ハーネス、静的・a11y・RTL・重量監査。
+- `test/e2e/` & `test/audits/`：`50` 個のオフラインゲート、Twitch DOM/compose/live ハーネス、静的・a11y・RTL・重量監査。
 - `scripts/`：`bundle-content.ts`、`pack.ts`（決定的 zip）、`sister.mjs`、`dom-drift.ts`、`i18n-add.mjs`、`stores/`。
+- `site/uninstall/`：拡張機能を削除した理由を尋ねるページ（Kick 版と Twitch 版で共通、GitHub Pages）、回答を受け取る nginx サイト、`deploy.sh`。
 - `store/`：`42` ロケールのストア説明文、リリースノート、キーワード表。
 - ルートメタデータ：[sister.txt](../../sister.txt)（共有パス）、[CHANGELOG.md](../../CHANGELOG.md)、[PRIVACY.md](../../PRIVACY.md)、[SECURITY.md](../../SECURITY.md)、[LICENSE](../../LICENSE)。
 
