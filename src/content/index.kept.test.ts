@@ -70,6 +70,44 @@ it('writes the label of a kept line and the preview of a message again in the in
   await wait(600);
 });
 
+it('drops the words of a language left before they came', async () => {
+  vi.resetModules();
+  const replies = new Map<string, (words: string) => void>();
+  vi.stubGlobal('chrome', {
+    runtime: {
+      id: 'kt',
+      onMessage: { addListener: () => undefined },
+      getURL: (p: string) => p,
+      sendMessage: (m: { type: string; locale?: string }, reply?: (r: unknown) => void) => {
+        if (m.type === 'i18n.chat') replies.set(m.locale!, (keptDeleted) => reply?.({ type: 'i18n.chat', payload: { keptDeleted } }));
+        else reply?.(undefined);
+        return Promise.resolve(undefined);
+      },
+    },
+  });
+  history.replaceState(null, '', '/aaa');
+  document.body.innerHTML = '<div id="chat"><div class="kt-kept"><span class="kt-kept-mark">Deleted</span></div></div>';
+  await import('./index');
+  await wait(50);
+  const mark = () => {
+    const el = document.querySelector<HTMLElement>('.kt-kept-mark')!;
+    return [el.lang, el.textContent];
+  };
+  apply({ ...on, uiLang: 'fr' });
+  apply({ ...on, uiLang: 'en' });
+  replies.get('fr')!('Supprimé');
+  await wait(20);
+  expect(mark()).toEqual(['en', 'Deleted']);
+  apply({ ...on, uiLang: 'fr' });
+  apply({ ...on, uiLang: 'de' });
+  replies.get('de')!('Gelöscht');
+  replies.get('fr')!('Supprimé');
+  await wait(20);
+  expect(mark()).toEqual(['de', 'Gelöscht']);
+  vi.unstubAllGlobals();
+  await wait(600);
+});
+
 const row = (user: string, text: string): string => nativeRow(text, user);
 const chat = (...rows: string[]): string => nativeChat(rows.join(''));
 const markDeleted = (el: Element): void => {
