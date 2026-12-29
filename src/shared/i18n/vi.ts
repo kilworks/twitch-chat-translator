@@ -292,4 +292,6 @@ export const vi: Record<string, string> = {
   "Reload": "Tải lại",
   "Access to Twitch is temporary in this tab.": "Quyền truy cập Twitch trong tab này chỉ là tạm thời.",
   "A Twitch chat inside another site's page needs a reload.": "Chat Twitch nằm trong trang của một trang web khác cần được tải lại.",
+  "Translate slang": "Dịch tiếng lóng",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "Tiếng lóng và từ viết tắt được viết lại bằng từ dễ hiểu trước: \"tysm for the sub\" được đọc là \"cảm ơn rất nhiều vì đã đăng ký\". Khi tắt, tin nhắn được dịch đúng như đã gõ.",
 };

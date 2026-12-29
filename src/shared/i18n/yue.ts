@@ -321,4 +321,6 @@ export const yue: Record<string, string> = {
   "Reload": "重新載入",
   "Access to Twitch is temporary in this tab.": "呢個分頁對 Twitch 嘅存取權係暫時嘅。",
   "A Twitch chat inside another site's page needs a reload.": "嵌喺其他網站頁面入面嘅 Twitch 聊天室要重新載入。",
+  "Translate slang": "翻譯潮語",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "潮語同縮寫會先寫成易明嘅字：「tysm for the sub」會讀成「好多謝你訂閱」。熄咗嘅話，訊息會照原文翻譯。",
 };
