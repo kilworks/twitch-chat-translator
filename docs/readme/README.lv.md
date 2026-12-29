@@ -122,7 +122,7 @@ angļu · franču · spāņu · portugāļu · portugāļu (Brazīlija) · vācu
 
 ## Privātums
 
-Nekāda konta, neviena mana servera un nekādas analīzes, ja vien neizvēlaties ikdienas anonīmu skaitu, kas tiek nosūtīts pakalpojumam Google Analytics (izmantotie dzinēji, kļūdas, ātrums, nekad jūsu ziņojumi, vārdi vai kanāli). Čata ziņas un tavs melnraksts, kamēr ir ieslēgts rakstāmās ziņas priekšskatījums, nonāk tikai pie tevis izvēlētā tulkošanas pakalpojuma un
+Konta nav, un paplašinājums nesazinās ne ar vienu manu serveri. Ja to noņemsiet, lapa pajautās, kāpēc: atbilde ir brīvprātīga un anonīma. Nekādas analīzes, ja vien neizvēlaties ikdienas anonīmu skaitu, kas tiek nosūtīts pakalpojumam Google Analytics (izmantotie dzinēji, kļūdas, ātrums, nekad jūsu ziņojumi, vārdi vai kanāli). Čata ziņas un tavs melnraksts, kamēr ir ieslēgts rakstāmās ziņas priekšskatījums, nonāk tikai pie tevis izvēlētā tulkošanas pakalpojuma un
 nekur citur, bet tulkošanas ierīcē režīmā pat ne tur. Lai uzzinātu kanāla valodu, tā vaicā Twitch pēc kanāla
 pārraides valodas un id, un lai emocijzīmju nosaukumi neiekļūtu tulkojumos, tā vaicā 7TV, BetterTTV un FrankerFaceZ pēc
 kanāla emocijzīmju nosaukumiem, kas tiem pasaka kanāla id un neko citu. Veikalā uzstādīta kopija neveic nekādus citus

@@ -124,7 +124,7 @@ El xat es tradueix a qualsevol d'ells, i la interfície de l'extensió està dis
 
 ## Privadesa
 
-Cap compte, cap servidor meu i cap anàlisi, tret que opteu per un recompte anònim diari enviat a Google Analytics (motors utilitzats, errors, velocitat, mai els vostres missatges, noms o canals). Els missatges del xat, i el teu esborrany mentre la vista prèvia d'escriptura és activa, van al servei de traducció que has
+No hi ha cap compte, i l'extensió no es comunica amb cap servidor meu. Si la suprimiu, una pàgina pregunta per què: respondre és opcional i anònim. Cap anàlisi, tret que opteu per un recompte anònim diari enviat a Google Analytics (motors utilitzats, errors, velocitat, mai els vostres missatges, noms o canals). Els missatges del xat, i el teu esborrany mentre la vista prèvia d'escriptura és activa, van al servei de traducció que has
 triat i a cap altre lloc, i en mode dispositiu ni tan sols allà. Per conèixer l'idioma del canal pregunta a Twitch l'idioma
 d'emissió i l'id del canal, i per mantenir els noms dels emotes fora de les traduccions pregunta a 7TV, BetterTTV i
 FrankerFaceZ els noms dels emotes del canal, cosa que els diu l'id del canal i res més. Una còpia instal·lada des d'una

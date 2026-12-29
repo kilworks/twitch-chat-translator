@@ -124,7 +124,7 @@ La chat si traduce in ognuna di queste, e l'interfaccia dell'estensione è dispo
 
 ## Privacy
 
-Nessun account, nessun mio server e nessuna analisi a meno che non accetti un conteggio anonimo giornaliero inviato a Google Analytics (motori utilizzati, errori, velocità, mai i tuoi messaggi, nomi o canali). I messaggi della chat, e la tua bozza finché l'anteprima di scrittura è attiva, vanno al provider di
+Non c'è nessun account e l'estensione non parla con nessun server mio. Se la rimuovi, una pagina ti chiede perché: la risposta è facoltativa e anonima. Nessuna analisi a meno che non accetti un conteggio anonimo giornaliero inviato a Google Analytics (motori utilizzati, errori, velocità, mai i tuoi messaggi, nomi o canali). I messaggi della chat, e la tua bozza finché l'anteprima di scrittura è attiva, vanno al provider di
 traduzione che hai scelto e da nessun'altra parte, e in modalità sul dispositivo nemmeno lì. Per conoscere la
 lingua del canale chiede a Twitch la lingua di trasmissione e l'id del canale, e per tenere i nomi delle emote
 fuori dalle traduzioni chiede a 7TV, BetterTTV e FrankerFaceZ i nomi delle emote del canale, il che dice loro

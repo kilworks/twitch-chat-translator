@@ -124,7 +124,7 @@ De chat wordt naar elk van deze talen vertaald, en de interface van de extensie 
 
 ## Privacy
 
-Geen account, geen server van mij en geen analyses tenzij u zich aanmeldt voor een dagelijkse anonieme telling die naar Google Analytics wordt verzonden (gebruikte motoren, fouten, snelheid, nooit uw berichten, namen of kanalen). Chatberichten, en je concept zolang de voorvertoning bij het typen aanstaat, gaan naar de vertaalaanbieder die
+Er is geen account en de extensie praat met geen enkele server van mij. Als je de extensie verwijdert, vraagt een pagina waarom: antwoorden is vrijwillig en anoniem. Geen analyses tenzij u zich aanmeldt voor een dagelijkse anonieme telling die naar Google Analytics wordt verzonden (gebruikte motoren, fouten, snelheid, nooit uw berichten, namen of kanalen). Chatberichten, en je concept zolang de voorvertoning bij het typen aanstaat, gaan naar de vertaalaanbieder die
 je hebt gekozen en nergens anders heen, en in de modus op het apparaat zelfs daar niet. Om de taal van het kanaal te
 kennen vraagt hij Twitch om de uitzendtaal en de id van het kanaal, en om emotenamen buiten de vertalingen te
 houden vraagt hij 7TV, BetterTTV en FrankerFaceZ om de emotenamen van het kanaal, wat hun alleen de id van dat

@@ -125,7 +125,7 @@ Chatul se traduce în oricare dintre ele, iar interfața extensiei însăși est
 
 ## Confidențialitate
 
-Niciun cont, nici un server de-al meu și nicio analiză, cu excepția cazului în care vă înscrieți pentru un număr anonim zilnic trimis către Google Analytics (motoare utilizate, erori, viteză, niciodată mesajele, numele sau canalele dvs.). Mesajele din chat, și ciorna ta cât timp previzualizarea la scriere e pornită, merg la serviciul de traducere ales de tine și
+Nu există cont, iar extensia nu vorbește cu niciun server al meu. Dacă o eliminați, o pagină vă întreabă de ce: răspunsul este opțional și anonim. Nicio analiză, cu excepția cazului în care vă înscrieți pentru un număr anonim zilnic trimis către Google Analytics (motoare utilizate, erori, viteză, niciodată mesajele, numele sau canalele dvs.). Mesajele din chat, și ciorna ta cât timp previzualizarea la scriere e pornită, merg la serviciul de traducere ales de tine și
 nicăieri altundeva, iar în modul pe dispozitiv nici acolo. Ca să afle limba canalului, întreabă Twitch care e limba
 de transmisie și id-ul canalului, iar ca să țină numele emote-urilor în afara traducerilor, întreabă 7TV, BetterTTV
 și FrankerFaceZ numele emote-urilor canalului, ceea ce le spune id-ul acelui canal și nimic altceva. O copie instalată dintr-un magazin nu face nicio altă

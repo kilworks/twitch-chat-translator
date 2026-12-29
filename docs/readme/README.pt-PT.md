@@ -124,7 +124,7 @@ O chat é traduzido para qualquer um deles, e a interface da própria extensão 
 
 ## Privacidade
 
-Nenhuma conta, nenhum servidor meu e nenhuma análise, a menos que opte por uma contagem anónima diária enviada para o Google Analytics (mecanismos utilizados, erros, velocidade, nunca as suas mensagens, nomes ou canais). As mensagens do chat, e o teu rascunho enquanto a pré-visualização ao escrever está ativa, vão para o
+Não há conta, e a extensão não comunica com nenhum servidor meu. Se a removeres, uma página pergunta porquê: responder é opcional e anónimo. Nenhuma análise, a menos que opte por uma contagem anónima diária enviada para o Google Analytics (mecanismos utilizados, erros, velocidade, nunca as suas mensagens, nomes ou canais). As mensagens do chat, e o teu rascunho enquanto a pré-visualização ao escrever está ativa, vão para o
 fornecedor de tradução que escolheste e para mais lado nenhum, e no modo no dispositivo nem aí. Para saber o
 idioma do canal, pergunta à Twitch o idioma de transmissão e o id do canal, e para manter os nomes dos emotes fora
 das traduções, pergunta ao 7TV, ao BetterTTV e ao FrankerFaceZ os nomes dos emotes do canal, o que lhes diz o id

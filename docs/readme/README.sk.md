@@ -123,7 +123,7 @@ Chat sa dá preložiť do ktoréhokoľvek z nich a rozhranie samotného rozšír
 
 ## Súkromie
 
-Žiadny účet, žiadny môj server a žiadne analýzy, pokiaľ sa neprihlásite do denného anonymného počítania odosielaného do služby Google Analytics (použité motory, chyby, rýchlosť, nikdy nie vaše správy, mená alebo kanály). Správy z chatu a tvoj koncept, kým je zapnutý náhľad pri písaní, idú k poskytovateľovi prekladu, ktorého si
+Neexistuje žiadny účet a rozšírenie nekomunikuje so žiadnym mojím serverom. Ak ho odstránite, stránka sa opýta prečo: odpoveď je dobrovoľná a anonymná. Žiadne analýzy, pokiaľ sa neprihlásite do denného anonymného počítania odosielaného do služby Google Analytics (použité motory, chyby, rýchlosť, nikdy nie vaše správy, mená alebo kanály). Správy z chatu a tvoj koncept, kým je zapnutý náhľad pri písaní, idú k poskytovateľovi prekladu, ktorého si
 vybral, a nikam inam, a v režime v zariadení ani tam nie. Aby zistila jazyk kanála, pýta sa Twitchu na jazyk
 vysielania a id kanála, a aby sa názvy emotov nedostali do prekladov, pýta sa 7TV, BetterTTV a FrankerFaceZ na
 názvy emotov kanála, čím im povie id toho kanála a nič iné. Kópia nainštalovaná z obchodu nerobí žiadne iné

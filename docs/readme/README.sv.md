@@ -123,7 +123,7 @@ Chatten översätts till vilket som helst av dem, och tilläggets eget gränssni
 
 ## Integritet
 
-Inget konto, ingen min server och ingen analys om du inte väljer att få en daglig anonym räkning som skickas till Google Analytics (använda motorer, fel, hastighet, aldrig dina meddelanden, namn eller kanaler). Chattmeddelanden, och ditt utkast medan förhandsvisningen är på, går till den översättningstjänst du valt och
+Det finns inget konto, och tillägget pratar inte med någon server som tillhör mig. Om du tar bort det frågar en sida varför: svaret är frivilligt och anonymt. Ingen analys om du inte väljer att få en daglig anonym räkning som skickas till Google Analytics (använda motorer, fel, hastighet, aldrig dina meddelanden, namn eller kanaler). Chattmeddelanden, och ditt utkast medan förhandsvisningen är på, går till den översättningstjänst du valt och
 ingen annanstans, och i läget på enheten inte ens dit. För att veta kanalens språk frågar det Twitch om kanalens
 sändningsspråk och id, och för att hålla emotenamn utanför översättningarna frågar det 7TV, BetterTTV och
 FrankerFaceZ om kanalens emotenamn, vilket talar om för dem kanalens id och inget annat. En kopia installerad från en butik gör inga andra
