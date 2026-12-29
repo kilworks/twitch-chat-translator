@@ -23,7 +23,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LISTINGS, chromeCode } from './languages.mjs';
-import { justificationField, justificationTexts, notKept, saveConfirmed } from './privacy-form.mjs';
+import { justificationField, justificationTexts, notKept, pageProblem, saveConfirmed } from './privacy-form.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 // CWS_PROFILE: an already signed-in dashboard profile (one publisher account serves both products).
@@ -59,12 +59,15 @@ export class Cdp {
     if (!PORT) throw new Error('no debug browser known: run `launch` first');
     const targets = await (await fetch(`http://127.0.0.1:${PORT}/json`)).json();
     let t = targets.find((x) => x.type === 'page' && x.url.includes(urlPart));
-    if (!t) t = await (await fetch(`http://127.0.0.1:${PORT}/json/new?${encodeURIComponent(EDIT_URL)}`, { method: 'PUT' })).json();
+    const fresh = !t;
+    if (fresh) t = await (await fetch(`http://127.0.0.1:${PORT}/json/new?${encodeURIComponent(EDIT_URL)}`, { method: 'PUT' })).json();
     const cdp = new Cdp(t.webSocketDebuggerUrl);
     await cdp.ready;
     // A tab left in the background takes no synthetic clicks: verify opened no
     // menu at all once the person had switched to another tab after paste.
     await cdp.send('Page.bringToFront');
+    // A tab just opened is still loading: read at once, it looks empty.
+    if (fresh) await sleep(7000);
     return cdp;
   }
   constructor(wsUrl) {
@@ -149,7 +152,6 @@ const SURVEY = `(() => {
   return {
     url: location.href,
     title: document.title,
-    signIn: /accounts\\.google\\.com/.test(location.href),
     textareas: [...document.querySelectorAll('textarea')].filter(vis).map((t) => ({ label: label(t), len: t.value.length, head: t.value.slice(0, 50) })),
     combos: [...document.querySelectorAll('select, [role=combobox], [role=listbox], [aria-haspopup=listbox], [aria-haspopup=true]')].filter(vis).map((c) => ({ tag: c.tagName, label: label(c), text: c.textContent.trim().slice(0, 50) })),
     buttons: [...new Set([...document.querySelectorAll('button, [role=button]')].filter(vis).map((b) => (b.getAttribute('aria-label') || b.textContent).trim().slice(0, 40)).filter(Boolean))].slice(0, 40),
@@ -163,20 +165,36 @@ const SURVEY = `(() => {
  */
 const pageUrl = (tab = 'edit') => (tab === 'edit' ? EDIT_URL : `${EDIT_URL}/${tab}`);
 
+/** Exit 3: the browser shows no answer, which must never read as one. */
+function refuse(reason) {
+  console.error(reason);
+  process.exit(3);
+}
+
+/** Every command that reads the dashboard passes here first. */
+async function mustAnswer(cdp, under) {
+  const problem = pageProblem(await cdp.eval(`({ url: location.href, text: document.body?.innerText ?? '' })`), under);
+  if (problem) refuse(problem);
+}
+
+/** Load a page of the item, unless `keep` accepts the address already shown, and make sure it is an answer. */
+async function goTo(cdp, url, keep = () => false) {
+  if (!keep(await cdp.eval('location.href'))) {
+    await cdp.send('Page.navigate', { url });
+    await sleep(7000);
+  }
+  await mustAnswer(cdp, url);
+}
+
+/** What the store API says of the item: it needs no signed-in browser. */
+const apiStatus = () => spawnSync(process.execPath, [path.join(ROOT, 'scripts/stores/cws.mjs'), 'status'], { encoding: 'utf8' });
+
 async function inspect(tab = 'edit') {
   const cdp = await Cdp.open();
-  const here = await cdp.eval('location.href');
-  if (!here.startsWith(pageUrl(tab))) {
-    await cdp.send('Page.navigate', { url: pageUrl(tab) });
-    await sleep(6000);
-  }
+  await goTo(cdp, pageUrl(tab), (here) => here.startsWith(pageUrl(tab)));
   const info = await cdp.eval(SURVEY);
   console.log(JSON.stringify(info, null, 1));
   cdp.close();
-  if (info.signIn) {
-    console.error('Google is asking for a sign-in: do it by hand in that window, then run inspect again.');
-    process.exit(3);
-  }
 }
 
 /**
@@ -300,24 +318,18 @@ async function paste(dry) {
   // A draft in review is frozen: every field types, nothing sticks, and the
   // read-back fails in all languages (3.1.0, 42/42). Ask the API first.
   if (!dry) {
-    const st = spawnSync(process.execPath, [path.join(ROOT, 'scripts/stores/cws.mjs'), 'status'], { encoding: 'utf8' });
+    const st = apiStatus();
     if (/"state":\s*"(PENDING_REVIEW|IN_REVIEW)"/.test(st.stdout)) {
       console.error('A submission is in review and the draft is locked: node scripts/stores/cws.mjs cancel, then paste, then cws.mjs publish.');
       process.exit(5);
     }
   }
   const cdp = await Cdp.open();
-  const here = await cdp.eval('location.href');
-  if (/accounts\.google\.com/.test(here)) throw new Error('Google is asking for a sign-in: do it by hand, then rerun.');
-  if (here.split(/[?#]/)[0] !== EDIT_URL) {
-    await cdp.send('Page.navigate', { url: EDIT_URL });
-    await sleep(6000);
-  }
+  await goTo(cdp, EDIT_URL, (here) => here.split(/[?#]/)[0] === EDIT_URL);
   const found = await cdp.eval(LOCATE);
   console.log(`page: description ${found.desc ? 'found' : 'MISSING'}, language picker ${found.picker ?? 'MISSING'}, save ${found.save ?? 'MISSING'}`);
   if (!found.desc || !found.picker || !found.save) {
-    console.error('Not every piece was found: run inspect and adjust LOCATE before writing anything.');
-    process.exit(4);
+    refuse('Not every piece was found: run inspect and adjust LOCATE before writing anything.');
   }
   const done = [];
   const failed = [];
@@ -364,10 +376,9 @@ async function verify() {
   const dir = path.join(ROOT, 'store/chrome/description');
   const langs = fs.readdirSync(dir).filter((f) => f.endsWith('.txt')).map((f) => f.slice(0, -4));
   const cdp = await Cdp.open();
-  await cdp.send('Page.navigate', { url: EDIT_URL });
-  await sleep(7000);
+  await goTo(cdp, EDIT_URL);
   const found = await cdp.eval(LOCATE);
-  if (!found.desc || !found.picker) throw new Error('listing page not as expected: run inspect');
+  if (!found.desc || !found.picker) refuse('No description field or language picker: it is not the listing page. Run inspect.');
   const same = [];
   const differ = [];
   for (const lang of langs) {
@@ -395,6 +406,8 @@ async function verify() {
  */
 async function why() {
   const cdp = await Cdp.open();
+  // Any tab of the item stays open: it may hold text not saved yet.
+  await goTo(cdp, EDIT_URL, (here) => here.startsWith(EDIT_URL));
   const at = await cdp.eval(`(() => {
     const b = [...document.querySelectorAll('button, [role=button]')].find((e) => /pourquoi ne puis-je pas|why can.t i submit/i.test(e.textContent));
     if (!b) return null;
@@ -402,6 +415,7 @@ async function why() {
     return true;
   })()`);
   if (!at) {
+    if (!(await cdp.eval(LOCATE)).desc) refuse('No "why can not I submit" button, and no listing form either: this page says nothing about the draft. Run inspect.');
     console.log('no "why can not I submit" button: the dashboard sees nothing blocking');
     cdp.close();
     return;
@@ -413,9 +427,10 @@ async function why() {
       .filter((e) => e.getClientRects().length).map((e) => e.innerText.trim()).filter(Boolean);
     return box.length ? box : [document.body.innerText.slice(0, 0)];
   })()`);
-  console.log(said.join('\\n---\\n') || '(no panel text found)');
   await cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
   await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+  if (!said.join('')) refuse('The "why can not I submit" button is there, but its panel showed no text: the reason was not read.');
+  console.log(said.join('\n---\n'));
   cdp.close();
 }
 
@@ -471,8 +486,7 @@ async function saveDraft(cdp) {
 async function justify(dry) {
   const { byName, host } = justificationFile();
   const cdp = await Cdp.open();
-  await cdp.send('Page.navigate', { url: pageUrl('privacy') });
-  await sleep(6000);
+  await goTo(cdp, pageUrl('privacy'));
   // Mark each justification field with the permission it belongs to.
   const NAMES_JS = JSON.stringify(Object.keys(byName));
   const fields = await cdp.eval(`(() => {
@@ -488,6 +502,7 @@ async function justify(dry) {
     }
     return out;
   })()`);
+  if (!Object.keys(fields).length) refuse('No justification field on the page: it is not the Privacy tab. Run inspect privacy.');
   const want = { ...Object.fromEntries(Object.keys(fields).filter((n) => n !== 'host' && byName[n]).map((n) => [n, byName[n]])), host };
   const todo = Object.keys(want).filter((n) => n in fields && fields[n].trim() !== want[n].trim());
   const missing = Object.keys(fields).filter((n) => !(n in want));
@@ -526,8 +541,7 @@ async function justify(dry) {
   const confirmation = await saveDraft(cdp);
   console.log(`save: ${confirmation || 'no confirmation seen in 30s'}`);
   // Read back from the server, not from the field just typed into.
-  await cdp.send('Page.navigate', { url: pageUrl('privacy') });
-  await sleep(6000);
+  await goTo(cdp, pageUrl('privacy'));
   const after = await cdp.eval(`(() => {
     const NAMES = ${NAMES_JS};
     const out = {};
@@ -548,9 +562,9 @@ async function justify(dry) {
 /** Read-only: the dashboard's own links, so no tab URL is guessed. */
 async function links() {
   const cdp = await Cdp.open();
-  await cdp.send('Page.navigate', { url: EDIT_URL });
-  await sleep(6000);
+  await goTo(cdp, EDIT_URL);
   const found = await cdp.eval(`[...document.querySelectorAll('a[href]')].filter((a) => a.getClientRects().length && a.href.includes('/devconsole/')).map((a) => a.textContent.trim().slice(0, 40) + ' -> ' + a.getAttribute('href'))`);
+  if (!found.length) refuse('No dashboard link on the page: it is not the listing page. Run inspect.');
   console.log([...new Set(found)].join('\n'));
   cdp.close();
 }
@@ -561,19 +575,31 @@ async function links() {
  * a listing change the dashboard kept the button live and kilworks had to click it.
  */
 async function status() {
+  const api = apiStatus();
+  console.log(`API: ${(api.stdout + api.stderr).trim()}`);
+  if (api.status !== 0) process.exitCode = 1;
   const cdp = await Cdp.open();
-  await cdp.send('Page.navigate', { url: `${EDIT_URL}/status` });
-  await sleep(6000);
-  const said = await cdp.eval(`document.body.innerText.split('\\n').map((l) => l.trim()).filter((l) => /examen|review|attente|publi|brouillon|draft|refus|rejet/i.test(l)).slice(0, 10)`);
-  console.log('Etat:', said.join(' | ') || '(nothing about review on the page)');
+  await goTo(cdp, `${EDIT_URL}/status`);
+  // The menu and the buttons say "Publisher" or "Submit for review" on every tab: that is no state.
+  const said = await cdp.eval(`(() => {
+    const texts = [];
+    const walk = document.createTreeWalker(document.body, 4);
+    while (walk.nextNode()) {
+      const e = walk.currentNode.parentElement;
+      if (e.getClientRects().length && !e.closest('nav, a, button, [role=button], script, style')) texts.push(walk.currentNode.data.trim());
+    }
+    return texts.filter((l) => /examen|review|attente|publi|brouillon|draft|refus|rejet/i.test(l)).slice(0, 10);
+  })()`);
+  if (!said.length) refuse('The status tab says nothing about a review: the dashboard gave no answer, trust the API state above. Run inspect status.');
+  console.log('Etat:', said.join(' | '));
   // The button lives on the listing page, not on the status tab.
-  await cdp.send('Page.navigate', { url: EDIT_URL });
-  await sleep(6000);
+  await goTo(cdp, EDIT_URL);
   const button = await cdp.eval(`(() => {
     const b = [...document.querySelectorAll('button, [role=button]')].find((e) => /envoyer pour examen|submit for review/i.test(e.textContent));
     if (!b) return 'absent';
     return b.disabled || b.getAttribute('aria-disabled') === 'true' ? 'greyed out' : 'LIVE: the draft is not submitted';
   })()`);
+  if (button === 'absent' && !(await cdp.eval(LOCATE)).desc) refuse('No "Envoyer pour examen" button, and no listing form either: this page says nothing about the draft. Run inspect.');
   console.log('"Envoyer pour examen":', button);
   cdp.close();
 }
@@ -592,6 +618,7 @@ async function create(zip) {
     await cdp.send('Page.navigate', { url: home });
     await sleep(6000);
   }
+  await mustAnswer(cdp, home);
   const clicked = await cdp.eval(`(() => {
     // The button's words can sit in aria-label only, its text being an icon ligature.
     const b = [...document.querySelectorAll('button, [role=button], a')].find((e) => /Ajouter un .l.ment|Add new item|New item/i.test((e.getAttribute('aria-label') ?? '') + ' ' + e.textContent) && e.getClientRects().length);
@@ -633,14 +660,14 @@ async function create(zip) {
  */
 async function assets() {
   const cdp = await Cdp.open();
-  await cdp.send('Page.navigate', { url: pageUrl('edit') });
-  await sleep(7000);
+  await goTo(cdp, pageUrl('edit'));
   const blocks = await cdp.eval(`(() => [...document.querySelectorAll('input[type=file]')].map((inp, i) => {
     inp.setAttribute('data-kt-file', String(i));
     let n = inp, text = '';
     for (let d = 0; n && d < 8 && text.length < 40; d++, n = n.parentElement) text = (n.innerText || '').trim();
     return { i, accept: inp.accept, multiple: inp.multiple, text: text.replace(/\\s+/g, ' ').slice(0, 120) };
   }))()`);
+  if (!blocks.length) refuse('No file input on the page: it is not the listing form. Run inspect.');
   console.log(JSON.stringify(blocks, null, 1));
   const img = (f) => path.join(ROOT, 'store/chrome/images', f);
   const shots = fs.readdirSync(path.join(ROOT, 'store/chrome/images')).filter((f) => /^0\d.*\.png$/.test(f)).sort().map(img);
@@ -726,9 +753,9 @@ const PRIVACY_URL = 'https://raw.githubusercontent.com/kilworks/twitch-chat-tran
  */
 async function privacy(surveyOnly) {
   const cdp = await Cdp.open();
-  await cdp.send('Page.navigate', { url: pageUrl('privacy') });
-  await sleep(7000);
+  await goTo(cdp, pageUrl('privacy'));
   const fields = await cdp.eval(PRIVACY_SURVEY);
+  if (!fields.length) refuse('No field on the page: it is not the Privacy tab. Run inspect privacy.');
   if (surveyOnly) {
     console.log(JSON.stringify(fields.map(({ value: _, ...f }) => f), null, 1));
     cdp.close();
@@ -770,8 +797,7 @@ async function privacy(surveyOnly) {
   } else console.log('no privacy URL field');
   await sleep(1000);
   console.log(`save: ${(await saveDraft(cdp)) || 'no confirmation seen in 30s'}`);
-  await cdp.send('Page.navigate', { url: pageUrl('privacy') });
-  await sleep(7000);
+  await goTo(cdp, pageUrl('privacy'));
   const after = await cdp.eval(PRIVACY_SURVEY);
   cdp.close();
   // From the server, one by one: counting filled fields called a refused save a success.
