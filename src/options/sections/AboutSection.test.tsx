@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'preact';
+import { act } from 'preact/test-utils';
+import { defaultSettings } from '~/shared/settings';
 import { AboutSection } from './AboutSection';
 import { GITHUB_REPO, KICK_EXTENSION_URLS } from '~/shared/constants';
 
@@ -55,5 +57,29 @@ describe('About tab, links', () => {
     const hrefs = [...mount('chrome-extension://abc/').querySelectorAll<HTMLAnchorElement>('a')].map((a) => a.href);
     for (const r of ['kct-detection-langue', 'twitch-chat-translator-request', 'kick-translator-research'])
       expect(hrefs).toContain(`https://github.com/kilworks/${r}`);
+  });
+});
+
+describe('About tab, usage statistics in Firefox', () => {
+  it.each([
+    ['refused', () => Promise.resolve(false)],
+    ['not asked at all', () => Promise.reject(new Error('no user gesture'))],
+  ])('says off again when Firefox\'s own question is %s', async (_, request) => {
+    vi.stubGlobal('chrome', {
+      runtime: { getURL: () => 'moz-extension://abc/', getManifest: () => ({ version: '1.0.0' }) },
+      permissions: { getAll: () => Promise.resolve({ data_collection: [] }), request },
+    });
+    const onPatch = vi.fn();
+    host = document.createElement('div');
+    document.body.appendChild(host);
+    await act(async () => render(<AboutSection settings={defaultSettings()} onPatch={onPatch} />, host!));
+    const box = await vi.waitFor(() => {
+      const found = host!.querySelector<HTMLInputElement>('[role="switch"]');
+      expect(found).not.toBeNull();
+      return found!;
+    });
+    await act(async () => box.click());
+    expect(onPatch).not.toHaveBeenCalled();
+    await vi.waitFor(() => expect(box.checked).toBe(false));
   });
 });
