@@ -26,7 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - "i gtg see you tomorrow" was read as "I must go see you tomorrow".
 - A small "w" inside an English sentence was read as a win: "come chat w me" is now "with me", and "max w first" stays a key. "She milked a goat" is about the animal again, and a site, a name, a command or an emote that holds an abbreviation is left alone.
 - Enter, or a click on the site's send button, while the translation was still being written into the box sent the line untranslated. Both are now held until the write answers, three seconds at most.
-- A translation that took longer than that to reach the box was written there all the same, over whatever you had typed since. It is now dropped the moment you change the text, and after three seconds it is copied instead, with a notice.
+- A translation that took longer than that to reach the box was written there all the same, over whatever you had typed since. It is now dropped the moment you change the words, and after three seconds it is copied instead, with a notice.
 - A translation written just before those three seconds were up could also be copied over your clipboard for nothing.
 - One Ctrl+Z after a translation was inserted emptied the box, your draft gone with it.
 - Behind a name nobody in the chat has, the Twitch list that says there is no match stayed open and the preview never came.

@@ -205,9 +205,16 @@ export class ComposeController {
     this.seq.next(); // an answer on its way may be in a language left behind before the next start
     this.asking = undefined;
     this.forgetOpenWord();
+    this.abandon();
     this.detachComposer();
     unmountComposePreview();
     unmountLangChip();
+  }
+
+  /** The box is left: a write still on its way to it is dropped, and holds nothing in the next one. */
+  private abandon(): void {
+    abandonWrite();
+    this.writing = undefined;
   }
 
   private forgetOpenWord(): void {
@@ -348,8 +355,7 @@ export class ComposeController {
     // The site may wipe the panel and keep the box: a word open there is still open.
     if (composer !== this.composer) {
       this.forgetOpenWord();
-      abandonWrite();
-      this.writing = undefined;
+      this.abandon();
     }
     this.detachComposer();
     this.composer = composer;
