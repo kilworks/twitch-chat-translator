@@ -7,7 +7,7 @@
  * `beforeinput` over a DOM selection depends on Slate having synced that selection, which it
  * does on an async `selectionchange`. So the editor is reached through the React tree and
  * written through its own API: the whole document selected, then `editor.insertText`, which
- * replaces an expanded selection in one operation. Emote names stay words: Twitch sends
+ * replaces an expanded selection. Emote names stay words: Twitch sends
  * emotes as text and draws them from the words.
  *
  * Returns false when no editor is reachable, so the caller falls back to a DOM write.
@@ -18,7 +18,6 @@ export function ecrireDansSlate(text: string): boolean {
   type Editor = {
     children: SlateNode[];
     selection: { anchor: Point; focus: Point } | null;
-    apply(op: unknown): void;
     insertText(t: string): void;
   };
   const el = document.querySelector('[data-kt-composer]') ?? document.querySelector('[data-slate-editor]');
@@ -45,11 +44,9 @@ export function ecrireDansSlate(text: string): boolean {
   const first = leaves[0];
   const last = leaves[leaves.length - 1];
   if (!first || !last) return false;
-  editor.apply({
-    type: 'set_selection',
-    properties: editor.selection,
-    newProperties: { anchor: { path: first.path, offset: 0 }, focus: { path: last.path, offset: last.len } },
-  });
+  // Set, not applied: applied, it is a pending operation, and Twitch's undo history then adds the
+  // write to the batch of the typing before it. One Ctrl+Z emptied the box, the draft gone with it.
+  editor.selection = { anchor: { path: first.path, offset: 0 }, focus: { path: last.path, offset: last.len } };
   editor.insertText(text);
   return true;
 }
