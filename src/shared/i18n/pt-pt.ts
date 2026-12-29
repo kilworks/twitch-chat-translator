@@ -292,4 +292,6 @@ export const pt_pt: Record<string, string> = {
   "Reload": "Recarregar",
   "Access to Twitch is temporary in this tab.": "O acesso à Twitch é temporário neste separador.",
   "A Twitch chat inside another site's page needs a reload.": "Um chat da Twitch dentro da página de outro site precisa de ser recarregado.",
+  "Translate slang": "Traduzir calão",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "O calão e as abreviaturas são primeiro escritos em palavras claras: «tysm for the sub» lê-se como «muito obrigado pela subscrição». Se estiver desativado, as mensagens são traduzidas tal como foram escritas.",
 };

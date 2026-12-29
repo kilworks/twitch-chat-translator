@@ -292,4 +292,6 @@ export const th: Record<string, string> = {
   "Reload": "โหลดใหม่",
   "Access to Twitch is temporary in this tab.": "การเข้าถึง Twitch ในแท็บนี้เป็นแบบชั่วคราว",
   "A Twitch chat inside another site's page needs a reload.": "แชท Twitch ที่อยู่ในหน้าของเว็บไซต์อื่นต้องโหลดใหม่",
+  "Translate slang": "แปลสแลง",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "สแลงและตัวย่อจะถูกเขียนเป็นคำธรรมดาก่อน: \"tysm for the sub\" อ่านเป็น \"ขอบคุณมากสำหรับการสมัครสมาชิก\" เมื่อปิด ข้อความจะถูกแปลตามที่พิมพ์",
 };
