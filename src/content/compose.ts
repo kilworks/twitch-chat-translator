@@ -12,7 +12,7 @@
 import type { Settings } from '~/shared/settings';
 import { ownLangToAsk, resolveTargetLang, withFavorite } from '~/shared/languages';
 import { rootLogger } from '~/shared/logger';
-import { detectExtensions } from './platform';
+import { detectExtensions, SEND_BUTTON } from './platform';
 import { countUsage } from './usage';
 import { createMetrics } from '~/shared/metrics';
 import { send } from '~/shared/messages';
@@ -39,6 +39,7 @@ import {
   remettreEmotes,
 } from './composeLogic';
 import {
+  abandonWrite,
   insertIntoComposer,
   isComposePreviewMounted,
   isComposePreviewVisible,
@@ -75,7 +76,13 @@ export class ComposeController {
    * to look. Looking reads the text with `innerText`, a forced layout, and most clicks change
    * nothing: compare what a read without layout sees, and evaluate only if it moved.
    */
-  private readonly onWindowClick = (): void => {
+  private readonly onWindowClick = (e: MouseEvent): void => {
+    // The button sends what the box holds, like Enter (handleKeydown).
+    if (this.writing && (e.target as Element | null)?.closest?.(SEND_BUTTON)) {
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
     // Looked at once the click was handled: we hear it first, before the site's button or the emote
     // picker has emptied or filled the box, and compared then, the change was never seen.
     clearTimeout(this.clickTimer);
@@ -339,7 +346,11 @@ export class ComposeController {
 
   private bindComposer(composer: HTMLElement): void {
     // The site may wipe the panel and keep the box: a word open there is still open.
-    if (composer !== this.composer) this.forgetOpenWord();
+    if (composer !== this.composer) {
+      this.forgetOpenWord();
+      abandonWrite();
+      this.writing = undefined;
+    }
     this.detachComposer();
     this.composer = composer;
     composer.addEventListener('input', this.onInput);
