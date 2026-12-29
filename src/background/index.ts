@@ -1,5 +1,6 @@
 import { defaultSettings, loadSettings, resetSettings, restrictStorageAccess, saveSettings, watchSettings, withoutKey, type Settings } from '~/shared/settings';
 import { onMessage, type RuntimeMessage, type RuntimeResponse } from '~/shared/messages';
+import { mayAskUsage } from '~/shared/usageAsk';
 import type { ChannelPause } from '~/shared/channelLang';
 import { rootLogger } from '~/shared/logger';
 import { createMetrics } from '~/shared/metrics';
@@ -246,6 +247,9 @@ const CACHE_PRUNE_ALARM = 'kt-cache-prune';
 let settingsLoaded: () => void = () => undefined;
 /** Settled once the settings are read: enough for the messages that touch nothing else. */
 const settingsReady = new Promise<void>((resolve) => (settingsLoaded = resolve));
+/** Opens once the days of use are read, or could not be. */
+let statsLoaded: () => void = () => undefined;
+const statsReady = new Promise<void>((resolve) => (statsLoaded = resolve));
 
 /** Tried again: after one failed read, the factory settings stayed for the worker's life, cloud engines included. */
 async function readSettings(): Promise<Settings> {
@@ -264,6 +268,7 @@ async function init(): Promise<void> {
   applySettings(settings, false);
   settingsLoaded();
   await stats.load();
+  statsLoaded();
   await cache.warm(200, warmTargets(resolveTargetLang(settings.targetLang), stats.current().byLang));
   log.info('Service worker initialized');
   void installKeepalive();
@@ -304,7 +309,10 @@ if (__KT_DEV__) {
 // every handler waits for it, or it would act on the defaults.
 const ready = init()
   .catch((e: unknown) => log.error('init failed', e))
-  .finally(() => settingsLoaded());
+  .finally(() => {
+    settingsLoaded();
+    statsLoaded();
+  });
 /** These wait for the settings only, not for the stats and the cache warm-up behind them. */
 const NEEDS_SETTINGS_ONLY = new Set<RuntimeMessage['type']>([
   'settings.get',
@@ -361,7 +369,12 @@ const PAGE_SETTINGS = new Set<string>([
 /** The stats question the chat asks once: a page may answer it while it is open, never change the answer. */
 const ASKED_ONCE = new Set<string>(['usageStats', 'usageStatsAsked']);
 /** What a Twitch tab reads: no DeepL key, no MyMemory contact email, no Lingva address (a compromised page must not harvest them). */
-const forPage = (s: Settings): Settings => ({ ...withoutKey(s), lingvaInstance: '' });
+const forPage = (s: Settings): Settings => ({
+  ...withoutKey(s),
+  lingvaInstance: '',
+  // Too early for the stats question: the page is told it was asked, and does not bring the next one in its place.
+  ...(s.usageStatsAsked || mayAskUsage(stats.current()) ? {} : { usageStatsAsked: true, helpAsked: true }),
+});
 const pageMayWrite = (patch: Partial<Settings>): boolean =>
   Object.keys(patch).every(
     (k) =>
@@ -424,6 +437,8 @@ onMessage(async (msg, sender): Promise<RuntimeResponse | void> => {
       if (msg.roomId !== undefined && !isRoomId(msg.roomId)) return NOT_ALLOWED;
       return { type: 'emotes', names: await emoteNamesFor(msg.roomId) };
     case 'settings.get':
+      // The days of use say whether the stats question may be asked, and a worker just started has not read them.
+      if (fromPage && !settings.usageStatsAsked) await statsReady;
       return { type: 'settings', payload: fromPage ? forPage(settings) : settings };
     case 'settings.set': {
       if (fromPage && !pageMayWrite(msg.payload)) return NOT_ALLOWED;
