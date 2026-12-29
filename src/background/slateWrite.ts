@@ -10,9 +10,11 @@
  * replaces an expanded selection. Emote names stay words: Twitch sends
  * emotes as text and draws them from the words.
  *
+ * `box` is the mark of this very write (composeUi.ts writeFromPage): gone, the text changed since or the wait is over.
+ *
  * Returns false when no editor is reachable, so the caller falls back to a DOM write.
  */
-export function ecrireDansSlate(text: string): boolean {
+export function ecrireDansSlate(text: string, box: string): boolean {
   type SlateNode = { text?: string; children?: SlateNode[] };
   type Point = { path: number[]; offset: number };
   type Editor = {
@@ -20,7 +22,7 @@ export function ecrireDansSlate(text: string): boolean {
     selection: { anchor: Point; focus: Point } | null;
     insertText(t: string): void;
   };
-  const el = document.querySelector('[data-kt-composer]') ?? document.querySelector('[data-slate-editor]');
+  const el = document.querySelector(`[data-kt-composer="${CSS.escape(box)}"]`);
   if (!el) return false;
   const fiberKey = Object.keys(el).find((k) => k.startsWith('__reactFiber$'));
   type Fiber = { memoizedProps?: { editor?: Editor }; return?: Fiber };
@@ -48,5 +50,6 @@ export function ecrireDansSlate(text: string): boolean {
   // write to the batch of the typing before it. One Ctrl+Z emptied the box, the draft gone with it.
   editor.selection = { anchor: { path: first.path, offset: 0 }, focus: { path: last.path, offset: last.len } };
   editor.insertText(text);
+  el.removeAttribute('data-kt-composer');
   return true;
 }
