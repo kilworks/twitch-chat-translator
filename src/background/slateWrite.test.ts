@@ -30,6 +30,7 @@ function editor(lines: string[]) {
 function mount(e: object): void {
   const el = document.createElement('div');
   el.setAttribute('data-slate-editor', 'true');
+  el.dataset.ktComposer = 'b';
   Object.assign(el, { __reactFiber$x: { return: { memoizedProps: { editor: e } } } });
   document.body.append(el);
 }
@@ -40,27 +41,35 @@ describe('the write into Twitch’s editor', () => {
   it('replaces the whole draft, every line of it', () => {
     const { e, box } = editor(['bonjour tout', 'le monde']);
     mount(e);
-    expect(ecrireDansSlate('hello everyone')).toBe(true);
+    expect(ecrireDansSlate('hello everyone', 'b')).toBe(true);
     expect(box()).toBe('hello everyone');
   });
 
   it('leaves the draft one undo away', () => {
     const { e, undo } = editor(['bonjour tout le monde']);
     mount(e);
-    ecrireDansSlate('hello everyone');
+    ecrireDansSlate('hello everyone', 'b');
     expect(undo()).toBe('bonjour tout le monde');
   });
 
+  it('leaves a box whose mark was withdrawn, or is another write’s', () => {
+    const { e, box } = editor(['bonjour']);
+    mount(e);
+    expect(ecrireDansSlate('hello', 'older')).toBe(false);
+    expect(box()).toBe('bonjour');
+  });
+
   it('gives up where there is no editor', () => {
-    expect(ecrireDansSlate('hello')).toBe(false);
+    expect(ecrireDansSlate('hello', 'b')).toBe(false);
   });
 
   it('gives up on a box with no editor behind it, or an editor with no text', () => {
     const bare = document.body.appendChild(document.createElement('div'));
     bare.setAttribute('data-slate-editor', 'true');
-    expect(ecrireDansSlate('hello')).toBe(false);
+    bare.dataset.ktComposer = 'b';
+    expect(ecrireDansSlate('hello', 'b')).toBe(false);
     bare.remove();
     mount({ children: [], selection: null, insertText: vi.fn() });
-    expect(ecrireDansSlate('hello')).toBe(false);
+    expect(ecrireDansSlate('hello', 'b')).toBe(false);
   });
 });

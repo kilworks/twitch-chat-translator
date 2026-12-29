@@ -118,6 +118,9 @@ export const COMPOSE_SELECTORS = [
   'textarea[data-a-target="chat-input"]',
 ] as const;
 
+/** The button that sends the box (RECON/k01). */
+export const SEND_BUTTON = '[data-a-target="chat-send-button"]';
+
 /**
  * The row under the composer holding channel points, the gear and the Chat button. The
  * language chip goes at its head. It is not a sibling of any ancestor of the editor, so the
