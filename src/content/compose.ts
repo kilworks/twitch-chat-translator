@@ -25,6 +25,7 @@ import type { MemEntry } from './memcache';
 import {
   COMPOSE_DEBOUNCE_MS,
   COMPOSE_MAX_PER_MIN,
+  WRITE_UNANSWERED_MS,
   RateLimiter,
   Sequencer,
   decideComposeAction,
@@ -61,9 +62,6 @@ const DRAFTS_MAX = 100;
 const OPEN_WORD_WAIT_MS = 1_500;
 /** And for the translation of what that word became, when it closed into other letters. */
 const ANSWER_WAIT_MS = 3_000;
-
-/** A write never answered gives the Enter key back after this long. */
-const WRITE_HOLD_MS = 1_500;
 
 /** How long the preview waits for its second try. */
 const SECOND_TRY_MS = 1_500;
@@ -639,7 +637,7 @@ export class ComposeController {
     const free = (): void => {
       if (this.writing === written) this.writing = undefined;
     };
-    setTimeout(free, WRITE_HOLD_MS);
+    setTimeout(free, WRITE_UNANSWERED_MS);
     void written.then(free, free);
   }
 

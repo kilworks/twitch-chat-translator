@@ -10,7 +10,7 @@
 import { setChatWords } from './bidi';
 import { getLang } from '~/shared/languages';
 import { flagEl } from '~/shared/flags';
-import { COMPOSE_PANEL_GAP, computePanelGeom, overlayCoversPanel } from './composeLogic';
+import { COMPOSE_PANEL_GAP, computePanelGeom, overlayCoversPanel, WRITE_UNANSWERED_MS } from './composeLogic';
 import { send } from '~/shared/messages';
 import { showToast } from './injector';
 import { chatLang, msg } from './msg';
@@ -424,9 +424,6 @@ export function unmountComposePreview(): void {
 }
 
 // ─── Writing the translation back into Twitch's composer ─────────────────────
-
-/** Past this, a write that has not answered is taken for lost. */
-const WRITE_UNANSWERED_MS = 3_000;
 
 /** A write still on its way: the box holds the old words until `done`. */
 export interface PendingWrite {
