@@ -1,5 +1,5 @@
 /**
- * Ce que l'extension coute a une page Kick pendant un chat rapide.
+ * Ce que l'extension coute a une page Twitch pendant un chat rapide.
  *
  * Les autres portes disent si une ligne est traduite. Aucune ne disait a quel
  * prix pour la page : temps de script, recalculs de style, mises en page
@@ -9,8 +9,8 @@
  * dans le meme processus de rendu que la page, donc la difference entre les
  * deux passes est ce que l'extension ajoute.
  *
- * Le chat imite ce que fait le virtualiseur de Kick : une rangee
- * `div[data-index]` ajoutee par message, les plus anciennes retirees au-dela
+ * Le chat imite celui de Twitch : une rangee neuve par message (`nativeRow`, la
+ * fixture des portes), les plus anciennes retirees au-dela
  * d'une fenetre, et un compteur hors du chat mis a jour quatre fois par seconde
  * comme le reste d'une page vivante (lecteur video, spectateurs).
  *
@@ -26,6 +26,7 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 import { chromium } from './playwright.mjs';
+import { CHANNEL_ONE, nativeRow, routeTwitch, twitchPage } from './twitch-dom.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const EXT = process.env.KT_EXT ?? path.resolve(HERE, '../../dist');
@@ -39,7 +40,7 @@ const JSON_SEUL = process.argv.includes('--json');
 const SANS_TEMOIN = process.argv.includes('--sans-temoin');
 /** `--echantillon 60` : une ligne par minute, pour voir si le cout derive sur un long stream. */
 const ECHANTILLON = arg('--echantillon', 0);
-/** `--page 1000` : autant de blocs hors du chat, pour approcher la taille d'une vraie page Kick. */
+/** `--page 1000` : autant de blocs hors du chat, pour approcher la taille d'une vraie page Twitch. */
 const PAGE = arg('--page', 0);
 
 if (!fs.existsSync(path.join(EXT, 'manifest.json'))) {
@@ -47,16 +48,8 @@ if (!fs.existsSync(path.join(EXT, 'manifest.json'))) {
   process.exit(2);
 }
 
-const FIXTURE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>chat</title>
-<style>body{background:#0b0e0f;color:#fff;margin:0} [data-index]{padding:2px 8px}</style></head>
-<body>
-  <div id="player"><span id="viewers">0</span> watching</div>
-  <div id="channel-chatroom">
-    <div class="no-scrollbar" data-which="decoy"></div>
-    <div class="no-scrollbar" data-which="messages" style="height:600px;overflow:auto"></div>
-    <div contenteditable="true" role="textbox" data-testid="chat-input" class="editor-input"
-         style="min-height:40px;border:1px solid #333"></div>
-  </div>
+const FIXTURE = twitchPage('', {
+  after: `<div id="player"><span id="viewers">0</span></div>
 <script>
   const LIGNES = [
     'hola amigo que tal', 'que buen stream hoy', 'bonjour tout le monde', 'trop fort le mec',
@@ -67,23 +60,18 @@ const FIXTURE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><tit
   ];
   const FENETRE = 80;
   let n = 0;
+  const RANGEE = ${JSON.stringify(nativeRow('@@TEXTE@@', '@@NOM@@'))};
   function ajouter() {
-    const cible = document.querySelector('[data-which="messages"]');
+    const cible = document.querySelector('[data-test-selector="chat-scrollable-area__message-container"]');
     const i = n++;
     const base = LIGNES[i % LIGNES.length];
     // Un message sur trois est unique, le reste revient : un chat repete beaucoup.
     const texte = i % 3 === 0 ? base + ' ' + i : base;
-    const ligne = document.createElement('div');
-    ligne.setAttribute('data-index', String(i));
-    ligne.innerHTML =
-      '<div class="w-full min-w-0 shrink-0">' +
-      '<button class="font-bold" style="color: rgb(1,2,3)">user' + (i % 50) + '</button>' +
-      '<span class="font-bold">: </span><span class="font-normal">' + texte + '</span></div>';
-    cible.appendChild(ligne);
+    cible.insertAdjacentHTML('beforeend', RANGEE.replaceAll('@@TEXTE@@', texte).replaceAll('@@NOM@@', 'viewer_' + (i % 50)));
     while (cible.children.length > FENETRE) cible.firstElementChild.remove();
     cible.scrollTop = cible.scrollHeight;
   }
-  // Le reste d'une page Kick : barre laterale, lecteur, recommandations. Des
+  // Le reste d'une page Twitch : barre laterale, lecteur, recommandations. Des
   // milliers de noeuds hors du chat, que des regles CSS trop larges paient aussi.
   window.__remplir = (n) => {
     const hote = document.createElement('div');
@@ -101,10 +89,9 @@ const FIXTURE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><tit
     const v = setInterval(() => { document.getElementById('viewers').textContent = String(Math.random()).slice(2, 7); }, 250);
     setTimeout(() => { clearInterval(t); clearInterval(v); fin(n); }, duree * 1000);
   });
-</script>
-</body></html>`;
+</script>`,
+});
 
-const KICK = /^https?:\/\/(www\.)?kick\.com\//;
 const CLES = [
   'ScriptDuration',
   'TaskDuration',
@@ -129,29 +116,20 @@ async function passe(avecExtension) {
   let appels = 0;
   await ctx.route('**://translate.googleapis.com/**', async (route) => {
     appels++;
-    const q = new URL(route.request().url()).searchParams.get('q') ?? '';
-    const lignes = q.split('\n');
-    const segments = lignes.map((l, k) => [`TR:${l}` + (k < lignes.length - 1 ? '\n' : ''), l, null, null, 10]);
-    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([segments, null, 'es']) });
+    const req = route.request();
+    // Une ligne seule part en GET, un groupe en POST, avec une autre forme de reponse.
+    const body = req.method() === 'POST'
+      ? new URLSearchParams(req.postData() ?? '').getAll('q').map((l) => [`TR:${l}`, 'es'])
+      : [[[`TR:${new URL(req.url()).searchParams.get('q') ?? ''}`, '', null, null, 10]], null, 'es'];
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
   });
   await ctx.route('**://api.github.com/**', (r) =>
     r.fulfill({ status: 200, contentType: 'application/json', body: '{"tag_name":"v0.0.1"}' }),
   );
-  await ctx.route(KICK, async (route) => {
-    const req = route.request();
-    if (req.resourceType() === 'document')
-      return route.fulfill({ status: 200, contentType: 'text/html', body: FIXTURE });
-    if (req.url().includes('/api/'))
-      return route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({ chatroom: { id: 1 }, livestream: { lang_iso: 'es' } }),
-      });
-    return route.fulfill({ status: 204, body: '' });
-  });
+  await routeTwitch(ctx, { page: () => FIXTURE, langIso: 'es' });
 
   const page = ctx.pages()[0] ?? (await ctx.newPage());
-  await page.goto('https://kick.com/kt-charge', { waitUntil: 'domcontentloaded' });
+  await page.goto(`https://www.twitch.tv/${CHANNEL_ONE}`, { waitUntil: 'domcontentloaded' });
   if (avecExtension) {
     await page.waitForSelector('#kt-inject-style', { state: 'attached', timeout: 15000 });
   }
