@@ -60,11 +60,12 @@ describe('the worker at its limits', () => {
   it('writes into the editor only what a message box can hold', async () => {
     const w = await boot();
     const long = 'a'.repeat(MAX_TEXT_LENGTH);
-    for (const text of [undefined, 1, ['a'], `${long}a`]) expect((await w.ask({ type: 'compose.write', text })).type, JSON.stringify(text)?.slice(0, 40)).toBe('error');
+    for (const text of [undefined, 1, ['a'], `${long}a`]) expect((await w.ask({ type: 'compose.write', text, box: 'b' })).type, JSON.stringify(text)?.slice(0, 40)).toBe('error');
+    for (const box of [undefined, 1, 'b'.repeat(65)]) expect((await w.ask({ type: 'compose.write', text: 'a', box })).type).toBe('error');
     expect(w.injected).toHaveLength(0);
-    expect((await w.ask({ type: 'compose.write', text: long })).type).toBe('ack');
+    expect((await w.ask({ type: 'compose.write', text: long, box: 'b' })).type).toBe('ack');
     w.refuseWrite();
-    expect((await w.ask({ type: 'compose.write', text: 'a' })).type).toBe('error');
+    expect((await w.ask({ type: 'compose.write', text: 'a', box: 'b' })).type).toBe('error');
   });
 
   it('turns each feature over from its shortcut, and nothing from another', async () => {
