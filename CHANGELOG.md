@@ -18,9 +18,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- A small "w" inside an English sentence was read as "win": it is the key ("use w to farm") or "with" ("w my mom"), and a win only where one is due ("got the w").
-- English slang that came back wrong: "hard af" as "dur comme de la merde", "my goat" as the animal or a broken phrase, "he is locked in" as locked up, "he looks sus" as wary, and "ig" for Instagram as "I guess". "Finna", "boutta", "ight" and "srsly" are said in full.
+- English slang that came back wrong: "hard af" as "dur comme de la merde", "my goat" as the animal or a broken phrase, "he is so locked in" as locked up, "he looks sus" as wary, and "ig" for Instagram as "I guess". "Finna", "boutta", "ight" and "srsly" are said in full.
 - "i gtg see you tomorrow" was read as "I must go see you tomorrow".
+- A small "w" inside an English sentence was read as a win: "come chat w me" is now "with me", and "max w first" stays a key. "She milked a goat" is about the animal again, and a site, a name, a command or an emote that holds an abbreviation is left alone.
+- Enter pressed while the translation was still being written into the box sent the line untranslated. The key is now held until the write answers, three seconds at most.
+- One Ctrl+Z after a translation was inserted emptied the box, your draft gone with it.
+- Behind a name nobody in the chat has, the Twitch list that says there is no match stayed open and the preview never came.
+- A click that empties or fills the box, on a site button or in the emote picker, was not seen by the preview.
+- A slow insert was taken for a failed one, and the translation was copied over your clipboard before it landed.
+- The bar read "Translating" on a chat where nothing was translated. It now says "Chat in your language" when the first lines need no translation, and "Translation failed", with a grey dot, while no translation service answers.
+- "Retrying shortly" was not true on a quiet chat: a refused line waited for another message. One line now tries again on its own every 40 seconds until a service answers.
+- A game typed in one word with its number was taken for an emote and left out: "cyberpunk2077 is so good" was translated as "is so good". So were "counterstrike2", "residentevil4" and "playStation5".
+- A word with a capital inside is no longer cut at an accented letter: "ÇokGüzel bir oyun" went to the service as "Ç üzel bir oyun".
+- An Arabic, Persian or Hebrew translation that starts with a link was drawn left to right, its punctuation on the wrong side. It now reads right to left.
+- After an update of the extension with the chat open, the bar could stay on screen with buttons that did nothing until the page was reloaded. A question left under the bar by the version before goes away too.
+- A settings file is no longer refused whole for one value this version cannot read: that setting stays as it was. One saved before November 2026 no longer brings back the old default engine.
+- On a full disk, the first start of the day stopped halfway, and old translations were no longer cleaned up.
 - When every translation service was down, the lines refused meanwhile stayed without translation for as long as the chat kept scrolling, and those marked "Translation failed" were never asked again. Once a service answers, each one still on screen is asked again, once and one at a time.
 - In a popout or embedded chat, the language of a channel never opened before was not known, and the preview offered English on a Japanese channel. It is now read there too.
 - MyMemory past its allowance for the day is no longer asked once for every line of a group: the first refusal answers for the others.
@@ -33,6 +46,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On a busy chat, the newest translated lines could stay under the bottom of the chat until someone else wrote: Twitch takes its oldest lines off the top, and that was read as you scrolling up.
 - Turning "Pause when the tab is hidden" off while a tab was in the background did nothing for that tab until it was shown again.
 - A line whose translation took a second or so could be asked twice on a chat that was scrolling to its newest message, and the second ask was counted as a cache hit in the statistics.
+- The interface in 42 languages was read line by line and about a thousand texts were corrected. Four of them said the opposite of the English in Hungarian, Vietnamese, Tamil and Bulgarian, among them "chat text is never encrypted". The last texts added spoke to the reader formally in catalogues written informally, and options such as "On-device" were used as if they were the subject of a sentence.
+- In Portuguese, Twitch is feminine, as on the site itself: "a Twitch", no longer "o Twitch".
 
 ## [1.6.0] - 2026-12-28
 
