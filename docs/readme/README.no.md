@@ -122,7 +122,7 @@ Chatten kan oversettes til hvilket som helst av dem, og utvidelsens eget grenses
 
 ## Personvern
 
-Ingen konto, ingen server av meg og ingen analyser med mindre du velger å motta en daglig anonym telling sendt til Google Analytics (motorer brukt, feil, hastighet, aldri meldingene, navnene eller kanalene dine). Chatmeldinger, og utkastet ditt mens forhåndsvisningen mens du skriver er på, går til oversettelsestjenesten du valgte og
+Det finnes ingen konto, og utvidelsen snakker ikke med noen server fra meg. Hvis du fjerner den, spør en side hvorfor: svaret er frivillig og anonymt. Ingen analyser med mindre du velger å motta en daglig anonym telling sendt til Google Analytics (motorer brukt, feil, hastighet, aldri meldingene, navnene eller kanalene dine). Chatmeldinger, og utkastet ditt mens forhåndsvisningen mens du skriver er på, går til oversettelsestjenesten du valgte og
 ingen andre steder, og i enhetsmodus ikke engang dit. For å vite kanalens språk spør den Twitch om kanalens sendespråk og id, og for å holde emote-navn utenfor oversettelsene spør den 7TV, BetterTTV og FrankerFaceZ om kanalens emote-navn, noe som forteller dem kanalens id og ingenting annet. En kopi installert fra en butikk gjør ingen andre forespørsler. En
 kopi installert for hånd spør GitHub om siste release-tag, høyst hver sjette time, for å vite om den skal
 vise oppdateringsmerket. [Detaljer](../../PRIVACY.md)

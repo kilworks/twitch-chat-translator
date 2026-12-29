@@ -122,7 +122,7 @@ Pokalbį galima versti į bet kurią iš jų, o paties plėtinio sąsaja prieina
 
 ## Privatumas
 
-Jokios paskyros, jokio mano serverio ir jokios analizės, nebent pasirinksite kasdienį anoniminį skaičių, siunčiamą į „Google Analytics“ (naudoti varikliai, klaidos, greitis, niekada jūsų pranešimai, vardai ar kanalai). Pokalbio žinutės ir tavo juodraštis, kol rašomos žinutės peržiūra įjungta, keliauja pasirinktam vertimo teikėjui ir
+Paskyros nėra, o plėtinys nesijungia prie jokio mano serverio. Jei jį pašalinsite, puslapis paklaus kodėl: atsakyti neprivaloma, atsakymas anoniminis. Jokios analizės, nebent pasirinksite kasdienį anoniminį skaičių, siunčiamą į „Google Analytics“ (naudoti varikliai, klaidos, greitis, niekada jūsų pranešimai, vardai ar kanalai). Pokalbio žinutės ir tavo juodraštis, kol rašomos žinutės peržiūra įjungta, keliauja pasirinktam vertimo teikėjui ir
 niekur kitur, o režimu įrenginyje net ir ne ten. Kad sužinotų kanalo kalbą, ji klausia Twitch kanalo transliavimo kalbos
 ir id, o kad jaustukų pavadinimai nepatektų į vertimus, ji klausia 7TV, BetterTTV ir FrankerFaceZ kanalo jaustukų
 pavadinimų, o tai joms pasako kanalo id ir nieko daugiau. Iš parduotuvės įdiegta kopija kitų užklausų nesiunčia. Rankiniu būdu

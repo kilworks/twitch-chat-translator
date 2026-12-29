@@ -120,7 +120,7 @@ Maisasalin ang chat sa alinman sa mga ito, at may sarili ring interface ng exten
 
 ## Privacy
 
-Walang account, walang server ko, at walang analytics maliban kung mag-opt in ka sa araw-araw na hindi kilalang bilang na ipinadala sa Google Analytics (mga makinang ginamit, mga error, bilis, hindi kailanman ang iyong mga mensahe, pangalan o channel). Sa translation provider na pinili mo lang napupunta ang mga mensahe sa chat, at ang draft mo habang naka-on ang preview ng sinusulat,
+Walang account, at hindi nakikipag-ugnayan ang extension sa anumang server ko. Kung aalisin mo ito, may page na magtatanong kung bakit: opsyonal at anonimo ang pagsagot. Walang analytics maliban kung mag-opt in ka sa araw-araw na hindi kilalang bilang na ipinadala sa Google Analytics (mga makinang ginamit, mga error, bilis, hindi kailanman ang iyong mga mensahe, pangalan o channel). Sa translation provider na pinili mo lang napupunta ang mga mensahe sa chat, at ang draft mo habang naka-on ang preview ng sinusulat,
 at wala nang iba, at sa on-device mode ay hindi man lang doon. Para malaman ang wika ng channel, nagtatanong ito sa Twitch ng broadcast language at id ng channel, at para hindi maisalin ang mga pangalan ng emote, nagtatanong ito sa 7TV, BetterTTV at FrankerFaceZ ng mga pangalan ng emote ng channel, na nagsasabi lang sa kanila ng id ng channel at wala nang iba. Walang ibang request ang kopyang galing sa store. Ang
 kopyang mano-manong ininstall ay nagtatanong sa GitHub ng pinakabagong release tag, hanggang isang beses kada anim na oras, para malaman kung
 ipapakita ang update badge. [Mga detalye](../../PRIVACY.md)

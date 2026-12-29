@@ -122,7 +122,7 @@ Le chat se traduit vers n'importe laquelle, et l'interface de l'extension existe
 
 ## Confidentialité
 
-Pas de compte, pas de serveur à moi, et pas d'analytics sauf si tu acceptes un comptage quotidien anonyme envoyé à Google Analytics (moteurs utilisés, erreurs, vitesse, jamais tes messages, pseudos ou chaînes). Les messages du chat, et ton brouillon tant que
+Il n'y a pas de compte, et l'extension ne parle à aucun serveur à moi. Si tu la supprimes, une page te demande pourquoi : la réponse est facultative et anonyme. Pas d'analytics sauf si tu acceptes un comptage quotidien anonyme envoyé à Google Analytics (moteurs utilisés, erreurs, vitesse, jamais tes messages, pseudos ou chaînes). Les messages du chat, et ton brouillon tant que
 l'aperçu d'écriture est activé, vont au moteur de traduction que tu as choisi et nulle part ailleurs, et en mode
 local pas même là. Pour connaître la langue de la chaîne, elle demande à Twitch la langue de diffusion et
 l'identifiant de la chaîne, et pour garder les noms d'emotes hors des traductions, elle demande à 7TV, BetterTTV

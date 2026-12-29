@@ -125,7 +125,7 @@ A csevegés bármelyikre fordítható, és maga a bővítmény felülete is elé
 
 ## Adatvédelem
 
-Nincs fiók, nincs szerverem és nincs elemzés, hacsak nem engedélyezi a Google Analytics számára elküldött napi névtelen számlálást (használt motorok, hibák, sebesség, soha nem az Ön üzenetei, nevei vagy csatornái). A csevegőüzenetek, és az írás közbeni előnézet bekapcsolt állapotában a piszkozatod, a kiválasztott fordítószolgáltatóhoz
+Nincs fiók, és a bővítmény egyetlen saját szerveremmel sem kommunikál. Ha eltávolítja, egy oldal megkérdezi, miért: a válasz önkéntes és névtelen. Nincs elemzés, hacsak nem engedélyezi a Google Analytics számára elküldött napi névtelen számlálást (használt motorok, hibák, sebesség, soha nem az Ön üzenetei, nevei vagy csatornái). A csevegőüzenetek, és az írás közbeni előnézet bekapcsolt állapotában a piszkozatod, a kiválasztott fordítószolgáltatóhoz
 mennek, máshová nem, eszközön futó módban oda sem. A csatorna nyelvének megismeréséhez megkérdezi a Twitchet a
 csatorna közvetítési nyelvéről és azonosítójáról, az emotenevek fordításból való kihagyásához pedig a 7TV-t, a
 BetterTTV-t és a FrankerFaceZ-t a csatorna emotenevei felől, ami a csatorna azonosítóját közli velük, és mást nem.

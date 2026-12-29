@@ -122,7 +122,7 @@ Vestlust saab tõlkida mis tahes neist ning laienduse enda liides on saadaval ig
 
 ## Privaatsus
 
-Ei mingit kontot, minu serverit ega analüüsi, välja arvatud juhul, kui lubate Google Analyticsile saadetava igapäevase anonüümse loenduse (kasutatud mootorid, vead, kiirus, mitte kunagi teie sõnumid, nimed või kanalid). Vestlussõnumid ja sinu mustand, kui sõnumi eelvaade on sees, lähevad sinu valitud tõlketeenusele ja
+Kontot ei ole ja laiendus ei suhtle ühegi minu serveriga. Kui te selle eemaldate, küsib leht põhjust: vastamine on vabatahtlik ja anonüümne. Ei mingit analüüsi, välja arvatud juhul, kui lubate Google Analyticsile saadetava igapäevase anonüümse loenduse (kasutatud mootorid, vead, kiirus, mitte kunagi teie sõnumid, nimed või kanalid). Vestlussõnumid ja sinu mustand, kui sõnumi eelvaade on sees, lähevad sinu valitud tõlketeenusele ja
 mujale mitte, ning seadmes tõlkimise režiimis isegi mitte sinna. Kanali keele teadasaamiseks küsib see Twitchilt kanali
 ülekandekeelt ja id-d ning emotikoninimede tõlgetest väljajätmiseks küsib 7TV-lt, BetterTTV-lt ja FrankerFaceZ-lt
 kanali emotikoninimesid, mis ütleb neile kanali id ja midagi muud mitte. Poest paigaldatud koopia ei tee muid päringuid. Käsitsi

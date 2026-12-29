@@ -123,7 +123,7 @@ Chatten oversættes til ethvert af dem, og udvidelsens eget interface findes på
 
 ## Privatliv
 
-Ingen konto, ingen min server og ingen analyser, medmindre du tilmelder dig en daglig anonym optælling sendt til Google Analytics (brugte motorer, fejl, hastighed, aldrig dine beskeder, navne eller kanaler). Chatbeskeder, og dit udkast, mens forhåndsvisningen under skrivning er slået til, går til den oversættelsesudbyder, du har valgt, og
+Der er ingen konto, og udvidelsen kontakter ingen server fra min side. Hvis du fjerner den, spørger en side hvorfor: svaret er frivilligt og anonymt. Ingen analyser, medmindre du tilmelder dig en daglig anonym optælling sendt til Google Analytics (brugte motorer, fejl, hastighed, aldrig dine beskeder, navne eller kanaler). Chatbeskeder, og dit udkast, mens forhåndsvisningen under skrivning er slået til, går til den oversættelsesudbyder, du har valgt, og
 ingen andre steder, og i tilstanden på enheden ikke engang dertil. For at kende kanalens sprog spørger den Twitch om kanalens udsendelsessprog og id, og for at holde emote-navne ude af oversættelserne spørger den 7TV, BetterTTV og FrankerFaceZ om kanalens emote-navne, hvilket fortæller dem kanalens id og intet andet. En kopi installeret fra en butik laver ingen
 andre forespørgsler. En manuelt installeret kopi spørger GitHub om det seneste release-tag, højst hver sjette
 time, for at vide, om den skal vise sit opdateringsbadge. [Detaljer](../../PRIVACY.md)

@@ -122,7 +122,7 @@ Sembang diterjemah ke mana-mana bahasa di atas, dan antara muka sambungan itu se
 
 ## Privasi
 
-Tiada akaun, tiada pelayan saya dan tiada analitis melainkan anda mengikut serta dalam kiraan tanpa nama harian yang dihantar ke Google Analytics (enjin digunakan, ralat, kelajuan, tidak sekali-kali mesej, nama atau saluran anda). Mesej sembang, dan draf anda semasa pratonton penulisan dihidupkan, hanya pergi ke penyedia terjemahan yang anda pilih
+Tiada akaun, dan sambungan ini tidak berhubung dengan mana-mana pelayan milik saya. Jika anda mengalih keluarnya, satu halaman bertanya sebabnya: jawapan adalah pilihan dan tanpa nama. Tiada analitis melainkan anda mengikut serta dalam kiraan tanpa nama harian yang dihantar ke Google Analytics (enjin digunakan, ralat, kelajuan, tidak sekali-kali mesej, nama atau saluran anda). Mesej sembang, dan draf anda semasa pratonton penulisan dihidupkan, hanya pergi ke penyedia terjemahan yang anda pilih
 dan tidak ke tempat lain, dan dalam mod pada peranti ke situ pun tidak. Untuk tahu bahasa saluran, ia bertanya Twitch tentang bahasa siaran dan id saluran itu, dan untuk mengelakkan nama emote diterjemah, ia bertanya 7TV, BetterTTV dan FrankerFaceZ tentang nama emote saluran itu, yang memberitahu mereka id saluran itu dan tiada yang lain. Salinan dari kedai tidak membuat sebarang permintaan lain. Salinan
 yang dipasang secara manual bertanya GitHub tentang tag keluaran terkini, paling kerap sekali setiap enam jam, untuk tahu sama ada perlu
 memaparkan lencana kemas kini. [Butiran](../../PRIVACY.md)

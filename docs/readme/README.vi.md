@@ -122,7 +122,7 @@ Chat được dịch sang bất kỳ ngôn ngữ nào trong số đó, và giao 
 
 ## Quyền riêng tư
 
-Không có tài khoản, không có máy chủ của tôi và không có phân tích trừ khi bạn chọn tham gia vào số lượng ẩn danh hàng ngày được gửi tới Google Analytics (công cụ được sử dụng, lỗi, tốc độ, không bao giờ là tin nhắn, tên hoặc kênh của bạn). Tin nhắn chat, và bản nháp của bạn khi bản xem trước khi soạn đang bật, chỉ đến dịch vụ dịch bạn đã chọn
+Không có tài khoản, và tiện ích không kết nối với máy chủ nào của tôi. Nếu bạn gỡ tiện ích, một trang sẽ hỏi lý do: trả lời là tùy chọn và ẩn danh. Không có phân tích trừ khi bạn chọn tham gia vào số lượng ẩn danh hàng ngày được gửi tới Google Analytics (công cụ được sử dụng, lỗi, tốc độ, không bao giờ là tin nhắn, tên hoặc kênh của bạn). Tin nhắn chat, và bản nháp của bạn khi bản xem trước khi soạn đang bật, chỉ đến dịch vụ dịch bạn đã chọn
 và không đi đâu khác, còn ở chế độ dịch trên thiết bị thì đến đó cũng không. Để biết ngôn ngữ của kênh, tiện ích hỏi Twitch ngôn ngữ phát sóng và id của kênh, và để giữ tên emote khỏi bị dịch, nó hỏi 7TV, BetterTTV và FrankerFaceZ tên emote của kênh, việc này cho họ biết id của kênh đó và không gì khác. Bản cài từ store không gửi yêu cầu nào khác. Bản
 cài thủ công sẽ hỏi GitHub về thẻ phát hành mới nhất, tối đa sáu giờ một lần, để biết có nên
 hiện huy hiệu cập nhật hay không. [Chi tiết](../../PRIVACY.md)

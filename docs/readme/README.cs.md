@@ -125,7 +125,7 @@ Chat se překládá do kteréhokoli z nich a vlastní rozhraní rozšíření je
 
 ## Soukromí
 
-Žádný účet, žádný můj server a žádná analytika, pokud nesouhlasíte s denním anonymním počtem odesílaným do Google Analytics (použité enginy, chyby, rychlost, nikdy vaše zprávy, jména ani kanály). Zprávy z chatu a váš koncept, dokud je zapnutý náhled při psaní, jdou k poskytovateli překladu, kterého jste
+Neexistuje žádný účet a rozšíření nekomunikuje s žádným mým serverem. Pokud ho odeberete, stránka se zeptá proč: odpověď je dobrovolná a anonymní. Žádná analytika, pokud nesouhlasíte s denním anonymním počtem odesílaným do Google Analytics (použité enginy, chyby, rychlost, nikdy vaše zprávy, jména ani kanály). Zprávy z chatu a váš koncept, dokud je zapnutý náhled při psaní, jdou k poskytovateli překladu, kterého jste
 zvolili, a nikam jinam, a v režimu v zařízení ani tam. Aby zjistilo jazyk kanálu, zeptá se Twitche na jazyk vysílání
 a id kanálu, a aby názvy emotů nepřišly do překladů, zeptá se 7TV, BetterTTV a FrankerFaceZ na názvy emotů kanálu,
 čímž jim sdělí id toho kanálu a nic jiného. Kopie nainstalovaná z obchodu nedělá žádný další

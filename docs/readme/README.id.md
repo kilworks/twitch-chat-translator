@@ -123,7 +123,7 @@ Chat diterjemahkan ke bahasa mana pun di atas, dan antarmuka ekstensinya sendiri
 
 ## Privasi
 
-Tidak ada akun, tidak ada server saya, dan tidak ada analitik kecuali Anda memilih untuk ikut serta dalam penghitungan anonim harian yang dikirim ke Google Analytics (mesin yang digunakan, kesalahan, kecepatan, tidak pernah pesan, nama, atau saluran Anda). Pesan chat, dan draf kamu selama pratinjau penulisan menyala, hanya dikirim ke penyedia terjemahan yang kamu pilih
+Tidak ada akun, dan ekstensi ini tidak terhubung ke server milikku. Jika Anda menghapusnya, sebuah halaman menanyakan alasannya: jawaban bersifat opsional dan anonim. Tidak ada analitik kecuali Anda memilih untuk ikut serta dalam penghitungan anonim harian yang dikirim ke Google Analytics (mesin yang digunakan, kesalahan, kecepatan, tidak pernah pesan, nama, atau saluran Anda). Pesan chat, dan draf kamu selama pratinjau penulisan menyala, hanya dikirim ke penyedia terjemahan yang kamu pilih
 dan tidak ke tempat lain, dan di mode di perangkat bahkan ke sana pun tidak. Untuk tahu bahasa channel, ekstensi bertanya ke Twitch soal bahasa siaran dan id channel, dan agar nama emote tidak ikut diterjemahkan, ia bertanya ke 7TV, BetterTTV, dan FrankerFaceZ soal nama emote channel, yang memberi tahu mereka id channel itu dan tidak ada yang lain. Salinan dari store tidak membuat permintaan lain. Salinan
 yang dipasang manual menanyakan GitHub tag rilis terbaru, paling sering sekali tiap enam jam, untuk tahu perlu
 menampilkan lencana pembaruan atau tidak. [Detail](../../PRIVACY.md)

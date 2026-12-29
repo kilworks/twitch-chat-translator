@@ -122,7 +122,7 @@ Chatin voi kääntää mille tahansa niistä, ja laajennuksen oma käyttöliitty
 
 ## Tietosuoja
 
-Ei tiliä, ei palvelintani eikä analytiikkaa, ellet ota käyttöön Google Analyticsille lähetettävää päivittäistä anonyymiä laskua (käytetyt moottorit, virheet, nopeus, ei koskaan viestisi, nimesi tai kanavasi). Chat-viestit, ja luonnoksesi kun esikatselu kirjoittaessa on päällä, menevät valitsemallesi käännöspalvelulle ja
+Tiliä ei ole, eikä laajennus ole yhteydessä mihinkään omaan palvelimeeni. Jos poistat sen, sivu kysyy syytä: vastaaminen on vapaaehtoista ja nimetöntä. Ei analytiikkaa, ellet ota käyttöön Google Analyticsille lähetettävää päivittäistä anonyymiä laskua (käytetyt moottorit, virheet, nopeus, ei koskaan viestisi, nimesi tai kanavasi). Chat-viestit, ja luonnoksesi kun esikatselu kirjoittaessa on päällä, menevät valitsemallesi käännöspalvelulle ja
 ei minnekään muualle, ja laitetilassa ei edes sinne. Kanavan kielen selvittämiseksi se kysyy Twitchiltä kanavan lähetyskielen ja tunnuksen, ja pitääkseen emote-nimet pois käännöksistä se kysyy 7TV:ltä, BetterTTV:ltä ja FrankerFaceZ:ltä kanavan emote-nimet, mikä kertoo niille kanavan tunnuksen eikä mitään muuta. Kaupasta asennettu kopio ei tee muita pyyntöjä. Käsin
 asennettu kopio kysyy GitHubilta uusimman release-tagin korkeintaan kuuden tunnin välein selvittääkseen, pitääkö sen
 näyttää päivitysmerkki. [Lisätiedot](../../PRIVACY.md)

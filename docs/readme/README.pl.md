@@ -123,7 +123,7 @@ Czat tłumaczy się na każdy z nich, a interfejs samego rozszerzenia jest dost�
 
 ## Prywatność
 
-Żadnego konta, żadnego serwera i żadnych analiz, chyba że zgodzisz się na codzienne anonimowe zliczanie wysyłane do Google Analytics (wykorzystane silniki, błędy, prędkość, nigdy Twoje wiadomości, nazwy i kanały). Wiadomości z czatu, a przy włączonym podglądzie przy pisaniu także Twój szkic, trafiają do wybranego dostawcy tłumaczeń
+Nie ma konta, a rozszerzenie nie łączy się z żadnym moim serwerem. Jeśli je usuniesz, strona zapyta dlaczego: odpowiedź jest dobrowolna i anonimowa. Żadnych analiz, chyba że zgodzisz się na codzienne anonimowe zliczanie wysyłane do Google Analytics (wykorzystane silniki, błędy, prędkość, nigdy Twoje wiadomości, nazwy i kanały). Wiadomości z czatu, a przy włączonym podglądzie przy pisaniu także Twój szkic, trafiają do wybranego dostawcy tłumaczeń
 i nigdzie indziej, a w trybie na urządzeniu nawet tam nie. Żeby poznać język kanału, pyta Twitcha o język nadawania i id kanału, a żeby nazwy emotek nie trafiały do tłumaczeń, pyta 7TV, BetterTTV i FrankerFaceZ o nazwy emotek kanału, co mówi im id tego kanału i nic więcej. Kopia zainstalowana ze sklepu nie wysyła żadnych
 innych zapytań. Kopia zainstalowana ręcznie pyta GitHub o tag najnowszego wydania, najwyżej co sześć godzin,
 żeby wiedzieć, czy pokazać plakietkę aktualizacji. [Szczegóły](../../PRIVACY.md)

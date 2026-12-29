@@ -123,7 +123,7 @@ Sohbet bunların herhangi birine çevrilir, uzantının kendi arayüzü de hepsi
 
 ## Gizlilik
 
-Hesap yok, bana ait sunucu yok ve sen kabul etmedikçe analitik de yok: Google Analytics'e günlük anonim bir sayım (kullanılan motorlar, hatalar, hız, asla mesajların, adların veya kanalların değil). Sohbet mesajları ve yazma önizlemesi açıkken taslağın, seçtiğin çeviri sağlayıcısına gider, başka hiçbir
+Hesap yok ve eklenti bana ait hiçbir sunucuyla iletişim kurmaz. Eklentiyi kaldırırsan bir sayfa nedenini sorar: yanıt isteğe bağlı ve anonimdir. Sen kabul etmedikçe analitik yok: Google Analytics'e günlük anonim bir sayım (kullanılan motorlar, hatalar, hız, asla mesajların, adların veya kanalların değil). Sohbet mesajları ve yazma önizlemesi açıkken taslağın, seçtiğin çeviri sağlayıcısına gider, başka hiçbir
 yere, cihaz üzerinde modda oraya bile gitmez. Kanalın dilini bilmek için Twitch'e kanalın yayın dilini ve kimliğini sorar, emote adlarını çevirilerin dışında tutmak için de 7TV'ye, BetterTTV'ye ve FrankerFaceZ'ye kanalın emote adlarını sorar; bu, onlara o kanalın kimliğini söyler, başka hiçbir şeyi değil. Bir mağazadan kurulan kopya başka hiçbir istek yapmaz. Elle
 kurulan kopya, güncelleme rozetini gösterip göstermeyeceğini bilmek için GitHub'dan son release etiketini
 en fazla altı saatte bir sorar. [Ayrıntılar](../../PRIVACY.md)

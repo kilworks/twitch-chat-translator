@@ -125,7 +125,7 @@ Der Chat wird in jede davon übersetzt, und die Oberfläche der Erweiterung gibt
 
 ## Datenschutz
 
-Kein Konto, kein eigener Server und keine Analysen, es sei denn, du stimmst einer täglichen anonymen Zählung zu, die an Google Analytics gesendet wird (genutzte Dienste, Fehler, Geschwindigkeit, nie deine Nachrichten, Namen oder Kanäle). Chatnachrichten und dein Entwurf, solange die Vorschau beim Schreiben an ist, gehen an den Übersetzungsanbieter,
+Es gibt kein Konto, und die Erweiterung spricht mit keinem Server von mir. Wenn du sie entfernst, fragt eine Seite nach dem Grund: Die Antwort ist freiwillig und anonym. Keine Analysen, es sei denn, du stimmst einer täglichen anonymen Zählung zu, die an Google Analytics gesendet wird (genutzte Dienste, Fehler, Geschwindigkeit, nie deine Nachrichten, Namen oder Kanäle). Chatnachrichten und dein Entwurf, solange die Vorschau beim Schreiben an ist, gehen an den Übersetzungsanbieter,
 den du gewählt hast, und sonst nirgendwohin, und im Modus auf dem Gerät nicht einmal dorthin. Um die Sprache des
 Kanals zu kennen, fragt sie Twitch nach der Sendesprache und der ID des Kanals, und um Emote-Namen aus den
 Übersetzungen herauszuhalten, fragt sie 7TV, BetterTTV und FrankerFaceZ nach den Emote-Namen des Kanals, was ihnen

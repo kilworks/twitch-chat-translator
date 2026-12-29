@@ -125,7 +125,7 @@ Klepet se prevaja v kateregakoli od njih, vmesnik same razširitve pa je na volj
 
 ## Zasebnost
 
-Brez računa, brez mojega strežnika in brez analitike, razen če se odločite za dnevno anonimno štetje, poslano v Google Analytics (uporabljeni mehanizmi, napake, hitrost, nikoli vaša sporočila, imena ali kanali). Sporočila iz klepeta in vaš osnutek, dokler je predogled pri pisanju vklopljen, gredo k ponudniku prevajanja, ki ste
+Računa ni in razširitev ne komunicira z nobenim mojim strežnikom. Če jo odstranite, vas stran vpraša, zakaj: odgovor je neobvezen in anonimen. Brez analitike, razen če se odločite za dnevno anonimno štetje, poslano v Google Analytics (uporabljeni mehanizmi, napake, hitrost, nikoli vaša sporočila, imena ali kanali). Sporočila iz klepeta in vaš osnutek, dokler je predogled pri pisanju vklopljen, gredo k ponudniku prevajanja, ki ste
 ga izbrali, in nikamor drugam, v načinu v napravi pa niti tja ne. Da izve jezik kanala, vpraša Twitch za jezik
 oddajanja in id kanala, da imena emotikonov ostanejo zunaj prevodov, pa vpraša 7TV, BetterTTV in FrankerFaceZ za
 imena emotikonov kanala, kar jim pove id kanala in nič drugega. Kopija, nameščena iz trgovine, ne pošilja
