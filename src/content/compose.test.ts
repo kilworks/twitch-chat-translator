@@ -1046,6 +1046,54 @@ describe('a key that sends, pressed while the translation is still being written
     expect(ui.state).toBe('ready');
   });
 
+  // With 7TV, Tab waits 60 ms for 7TV to complete a word first: the pause came in that wait, and the box changed after it.
+  it('calls off a Tab still waiting on 7TV when translation is paused', async () => {
+    const base = { ...defaultSettings(), composeTargetLang: 'en', showComposerChip: false } as const;
+    document.body.insertAdjacentHTML('beforeend', '<div class="seventv-chat-list"></div>');
+    await previewFor(composer(), 'hola amigo como estas');
+    pressTab(composer());
+    await vi.advanceTimersByTimeAsync(30);
+    controller!.updateSettings({ ...base, enabled: false });
+    await vi.advanceTimersByTimeAsync(100);
+    expect(ui.inserted).toEqual([]);
+    controller!.updateSettings({ ...base });
+    pressTab(composer());
+    await vi.advanceTimersByTimeAsync(100);
+    expect(ui.inserted).toHaveLength(1);
+  });
+
+  // Sent in those 60 ms, the message left untranslated.
+  it('is held while a Tab waits on 7TV, unless 7TV completed a word', async () => {
+    document.body.insertAdjacentHTML('beforeend', '<div class="seventv-chat-list"></div>');
+    document.body.insertAdjacentHTML('beforeend', '<button data-a-target="chat-send-button"></button>');
+    const click = (): boolean => !document.body.querySelector('button')!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    await previewFor(composer(), 'hola amigo como estas');
+    pressTab(composer());
+    await vi.advanceTimersByTimeAsync(30);
+    expect(press({})).toBe(true);
+    expect(click()).toBe(true);
+    await vi.advanceTimersByTimeAsync(100);
+    expect(ui.inserted).toHaveLength(1);
+    expect(press({})).toBe(false);
+    await previewFor(composer(), 'hola amigo pepe');
+    pressTab(composer());
+    composer().textContent = 'hola amigo PepePls';
+    expect(press({})).toBe(false);
+    expect(click()).toBe(false);
+  });
+
+  it('is not held by a Tab on 7TV that will insert nothing: newer words, or a preview dismissed', async () => {
+    document.body.insertAdjacentHTML('beforeend', '<div class="seventv-chat-list"></div>');
+    await previewFor(composer(), 'hola amigo');
+    typeInto(composer(), 'hola amigo como estas');
+    pressTab(composer());
+    expect(press({})).toBe(false);
+    await previewFor(composer(), 'hola amigo como estas hoy');
+    pressTab(composer());
+    composer().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    expect(press({})).toBe(false);
+  });
+
   it('is still held 2 s in while a slow write is on its way', async () => {
     let answer = (): void => undefined;
     ui.write = new Promise<void>((ok) => (answer = ok));
