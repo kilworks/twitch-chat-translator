@@ -5,7 +5,7 @@
 # Twitch Chat Translator: Arquitetura Empírica, Identificação de Idioma no Dispositivo e Tradução de Chat Multissuperfície
 
 **Leia qualquer chat do Twitch no seu próprio idioma e responda no idioma do canal.**<br>
-Gratuito, sem conta e sem servidor próprio. 43 idiomas no chat e na interface, em 7 superfícies de chat do Twitch, sustentados por mais de 20 estudos empíricos, mais de 2.550 testes unitários e portões automatizados de navegador.
+Gratuito, sem conta. 43 idiomas no chat e na interface, em 7 superfícies de chat do Twitch, sustentados por mais de 20 estudos empíricos, mais de 2.550 testes unitários e portões automatizados de navegador.
 
 [![Adicionar ao Chrome, Brave ou Edge](https://img.shields.io/badge/Add_to-Chrome%2C_Brave%2C_Edge-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/twitch-chat-translator/cbfmiinjkceibkpdodaegnmpbeiempib)
 [![Adicionar ao Firefox](https://img.shields.io/badge/Add_to-Firefox-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/firefox/addon/twitch-chat-translator-pkkls/)
@@ -502,7 +502,7 @@ Histórico completo por commit: [CHANGELOG.md](../../CHANGELOG.md) e [Releases](
 
 ## 10. Privacidade, Superfície de Segurança, Isolamento de Segredos e Proveniência da Cadeia de Suprimentos
 
-Sem conta, sem servidor próprio e zero telemetria por padrão. Se você remover a extensão, uma página pergunta por quê: responder é opcional e anônimo. Especificação completa: [PRIVACY.md](../../PRIVACY.md) e [SECURITY.md](../../SECURITY.md).
+Sem conta e zero telemetria por padrão, e a extensão não fala com nenhum servidor meu. Se você remover a extensão, uma página pergunta por quê: responder é opcional e anônimo. Especificação completa: [PRIVACY.md](../../PRIVACY.md) e [SECURITY.md](../../SECURITY.md).
 
 ### 10.1 Superfície Exata de Rede de Saída
 
