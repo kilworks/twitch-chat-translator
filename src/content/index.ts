@@ -485,7 +485,7 @@ async function main(): Promise<void> {
         // A clip has its lines on the video and no panel either.
         const panel = findChatPanel();
         if (!panel && document.querySelector(CLIP_LIST_SELECTOR)) return;
-        if (currentSlug && settings.showFloatingBar && !panel?.querySelector('#kt-floating-bar')) mountBar();
+        if (settings.showFloatingBar && extractChannelSlug(location.pathname) && !panel?.querySelector('#kt-floating-bar')) mountBar();
       }, 500);
     });
     barWatcher.observe(document.body, { childList: true, subtree: true });
