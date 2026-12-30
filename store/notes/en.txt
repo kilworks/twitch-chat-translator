@@ -1,10 +1,10 @@
 Chat slang is now understood in 13 languages, and you can turn that off. In blind tests on real chat lines, fully right translations went from 75 to 339 of 495 for English slang, and from 34 to 166 of 242 for Asian slang.
 
-In our tests at ten lines a second, about 465 are translated a minute instead of 385. The daily clean-up no longer delays lines by up to 3 seconds.
+At ten lines a second in our tests, about 465 are translated a minute instead of 385. The daily clean-up no longer delays lines by up to 3 seconds.
 
 Clip chat is translated again, and replays show the translation under the message.
 
-The bar says when the chat is already in your language, and when no translation service answers. Missed lines are asked again, even after a long outage.
+The bar says when the chat is already in your language, and when no translation service answers. Missed lines are asked again.
 
 Enter waits for the translation before sending.
 
@@ -12,6 +12,6 @@ Fewer words of your own language are translated by mistake.
 
 About 1,000 interface texts were corrected in 42 languages.
 
-If you remove the extension, a page asks why. Answering is optional.
+If you remove the extension, an optional page asks why.
 
 More than 40 other fixes.
