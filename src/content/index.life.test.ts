@@ -14,7 +14,9 @@ let enPause: string[] = [];
 /** The pipeline asks for a line read again unchanged: the emote it was hidden for is gone. */
 let aRelire = false;
 let annoncer: (s: Settings) => void = () => undefined;
-const reglages = (): Settings => ({ ...defaultSettings(), enabled: true, pausedChannels: enPause });
+/** Over the settings of every test. */
+let autres: Partial<Settings> = {};
+const reglages = (): Settings => ({ ...defaultSettings(), enabled: true, pausedChannels: enPause, ...autres });
 
 vi.mock('~/shared/settingsClient', () => ({
   fetchSettings: () => Promise.resolve(reglages()),
@@ -73,6 +75,7 @@ afterEach(() => {
   recues.length = 0;
   enPause = [];
   aRelire = false;
+  autres = {};
   history.replaceState(null, '', '/');
 });
 
@@ -91,6 +94,16 @@ describe('a tab that is hidden and paused', () => {
     document.dispatchEvent(new Event('visibilitychange'));
     await attendre(60);
     expect(recues.filter((r) => r.includes('une ligne pendant que l onglet dort')), 'read once, not by the reset then by the retry').toHaveLength(1);
+  });
+});
+
+describe('a channel opened with everything off', () => {
+  it('gets its bar back when the site wipes it', async () => {
+    autres = { enabled: false, composeEnabled: false };
+    page('/kt_efface');
+    await injecter('f');
+    document.querySelector('#kt-floating-bar')!.remove();
+    await vi.waitFor(() => expect(document.querySelector('#kt-floating-bar')).not.toBeNull(), 2000);
   });
 });
 
