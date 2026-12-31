@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- In a Chinese line, the word for "streamer" no longer sticks to the Latin letters or figures beside it ("主播nb").
+- The end of a mentioned name with a hyphen or a symbol ("@john-doe") stayed in the public text of a translation report.
+- Ordinals, times and game names with a figure ("3rd", "5min", "ps5", "ak47") no longer make a line Arabic.
+- A missed space before an accented word ("salut.frère") is no longer taken for a link.
+- A laugh set apart from its marks ("mdr !") is recognised, the Danish "hæ?" is no longer one, and "høho" is.
+- A name with figures or an underscore no longer stops a Japanese line in Latin letters from being read.
+- "D:" and "pog champ" are recognised as slang.
+- "&constructor;" and "&#39abc;" in a translation are left as typed.
+- A slow read of an older setting can no longer undo a newer one.
+- Settings pages keep their language when another one does not load.
+- A copy installed by hand no longer misses the update check that wakes the extension.
+- A line no longer translated shows its own words again, instead of staying hidden.
+- A chat opened in its own window asks Twitch again after an error page.
+- A list of emote names that did not arrive is asked for again.
+- Typing no longer scans the page for other chat extensions at each key.
+- Embedded chats that are gone are forgotten at an update.
+- A mentioned name opening with one or two Latin letters ("@dj하늘별"), or followed by a wide comma, is read whole.
+
 ## [1.7.0] - 2026-12-30
 
 ### Added

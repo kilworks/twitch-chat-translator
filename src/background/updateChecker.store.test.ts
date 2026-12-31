@@ -163,3 +163,14 @@ describe('update badge on the toolbar icon', () => {
     expect(clear).toHaveBeenCalledWith('kt.update');
   });
 });
+
+describe('the alarm that wakes the worker', () => {
+  it('is listened for as the module loads, before anything is read from storage', async () => {
+    const heard: unknown[] = [];
+    vi.stubGlobal('chrome', { alarms: { onAlarm: { addListener: (f: unknown) => heard.push(f) } } });
+    vi.resetModules();
+    await import('./updateChecker');
+    expect(heard).toHaveLength(1);
+    vi.unstubAllGlobals();
+  });
+});

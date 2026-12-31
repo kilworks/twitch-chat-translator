@@ -1409,3 +1409,13 @@ describe('the counter when the site drops the bar', () => {
     expect(document.querySelector('#kt-help-ask')).toBeNull();
   });
 });
+
+describe('a row we no longer translate', () => {
+  it('gets its own words back: the mark that hides them goes with the translation', () => {
+    const target = document.createElement('div');
+    inject(target, result('bonjour'), settingsWith('replace'));
+    expect(target.hasAttribute('data-kt-tr')).toBe(true);
+    removeAllArtifacts(target);
+    expect(target.hasAttribute('data-kt-tr')).toBe(false);
+  });
+});

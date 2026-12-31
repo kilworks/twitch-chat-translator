@@ -328,6 +328,7 @@ export function markSkipped(targetEl: Element, reason: string): void {
 }
 
 export function removeAllArtifacts(targetEl: Element): void {
+  targetEl.removeAttribute('data-kt-tr');
   for (const child of [...targetEl.children]) {
     if (ARTIFACT_CLASSES.some((c) => child.classList.contains(c))) child.remove();
   }

@@ -61,10 +61,24 @@ export async function patchSettings(patch: Partial<Settings>, pause?: ChannelPau
  * asked for again. Only the worker can hand back a whole Settings, key-free.
  */
 export function watchSettings(cb: (next: Settings) => void): () => void {
+  // A retry can make an older question answer last: its settings are then out of date.
+  let asked = 0;
+  let told = 0;
   const handler = (msg: { type?: string } | undefined): boolean => {
-    if (msg?.type === 'settings.changed') void fetchSettings().then(cb).catch(() => undefined);
+    if (msg?.type !== 'settings.changed') return false;
+    const mine = ++asked;
+    void fetchSettings()
+      .then((next) => {
+        if (mine <= told) return;
+        told = mine;
+        cb(next);
+      })
+      .catch(() => undefined);
     return false;
   };
   chrome.runtime.onMessage.addListener(handler);
-  return () => chrome.runtime.onMessage.removeListener(handler);
+  return () => {
+    told = Infinity;
+    chrome.runtime.onMessage.removeListener(handler);
+  };
 }

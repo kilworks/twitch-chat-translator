@@ -554,6 +554,9 @@ async function main(): Promise<void> {
     // The answer for a channel already left must not land on the one shown now.
     const here = (): boolean => !estOrphelin() && slug === currentSlug;
     const again = (): void => {
+      // A late failure of the channel left must not call off the retry of the one shown.
+      if (!here()) return;
+      clearTimeout(metaRetry);
       metaRetry = setTimeout(() => {
         if (!here()) return;
         const { enabled, composeEnabled } = vueLocale();
@@ -575,9 +578,10 @@ async function main(): Promise<void> {
         // Without a room id there are only the global names, already asked for the first time.
         if (!roomId && retry) return;
         const r = await send({ type: 'emotes.get', roomId });
-        if (r.type === 'emotes' && currentSlug === slug) setChannelEmotes(r.names);
+        if (r.type !== 'emotes') again();
+        else if (currentSlug === slug) setChannelEmotes(r.names);
       })
-      .catch(() => undefined);
+      .catch(again);
   }
 
   /**

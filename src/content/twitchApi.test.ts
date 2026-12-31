@@ -265,3 +265,19 @@ describe('fetchChannelGame', () => {
     }
   });
 });
+
+describe('a home page that answers with an error', () => {
+  it('is asked again, not remembered as a page with no Client-Id', async () => {
+    document.head.innerHTML = '';
+    let home = 503;
+    globalThis.fetch = vi.fn(async (url: string) =>
+      url === `${location.origin}/`
+        ? new Response(home === 200 ? `<script>var clientId="${CLIENT_ID}"</script>` : 'Service Unavailable', { status: home })
+        : new Response(JSON.stringify(gqlUser('JA')), { status: 200 })) as unknown as typeof fetch;
+    vi.resetModules();
+    const fresh = await import('./twitchApi');
+    await expect(fresh.fetchChannelLangIso('kt-test-503')).resolves.toBeUndefined();
+    home = 200;
+    await expect(fresh.fetchChannelLangIso('kt-test-503-again')).resolves.toBe('ja');
+  });
+});

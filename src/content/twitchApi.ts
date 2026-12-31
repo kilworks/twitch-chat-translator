@@ -29,7 +29,12 @@ let homeClientId: string | undefined;
 
 /** Same site, so no permission, and with neither the reader's session nor this page's address. Kept for the life of the page, even when there is none. */
 async function clientIdFromHome(): Promise<string | undefined> {
-  homeClientId ??= CLIENT_ID_RE.exec(await (await fetch(`${location.origin}/`, { credentials: 'omit', referrerPolicy: 'no-referrer' })).text())?.[1] ?? '';
+  if (homeClientId === undefined) {
+    const res = await fetch(`${location.origin}/`, { credentials: 'omit', referrerPolicy: 'no-referrer' });
+    // An error page says nothing of the Client-Id: ask again next time.
+    if (!res.ok) return undefined;
+    homeClientId = CLIENT_ID_RE.exec(await res.text())?.[1] ?? '';
+  }
   return homeClientId || undefined;
 }
 
