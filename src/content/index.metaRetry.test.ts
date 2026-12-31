@@ -141,3 +141,37 @@ describe('an emote list the worker does not hand over', () => {
     expect(parseChatContent('Zzwave hello friend').realText).not.toContain('Zzwave');
   });
 });
+
+describe('a failure that arrives for the channel already left', () => {
+  it('leaves the retry of the channel shown', async () => {
+    vi.useFakeTimers();
+    vi.resetModules();
+    answer = { lang: 'ja', room: '42' };
+    let failFirst = (): void => undefined;
+    const rooms: (string | undefined)[] = [];
+    vi.stubGlobal('chrome', {
+      runtime: {
+        id: 'kt',
+        onMessage: { addListener: () => undefined },
+        getURL: (p: string) => p,
+        sendMessage: (m: { type: string; roomId?: string }, done: (r: unknown) => void) => {
+          if (m.type !== 'emotes.get') return done({ type: 'ack' });
+          rooms.push(m.roomId);
+          if (rooms.length === 1) failFirst = () => done(undefined);
+          else done(rooms.length === 2 ? undefined : { type: 'emotes', names: [] });
+        },
+      },
+    });
+    history.replaceState(null, '', '/kt_left');
+    document.body.innerHTML = '<div class="chat-scrollable-area__message-container"></div>';
+    await import('./index');
+    await vi.advanceTimersByTimeAsync(100);
+    answer = { lang: 'ja', room: '43' };
+    history.replaceState(null, '', '/kt_shown');
+    dispatchEvent(new PopStateEvent('popstate'));
+    await vi.advanceTimersByTimeAsync(1_000);
+    failFirst();
+    await vi.advanceTimersByTimeAsync(CHANNEL_META_RETRY_MS);
+    expect(rooms).toEqual(['42', '43', '43']);
+  });
+});

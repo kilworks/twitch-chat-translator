@@ -554,6 +554,8 @@ async function main(): Promise<void> {
     // The answer for a channel already left must not land on the one shown now.
     const here = (): boolean => !estOrphelin() && slug === currentSlug;
     const again = (): void => {
+      // A late failure of the channel left must not call off the retry of the one shown.
+      if (!here()) return;
       clearTimeout(metaRetry);
       metaRetry = setTimeout(() => {
         if (!here()) return;
