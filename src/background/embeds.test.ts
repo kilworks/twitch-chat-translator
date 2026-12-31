@@ -137,3 +137,14 @@ it('remembers a bounded number of them, the newest', async () => {
   expect(ids).toHaveLength(EMBEDS_MAX);
   expect([ids[0], ids.at(-1)]).toEqual(['d1', `d${EMBEDS_MAX}`]);
 });
+
+it('forgets a frame whose tab is gone, whatever the browser calls it', async () => {
+  const worker = await startWorker();
+  await worker.say({ tab: { id: 9 }, documentId: 'dead' });
+  await worker.settle();
+  chrome.tabs.sendMessage = (async () => {
+    throw new Error('No tab with id: 9.');
+  }) as unknown as typeof chrome.tabs.sendMessage;
+  await worker.update();
+  expect(kept() ?? []).toEqual([]);
+});

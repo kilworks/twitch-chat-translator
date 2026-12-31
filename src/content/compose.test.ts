@@ -1165,3 +1165,13 @@ describe('what is dropped with the preview', () => {
     expect(ui.state).toBe('hidden');
   });
 });
+
+describe('typing a sentence', () => {
+  it('does not look through the page for chat extensions at each key', async () => {
+    await previewFor(composer(), 'hola amigo como estas');
+    const looked = vi.spyOn(document, 'querySelector');
+    composer().dispatchEvent(new KeyboardEvent('keydown', { key: 'a', bubbles: true }));
+    expect(looked.mock.calls.filter(([sel]) => /seventv|bttv|ffz|7tv/i.test(String(sel)))).toEqual([]);
+    looked.mockRestore();
+  });
+});

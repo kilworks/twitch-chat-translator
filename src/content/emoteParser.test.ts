@@ -503,3 +503,15 @@ describe('a word with an accent is not cut at it', () => {
     expect(parseChatContent('진짜catJam 웃겨').realText).toBe('진짜 웃겨');
   });
 });
+
+describe('a localised name that opens with Latin letters or ends at a wide mark', () => {
+  it('leaves whole, since no login is two characters long', () => {
+    expect(parseChatContent('@dj하늘별 안녕하세요').mentions).toEqual(['@dj하늘별']);
+    expect(parseChatContent('@01太郎 こんにちは').mentions).toEqual(['@01太郎']);
+    expect(parseChatContent('@dj하늘별').realText).toBe('');
+  });
+  it('ends at a full-width mark', () => {
+    expect(parseChatContent('@小明，你好 朋友').mentions).toEqual(['@小明']);
+    expect(parseChatContent('@하늘별！ 안녕').mentions).toEqual(['@하늘별']);
+  });
+});

@@ -62,11 +62,13 @@ export async function reinjectEmbeds(files: string[]): Promise<void> {
   await Promise.all(
     embeds.map(async ([tabId, documentId]) => {
       // A script of this version already listens there: a second one would read the same chat.
-      const cut = await chrome.tabs.sendMessage(tabId, { type: 'ping' }, { documentId }).then(
-        () => false,
-        (e: unknown) => /receiving end does not exist/i.test(String(e)),
+      const failed = await chrome.tabs.sendMessage(tabId, { type: 'ping' }, { documentId }).then(
+        () => undefined,
+        (e: unknown) => String(e),
       );
-      if (!cut) return noteEmbed({ tab: { id: tabId }, documentId }, true);
+      if (failed === undefined) return noteEmbed({ tab: { id: tabId }, documentId }, true);
+      // Any other refusal is a tab or a frame that is gone: forgotten, or it stays until the browser restarts.
+      if (!/receiving end does not exist/i.test(failed)) return;
       // Refused when the page is gone: nothing to do for it.
       await chrome.scripting.executeScript({ target: { tabId, documentIds: [documentId] }, files }).catch(() => undefined);
     }),

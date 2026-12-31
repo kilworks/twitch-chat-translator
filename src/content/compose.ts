@@ -738,8 +738,11 @@ export class ComposeController {
     // first, and only a Tab that changed nothing inserts the translation. Moving
     // the insert to Ctrl+Enter instead was unsafe on Kick, which SENT the
     // untranslated line on it. Re-detected each time: both load after us.
-    const ext = detectExtensions();
-    if (e.key === 'Tab' && !e.shiftKey && this.settings.composeInsertKey === 'tab-and-enter' && (ext.seventv || ext.bttv)) {
+    const completes = (): boolean => {
+      const ext = detectExtensions();
+      return ext.seventv || ext.bttv;
+    };
+    if (e.key === 'Tab' && !e.shiftKey && this.settings.composeInsertKey === 'tab-and-enter' && completes()) {
       const composer = this.composer;
       const before = readComposerText(composer).trim();
       clearTimeout(this.tabTimer);

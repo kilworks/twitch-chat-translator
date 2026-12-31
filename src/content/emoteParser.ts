@@ -1,6 +1,6 @@
 import { SLANG } from '~/shared/glossary';
 import { isLaughter } from '~/shared/laughter';
-import { linkMark, linksIn, trimLink, withoutMarks } from '~/shared/links';
+import { linkMark, linksIn, trimLink, withoutMarks, WIDE_STOP } from '~/shared/links';
 import { SHOUTED_END } from '~/shared/normalize';
 import type { TextToken } from '~/shared/types';
 
@@ -10,13 +10,16 @@ import type { TextToken } from '~/shared/types';
 // is the composer's own markup for an emote (composeLogic).
 const EMOTE_RE = /\[emote:(\d+):([^\]]+)\]/g;
 /** Not behind a Latin letter, a digit or an address's own signs: any other sign, or a word of a script without spaces, may touch a name. */
-const MENTION_RE = /(^|[^\p{Script=Latin}\p{M}\p{N}_+%-])@([a-z0-9_]{2,32})/giu;
+/** A login has three characters or more: one or two Latin ones with another script behind are a localised name, "@dj하늘별". */
+const SHORT_OPENED = String.raw`[a-z0-9_]{1,2}(?![a-z0-9_])[\p{L}\p{M}\p{N}_]{1,23}(?![\p{L}\p{M}\p{N}_])`;
+const BEFORE_AT = String.raw`(^|[^\p{Script=Latin}\p{M}\p{N}_+%-])@`;
+const MENTION_RE = new RegExp(`${BEFORE_AT}(${SHORT_OPENED}|[a-z0-9_]{2,32})`, 'giu');
 /**
  * Twitch shows Korean, Japanese and Chinese viewers under a name in their own script, and that is
  * what a mention of them reads. Only the Latin rule existed, so "@하늘별 안녕" sent the name to be
  * translated: the reader saw it as words, and a report carried them to a public post.
  */
-const LOCAL_MENTION_RE = /(^|[^\p{Script=Latin}\p{M}\p{N}_+%-])@([a-z0-9_]{2,32}|[\p{L}\p{M}\p{N}_]{2,25}(?=[\s,.!?:]|$))/giu;
+const LOCAL_MENTION_RE = new RegExp(`${BEFORE_AT}(${SHORT_OPENED}|[a-z0-9_]{2,32}|[\\p{L}\\p{M}\\p{N}_]{2,25}(?=[\\s,.!?:${WIDE_STOP}]|$))`, 'giu');
 /** A lone "@小明你好" may be a name and its sentence glued together: it still goes to the engine. */
 const LONE_MENTION_RE = /^\s*@[\p{L}\p{M}\p{N}_]+[\s\p{P}\p{S}]*$/u;
 
