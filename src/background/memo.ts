@@ -64,5 +64,6 @@ async function writeLastLang(slug: unknown, lang: unknown): Promise<boolean> {
   if (last?.[0] === slug && last[1] === lang) return true;
   const list: LastLangs = [...entries.filter((e) => e[0] !== slug), [slug, lang]];
   await chrome.storage.local.set({ [LANGS_KEY]: list.slice(-LASTLANG_MAX) });
+  await chrome.storage.local.remove?.(`kt.lastlang.${slug}`);
   return true;
 }

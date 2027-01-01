@@ -36,6 +36,8 @@ interface CacheEntry {
 export class TranslationCache {
   // In-memory layer to avoid IDB roundtrip in hot paths
   private mem = new Map<string, CacheEntry>();
+  /** Counts clears: a read that started before one must not put its old answer back. */
+  private clears = 0;
 
   constructor(
     private maxEntries: number,
@@ -56,7 +58,10 @@ export class TranslationCache {
     let entry = this.mem.get(k);
     if (!entry) {
       try {
-        entry = await get<CacheEntry>(k, store);
+        const before = this.clears;
+        const read = await get<CacheEntry>(k, store);
+        // Written again while it was read: the newer one. Cleared meanwhile: nothing.
+        entry = this.mem.get(k) ?? (this.clears === before ? read : undefined);
         if (entry) this.mem.set(k, entry);
       } catch (err: unknown) {
         log.warn('idb get failed', err);
@@ -81,7 +86,10 @@ export class TranslationCache {
   async setMany(items: { text: string; targetLang: string; key?: string; value: Omit<CacheEntry, 'storedAtMs'> }[]): Promise<void> {
     const at = Date.now();
     const rows: [string, CacheEntry][] = items.map((i) => [i.key ?? this.key(i.text, i.targetLang), { ...i.value, storedAtMs: at }]);
-    for (const [k, entry] of rows) this.mem.set(k, entry);
+    for (const [k, entry] of rows) {
+      this.mem.delete(k);
+      this.mem.set(k, entry);
+    }
     try {
       await setMany(rows, store);
     } catch (err: unknown) {
@@ -100,6 +108,7 @@ export class TranslationCache {
   }
 
   async clear(): Promise<void> {
+    this.clears++;
     this.mem.clear();
     try {
       await clear(store);
@@ -175,7 +184,9 @@ export class TranslationCache {
       // A line translated again since the scan has a new entry under its key: that one stays.
       const rewritten = (key: IDBValidKey): boolean => (this.mem.get(key as string)?.storedAtMs ?? 0) >= now;
       for (let i = 0; i < gone.length; i += PRUNE_SLICE) {
-        await delMany(gone.slice(i, i + PRUNE_SLICE).filter((key) => !rewritten(key)), store);
+        const keys = gone.slice(i, i + PRUNE_SLICE).filter((key) => !rewritten(key));
+        for (const key of keys) this.mem.delete(key as string);
+        await delMany(keys, store);
       }
     } catch (err: unknown) {
       log.warn('idb prune failed', err);
