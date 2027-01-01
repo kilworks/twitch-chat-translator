@@ -532,7 +532,7 @@ function writeFromPage(el: HTMLElement, text: string, before: string, ask: (box:
 function rescueIfUnchanged(el: HTMLElement, text: string, before: string): Promise<void> {
   return new Promise((ok) =>
     window.setTimeout(() => {
-      if (text.trim() !== before && readComposerText(el).trim() === before) copyAndToast(text);
+      if (el.isConnected && text.trim() !== before && readComposerText(el).trim() === before) copyAndToast(text);
       ok();
     }, 180),
   );

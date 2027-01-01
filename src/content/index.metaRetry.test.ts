@@ -175,3 +175,37 @@ describe('a failure that arrives for the channel already left', () => {
     expect(rooms).toEqual(['42', '43', '43']);
   });
 });
+
+describe('an emote answer of an earlier visit', () => {
+  it('does not take the place of the one of this visit', async () => {
+    vi.useFakeTimers();
+    vi.resetModules();
+    answer = { lang: 'ja', room: '42' };
+    let first: (() => void) | undefined;
+    vi.stubGlobal('chrome', {
+      runtime: {
+        id: 'kt',
+        onMessage: { addListener: () => undefined },
+        getURL: (p: string) => p,
+        sendMessage: (m: { type: string }, done: (r: unknown) => void) => {
+          if (m.type !== 'emotes.get') return done({ type: 'ack' });
+          if (!first) first = () => done({ type: 'emotes', names: [] });
+          else done({ type: 'emotes', names: ['Zzwave'] });
+        },
+      },
+    });
+    history.replaceState(null, '', '/kt_twice');
+    document.body.innerHTML = '<div class="chat-scrollable-area__message-container"></div>';
+    const { parseChatContent } = await import('./emoteParser');
+    await import('./index');
+    await vi.advanceTimersByTimeAsync(100);
+    for (const path of ['/kt_away', '/kt_twice']) {
+      history.replaceState(null, '', path);
+      dispatchEvent(new PopStateEvent('popstate'));
+      await vi.advanceTimersByTimeAsync(1_000);
+    }
+    first!();
+    await vi.advanceTimersByTimeAsync(10);
+    expect(parseChatContent('Zzwave hello friend').realText).not.toContain('Zzwave');
+  });
+});
